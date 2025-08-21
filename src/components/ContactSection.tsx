@@ -1,51 +1,55 @@
-import React, { useState } from 'react';
-import styles from '../styles/Portfolio.module.css';
+"use client";
 
-const FORMSPREE_ENDPOINT = 'https://formspree.io/f/xeozgjyw';
+import React, { useState } from "react";
+import styles from "../styles/Portfolio.module.css";
 
-const ContactSection = () => {
-  const [form, setForm] = useState({ name: '', email: '', message: '' });
-  const [error, setError] = useState('');
+const FORMSPREE_ENDPOINT = "https://formspree.io/f/xeozgjyw";
+
+export default function ContactSection() {
+  const [form, setForm] = useState({ name: "", email: "", message: "" });
+  const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+  function handleChange(e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
     setForm({ ...form, [e.target.name]: e.target.value });
-    setError('');
+    setError("");
     setSuccess(false);
-  };
+  }
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    setError('');
+    setError("");
     setSuccess(false);
+
     if (!form.name || !form.email || !form.message) {
-      setError('Please fill in all fields.');
+      setError("Please fill in all fields.");
       return;
     }
+
     setLoading(true);
     try {
       const res = await fetch(FORMSPREE_ENDPOINT, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: form.name,
-          email: form.email,
-          message: form.message
-        })
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json", // Formspree likes this
+        },
+        body: JSON.stringify(form),
       });
+
       if (res.ok) {
         setSuccess(true);
-        setForm({ name: '', email: '', message: '' });
+        setForm({ name: "", email: "", message: "" });
       } else {
-        setError('Something went wrong. Please try again later.');
+        setError("Something went wrong. Please try again later.");
       }
-    } catch (err) {
-      setError('Something went wrong. Please try again later.');
+    } catch {
+      setError("Something went wrong. Please try again later.");
     } finally {
       setLoading(false);
     }
-  };
+  }
 
   return (
     <section id="contact" className={styles.section}>
@@ -58,6 +62,7 @@ const ContactSection = () => {
           placeholder="Your Name"
           value={form.name}
           onChange={handleChange}
+          required
         />
         <input
           className={styles.input}
@@ -66,6 +71,7 @@ const ContactSection = () => {
           placeholder="Your Email"
           value={form.email}
           onChange={handleChange}
+          required
         />
         <textarea
           className={styles.textarea}
@@ -74,13 +80,14 @@ const ContactSection = () => {
           value={form.message}
           onChange={handleChange}
           rows={5}
+          required
         />
         {error && <div className={styles.formError}>{error}</div>}
         {success && <div className={styles.formSuccess}>Message sent, thank you!</div>}
-        <button className={styles.button} type="submit" disabled={loading}>{loading ? 'Sending...' : 'Send Message'}</button>
+        <button className={styles.button} type="submit" disabled={loading}>
+          {loading ? "Sending..." : "Send Message"}
+        </button>
       </form>
     </section>
   );
-};
-
-export default ContactSection; 
+}
