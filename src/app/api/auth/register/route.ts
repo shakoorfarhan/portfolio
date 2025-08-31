@@ -2,7 +2,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { hash } from "bcryptjs";
-import { db } from "@/lib/db";                  // ← ensure this import path matches your project
+import { db } from "@/lib/db";
 import { createSessionValue } from "@/lib/session";
 
 const registerSchema = z.object({
@@ -35,22 +35,26 @@ export async function POST(req: Request) {
 
     const { name, email, password } = parsed.data;
 
-    // Is user taken?
+    // Check existing user
     const exists = await db.user.findUnique({ where: { email }, select: { id: true } });
     if (exists) {
       return NextResponse.json({ error: "User already exists" }, { status: 409 });
     }
 
-    // Hash + create
+    // Hash + create user
     const passwordHash = await hash(password, 12);
     const user = await db.user.create({
       data: { name, email, passwordHash },
       select: { id: true, email: true, name: true },
     });
 
-    // Session cookie
+    // Create session cookie
     const { cookieName, cookieValue, ttl } = await createSessionValue(user.id);
-    const res = NextResponse.json({ user });
+    const res = NextResponse.json({
+      user,
+      redirect: "/profile", // 👈 always send first-time users to profile setup
+    });
+
     res.cookies.set({
       name: cookieName,
       value: cookieValue,
@@ -60,9 +64,9 @@ export async function POST(req: Request) {
       path: "/",
       maxAge: ttl,
     });
+
     return res;
   } catch (e: any) {
-    // Log the real error to your terminal running `npm run dev`
     console.error("REGISTER_ERROR:", e);
     return NextResponse.json(
       { error: "Unexpected error", message: String(e?.message ?? e) },

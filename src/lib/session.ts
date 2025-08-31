@@ -23,8 +23,13 @@ function unseal(value: string) {
     return null;
   }
 }
-
+async function ensureRedisReady() {
+  if (redis.status !== "ready") {
+    throw new Error("Redis not connected");
+  }
+}
 export async function createSessionValue(userId: string) {
+  await ensureRedisReady();
   const id = randomBytes(24).toString("hex");
   const key = `sess:${id}`;
   await redis.hset(key, { userId });
@@ -32,7 +37,7 @@ export async function createSessionValue(userId: string) {
   return { cookieName: COOKIE, cookieValue: seal(id), ttl: TTL };
 }
 
-// ✅ Works whether your project's types have cookies() as async
+// Works whether your project's types have cookies() as async
 export async function getSession() {
   // In your setup cookies() is Promise<ReadonlyRequestCookies>, so await it:
   const store = await cookies();           // <-- await
@@ -43,7 +48,7 @@ export async function getSession() {
   if (!id) return null;
 
   const key = `sess:${id}`;
-  const data = await redis.hgetall(key);   // <-- no generic type arg
+  const data = await redis.hgetall(key);  
   if (!data || !data.userId) return null;
 
   // sliding expiration

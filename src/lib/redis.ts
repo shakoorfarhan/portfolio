@@ -8,10 +8,10 @@ declare global { var _redis: Redis | undefined; }
 export const redis =
   global._redis ??
   new Redis(REDIS_URL, {
-    maxRetriesPerRequest: 1,     // fail fast; no long retry loops
-    enableOfflineQueue: false,   // don’t queue when disconnected
+    maxRetriesPerRequest: 5,     // fail fast; no long retry loops
+    enableOfflineQueue: true,   // don’t queue when disconnected
     retryStrategy(times) {
-      const delay = Math.min(50 * times, 2000);
+      const delay = Math.min(100 * times, 3000);
       return delay; // return null to stop retrying completely
     },
   });

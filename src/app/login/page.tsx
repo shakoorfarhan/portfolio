@@ -1,4 +1,3 @@
-// src/app/login/page.tsx
 "use client";
 
 import { useState } from "react";
@@ -12,10 +11,10 @@ export default function LoginPage() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  async function handleSubmit(e: React.FormEvent) {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError("");
     setLoading(true);
+    setError("");
 
     try {
       const res = await fetch("/api/auth/login", {
@@ -24,37 +23,34 @@ export default function LoginPage() {
         body: JSON.stringify(form),
       });
 
+      const data = await res.json();
       if (res.ok) {
-        router.push("/dashboard");
+        router.push(data.redirect); // backend decides: /dashboard or /profile
       } else {
-        const ct = res.headers.get("content-type") || "";
-        const data = ct.includes("application/json")
-          ? await res.json().catch(() => null)
-          : null;
-        setError(data?.error || data?.message || "Invalid credentials. Please try again.");
+        setError(data?.error || "Invalid credentials");
       }
     } catch {
       setError("Network error. Please try again.");
     } finally {
       setLoading(false);
     }
-  }
+  };
 
   return (
     <div className={styles.authContainer}>
       <div className={styles.authCard}>
-        <h1 className={styles.authTitle}>Welcome back</h1>
-        <p className={styles.authSubtitle}>Log in to access your dashboard</p>
+        <h1 className={styles.authTitle}>Login</h1>
+        <p className={styles.authSubtitle}>Sign in to continue</p>
 
-        <form onSubmit={handleSubmit} className={styles.authForm} autoComplete="off">
+        <form onSubmit={handleSubmit} className={styles.authForm}>
           <label className={styles.label}>
             <span className={styles.labelText}>Email</span>
             <input
               type="email"
-              placeholder="you@example.com"
-              className={styles.input}
               value={form.email}
               onChange={(e) => setForm({ ...form, email: e.target.value })}
+              className={styles.input}
+              placeholder="you@example.com"
               required
             />
           </label>
@@ -63,26 +59,30 @@ export default function LoginPage() {
             <span className={styles.labelText}>Password</span>
             <input
               type="password"
-              placeholder="••••••••"
-              className={styles.input}
               value={form.password}
               onChange={(e) => setForm({ ...form, password: e.target.value })}
+              className={styles.input}
+              placeholder="••••••••"
               required
-              minLength={8}
             />
           </label>
 
           {error && <div className={styles.formError}>{error}</div>}
 
-          <button type="submit" className={styles.primaryButton} disabled={loading}>
+          <button
+            type="submit"
+            className={styles.primaryButton}
+            disabled={loading}
+          >
             {loading ? "Signing in..." : "Login"}
           </button>
         </form>
 
+        {/* New user link */}
         <p className={styles.authHint}>
           Don’t have an account?{" "}
           <Link href="/register" className={styles.link}>
-            Register
+            Register here
           </Link>
         </p>
       </div>

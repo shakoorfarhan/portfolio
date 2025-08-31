@@ -36,8 +36,9 @@ export default function RegisterPage() {
         return;
       }
 
-      window.location.href = "/dashboard";
-    } catch (err) {
+      if (res.ok) {
+        window.location.href = "/profile";  // go to profile setup, not dashboard
+      }    } catch (err) {
       console.error(err);
       alert("Network error");
     } finally {

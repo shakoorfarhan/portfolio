@@ -50,10 +50,18 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Invalid credentials" }, { status: 401 });
     }
 
+    // 🔎 check if profile exists
+    const profile = await db.userProfile.findUnique({
+      where: { userId: user.id },
+    });
+
     const { cookieName, cookieValue, ttl } = await createSessionValue(user.id);
+
     const res = NextResponse.json({
       user: { id: user.id, email: user.email, name: user.name },
+      redirect: profile ? "/dashboard" : "/profile", // ✅ decides where to send user
     });
+
     res.cookies.set({
       name: cookieName,
       value: cookieValue,

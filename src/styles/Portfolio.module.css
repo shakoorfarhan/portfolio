@@ -15,6 +15,218 @@
   align-items: center;   /* vertically align */
 }
 
+/* === Modal Styles === */
+.modalContent h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #111827;
+}
+
+.modalContent input,
+.modalContent textarea {
+  width: 100%;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 0.95rem;
+}
+
+.modalContent textarea {
+  min-height: 80px;
+  resize: vertical;
+}
+
+.modalActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  padding: 1rem 1.5rem;
+  border-top: 1px solid #eee;
+  background: #fafafa;
+  flex-shrink: 0;            /* don’t shrink when content grows */
+}
+
+.closeModal {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  background: transparent;
+  border: none;
+  font-size: 1.5rem;
+  cursor: pointer;
+  color: #6b7280;
+}
+
+.closeModal:hover {
+  color: #111;
+}
+
+.modalButton {
+  align-self: flex-end;
+  background: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 0.6rem 1rem;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.modalButton:hover {
+  background: #1d4ed8;
+}
+/* === Project/Blog Cards === */
+.cardList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.projectCard,
+.blogCard {
+  background: #f3f4f6;
+  border-radius: 8px;
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: background 0.2s ease;
+}
+
+.projectCard:hover,
+.blogCard:hover {
+  background: #e5e7eb;
+}
+
+.modalForm {
+  padding: 1.5rem;
+  flex: 1;                   /* takes remaining space */
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  box-sizing: border-box;   /* ensures padding is respected */
+}
+
+.modalForm input,
+.modalForm textarea {
+  width: 100%;
+  box-sizing: border-box;   /* prevent overflow beyond padding */
+  padding: 0.7rem 0.9rem;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 1rem;
+  outline: none;
+}
+
+.modalForm textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+.modalForm input:focus,
+.modalForm textarea:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59,130,246,0.15);
+}
+
+.modalTitle {
+  font-size: 1.3rem;
+  font-weight: 600;
+  margin: 0;
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid #eee;
+}
+
+.modalActions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 1rem;
+}
+
+.indicatorList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.indicatorItem {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #f9fafb;
+  border-radius: 6px;
+  padding: 0.5rem 0.75rem;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.indicatorItem:hover {
+  background: #f3f4f6;
+}
+
+.deleteButton {
+  background: transparent;
+  border: none;
+  color: #ef4444;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.deleteButton:hover {
+  color: #dc2626;
+}
+
+/* === Buttons === */
+.secondaryButton {
+  background: #f9fafb;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.secondaryButton:hover {
+  background: #f3f4f6;
+}
+
+.primaryButton {
+  background: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 0.75rem 1.25rem;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.primaryButton:hover {
+  background: #1d4ed8;
+}
+
+.profileForm {
+  display: grid;
+  gap: 1rem;
+  padding: 0.25rem 0.5rem;  /* ✅ adds breathing room inside */
+}
+.authCard input::placeholder,
+.authCard textarea::placeholder {
+  color: #9ca3af; /* soft gray */
+  font-size: 0.95rem;
+}
+.profileCard {
+  width: 100%;
+  max-width: 720px;   /* wider card for bigger forms */
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 14px 40px rgba(0,0,0,0.12);
+  padding: 2rem;
+}
 .navList {
   display: flex;
   justify-content: center;  /* center inside ul */
@@ -54,7 +266,31 @@
   box-shadow: 0 14px 40px rgba(0,0,0,0.12);
   padding: 2rem;
 }
+.authCard .input,
+.authCard .textarea {
+  width: 100%;
+  box-sizing: border-box; /* prevent overflow */
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 0.7rem 0.9rem;
+  font-size: 1rem;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  margin-top: 0.25rem;
+}
 
+/* add spacing between inputs */
+.authCard .input + .input,
+.authCard .input + .textarea,
+.authCard .textarea + .input {
+  margin-top: 0.75rem;
+}
+
+.authCard .input:focus,
+.authCard .textarea:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59,130,246,0.15);
+}
 .authTitle {
   margin: 0 0 0.25rem;
   font-size: 1.8rem;
@@ -348,11 +584,12 @@
   background: #fff;
   border-radius: 12px;
   box-shadow: 0 8px 32px rgba(0,0,0,0.18);
-  padding: 0;
-  max-width: 90vw;
   width: 600px;
+  max-width: 90vw;
   max-height: 90vh;
-  overflow: auto;
+  display: flex;              /* flex container */
+  flex-direction: column;     /* stack: header → body → footer */
+  overflow: hidden;
   position: relative;
 }
 .introSection {
