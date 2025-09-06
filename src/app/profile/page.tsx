@@ -81,7 +81,7 @@ export default function ProfileFormPage() {
         throw new Error("Failed to fetch profile data");
       }
       const result = await response.json();
-      
+
       if (result.user.profile) {
         const profile = result.user.profile;
         setForm({
@@ -215,7 +215,7 @@ export default function ProfileFormPage() {
 
   return (
     <div className={styles.authPage}>
-      <div className={styles.authContainer} style={{ maxWidth: '900px' }}>
+      <div className={styles.profileContainer}>
         <div className={styles.authHeader}>
           <h1 className={styles.authTitle}>Complete Your Profile</h1>
           <p className={styles.authSubtitle}>Update your portfolio information to get started</p>
@@ -226,34 +226,34 @@ export default function ProfileFormPage() {
           <div className={styles.formSection}>
             <h3>Basic Information</h3>
             <div className={styles.formGrid}>
-              <input 
-                name="avatarUrl" 
-                placeholder="Profile Photo URL" 
-                value={form.avatarUrl} 
-                onChange={handleChange} 
-                className={styles.formInput} 
+              <input
+                name="avatarUrl"
+                placeholder="Profile Photo URL"
+                value={form.avatarUrl}
+                onChange={handleChange}
+                className={styles.formInput}
               />
-              <input 
-                name="headline" 
-                placeholder="Professional Headline" 
-                value={form.headline} 
-                onChange={handleChange} 
-                className={styles.formInput} 
+              <input
+                name="headline"
+                placeholder="Professional Headline"
+                value={form.headline}
+                onChange={handleChange}
+                className={styles.formInput}
               />
-              <textarea 
-                name="summary" 
-                placeholder="Professional Summary" 
-                value={form.summary} 
-                onChange={handleChange} 
-                className={styles.formTextarea} 
+              <textarea
+                name="summary"
+                placeholder="Professional Summary"
+                value={form.summary}
+                onChange={handleChange}
+                className={styles.formTextarea}
                 rows={4}
               />
-              <input 
-                name="location" 
-                placeholder="Location" 
-                value={form.location} 
-                onChange={handleChange} 
-                className={styles.formInput} 
+              <input
+                name="location"
+                placeholder="Location"
+                value={form.location}
+                onChange={handleChange}
+                className={styles.formInput}
               />
             </div>
           </div>
@@ -271,34 +271,34 @@ export default function ProfileFormPage() {
           <div className={styles.formSection}>
             <h3>Contact Information</h3>
             <div className={styles.formGrid}>
-              <input 
-                name="email" 
-                placeholder="Email" 
-                value={form.email} 
-                onChange={handleChange} 
-                className={styles.input} 
+              <input
+                name="email"
+                placeholder="Email"
+                value={form.email}
+                onChange={handleChange}
+                className={styles.formInput}
                 type="email"
               />
-              <input 
-                name="linkedinUrl" 
-                placeholder="LinkedIn URL" 
-                value={form.linkedinUrl} 
-                onChange={handleChange} 
-                className={styles.input} 
+              <input
+                name="linkedinUrl"
+                placeholder="LinkedIn URL"
+                value={form.linkedinUrl}
+                onChange={handleChange}
+                className={styles.formInput}
               />
-              <input 
-                name="githubUrl" 
-                placeholder="GitHub URL" 
-                value={form.githubUrl} 
-                onChange={handleChange} 
-                className={styles.input} 
+              <input
+                name="githubUrl"
+                placeholder="GitHub URL"
+                value={form.githubUrl}
+                onChange={handleChange}
+                className={styles.formInput}
               />
-              <input 
-                name="portfolioUrl" 
-                placeholder="Portfolio URL" 
-                value={form.portfolioUrl} 
-                onChange={handleChange} 
-                className={styles.input} 
+              <input
+                name="portfolioUrl"
+                placeholder="Portfolio URL"
+                value={form.portfolioUrl}
+                onChange={handleChange}
+                className={styles.formInput}
               />
             </div>
           </div>

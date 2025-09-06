@@ -477,6 +477,102 @@
   cursor: pointer;
   transition: background 0.3s, transform 0.2s;
 }
+.navContainer {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+
+  display: flex;
+  justify-content: space-between; /* left - right layout */
+  align-items: center;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #0070f3;
+}
+
+.logoIcon {
+  margin-right: 0.5rem;
+  font-size: 1.5rem;
+  color: #0070f3;
+}
+
+.navMenu {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+}
+
+.navButtons {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.loginBtn, .signupBtn {
+  display: flex;
+  align-items: center;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  font-size: 0.95rem;
+}
+
+.loginBtn {
+  background: #f3f4f6;
+  color: #222;
+}
+
+.loginBtn:hover {
+  background: #e5e7eb;
+}
+
+.signupBtn {
+  background: #0070f3;
+  color: #fff;
+}
+
+.signupBtn:hover {
+  background: #005ed1;
+}
+
+.mobileMenuBtn {
+  display: none;
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+
+/* Mobile responsive */
+@media (max-width: 768px) {
+  .navMenu {
+    display: none;
+    flex-direction: column;
+    gap: 1.5rem;
+    position: absolute;
+    top: 100%;
+    right: 1rem;
+    background: white;
+    padding: 1rem 2rem;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  }
+
+  .navMenuOpen {
+    display: flex;
+  }
+
+  .mobileMenuBtn {
+    display: block;
+  }
+}
 
 .logoutButton:hover {
   background: #e04344;

@@ -8,11 +8,11 @@ import styles from "../../styles/Auth.module.css";
 
 export default function RegisterPage() {
   const router = useRouter();
-  const [form, setForm] = useState({ 
-    name: "", 
-    email: "", 
-    password: "", 
-    confirmPassword: "" 
+  const [form, setForm] = useState({
+    name: "",
+    email: "",
+    password: "",
+    confirmPassword: ""
   });
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -68,7 +68,7 @@ export default function RegisterPage() {
 
         <form onSubmit={handleSubmit} className={styles.authForm}>
           {error && <div className={styles.errorMessage}>{error}</div>}
-          
+
           <div className={styles.formGroup}>
             <label htmlFor="name" className={styles.formLabel}>
               <FaUser style={{ marginRight: '0.5rem' }} />
@@ -79,7 +79,7 @@ export default function RegisterPage() {
               id="name"
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
-              className={styles.formInput}
+              className={styles.formInputRegister}
               placeholder="Enter your full name"
               required
             />
@@ -95,7 +95,7 @@ export default function RegisterPage() {
               id="email"
               value={form.email}
               onChange={(e) => setForm({ ...form, email: e.target.value })}
-              className={styles.formInput}
+              className={styles.formInputRegister}
               placeholder="Enter your email"
               required
             />
@@ -112,7 +112,7 @@ export default function RegisterPage() {
                 id="password"
                 value={form.password}
                 onChange={(e) => setForm({ ...form, password: e.target.value })}
-                className={styles.formInput}
+                className={styles.formInputRegister}
                 placeholder="Create a strong password"
                 required
                 style={{ paddingRight: '3rem' }}
@@ -148,7 +148,7 @@ export default function RegisterPage() {
                 id="confirmPassword"
                 value={form.confirmPassword}
                 onChange={(e) => setForm({ ...form, confirmPassword: e.target.value })}
-                className={styles.formInput}
+                className={styles.formInputRegister}
                 placeholder="Confirm your password"
                 required
                 style={{ paddingRight: '3rem' }}
@@ -173,9 +173,9 @@ export default function RegisterPage() {
             </div>
           </div>
 
-          <button 
-            type="submit" 
-            disabled={loading} 
+          <button
+            type="submit"
+            disabled={loading}
             className={styles.primaryButton}
           >
             {loading ? (

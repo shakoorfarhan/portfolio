@@ -52,21 +52,23 @@ export default function LoginPage() {
 
         <form onSubmit={handleSubmit} className={styles.authForm}>
           {error && <div className={styles.errorMessage}>{error}</div>}
-          
+
           <div className={styles.formGroup}>
             <label htmlFor="email" className={styles.formLabel}>
-              <FaEnvelope style={{ marginRight: '0.5rem' }} />
               Email Address
             </label>
-            <input
-              type="email"
-              id="email"
-              value={form.email}
-              onChange={(e) => setForm({ ...form, email: e.target.value })}
-              className={styles.formInput}
-              placeholder="Enter your email"
-              required
-            />
+            <div className={styles.inputWrapper}>
+              <FaEnvelope className={styles.inputIcon} />
+              <input
+                type="email"
+                id="email"
+                value={form.email}
+                onChange={(e) => setForm({ ...form, email: e.target.value })}
+                className={styles.formInput}
+                placeholder="Enter your email"
+                required
+              />
+            </div>
           </div>
 
           <div className={styles.formGroup}>
@@ -74,7 +76,7 @@ export default function LoginPage() {
               <FaLock style={{ marginRight: '0.5rem' }} />
               Password
             </label>
-            <div style={{ position: 'relative' }}>
+            <div className={styles.passwordWrapper}>
               <input
                 type={showPassword ? "text" : "password"}
                 id="password"
@@ -83,31 +85,20 @@ export default function LoginPage() {
                 className={styles.formInput}
                 placeholder="Enter your password"
                 required
-                style={{ paddingRight: '3rem' }}
               />
               <button
                 type="button"
+                className={styles.togglePassword}
                 onClick={() => setShowPassword(!showPassword)}
-                style={{
-                  position: 'absolute',
-                  right: '1rem',
-                  top: '50%',
-                  transform: 'translateY(-50%)',
-                  background: 'none',
-                  border: 'none',
-                  color: '#9ca3af',
-                  cursor: 'pointer',
-                  fontSize: '1rem'
-                }}
               >
                 {showPassword ? <FaEyeSlash /> : <FaEye />}
               </button>
             </div>
           </div>
 
-          <button 
-            type="submit" 
-            disabled={loading} 
+          <button
+            type="submit"
+            disabled={loading}
             className={styles.primaryButton}
           >
             {loading ? (

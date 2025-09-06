@@ -22,17 +22,36 @@
   opacity: 0.3;
 }
 
+.container {
+  max-width: 1000px;   /* keep everything at a nice width */
+  margin: 0 auto;      /* center */
+  padding: 2rem;       /* breathing space */
+}
+
+.profilePhoto {
+  width: 150px;        /* control size */
+  height: 150px;
+  object-fit: cover;
+  border-radius: 50%;  /* circular avatar */
+  display: block;
+  margin: 0 auto 1rem auto; /* center image */
+}
+
 .authContainer {
   background: white;
   border-radius: 24px;
   padding: 3rem;
   width: 100%;
-  max-width: 450px;
+  max-width: 480px;
   box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
   position: relative;
   z-index: 1;
   backdrop-filter: blur(20px);
   border: 1px solid rgba(255, 255, 255, 0.2);
+  margin: 0 auto;  /* Center it */
+}
+.authContainer.wide {
+  max-width: 900px;  
 }
 
 .authHeader {
@@ -87,15 +106,17 @@
   font-size: 0.9rem;
 }
 
-.formInput {
-  width: 100%;
-  padding: 1rem 1.25rem;
-  border: 2px solid #e5e7eb;
-  border-radius: 12px;
-  font-size: 1rem;
-  transition: all 0.3s ease;
-  background: #f8fafc;
+.formInputRegister:focus {
+  outline: none;
+  border-color: #667eea;
+  background: white;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
 }
+
+.formInputRegister::placeholder {
+  color: #9ca3af;
+}
+
 
 .formInput:focus {
   outline: none;
@@ -106,6 +127,95 @@
 
 .formInput::placeholder {
   color: #9ca3af;
+}
+
+.passwordWrapper {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+}
+
+.passwordWrapper .formInput {
+  width: 100%;
+  padding-right: 2.75rem; /* space for eye button */
+  box-sizing: border-box;
+}
+
+.formInput {
+  width: 100%;
+  padding: 1rem 1.25rem;
+  padding-right: 3rem; /* reserved space for eye button */
+  border: 2px solid #e5e7eb;
+  border-radius: 12px;
+  font-size: 1rem;
+  transition: all 0.3s ease;
+  background: #f8fafc;
+}
+
+.formInputRegister {
+  width: 84%;
+  padding: 1rem 1.25rem;
+  padding-right: 3rem; /* reserved space for eye button */
+  border: 2px solid #e5e7eb;
+  border-radius: 12px;
+  font-size: 1rem;
+  transition: all 0.3s ease;
+  background: #f8fafc;
+}
+
+.profileForm .input,
+.profileForm .textarea {
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 1rem;
+  transition: border-color 0.2s ease;
+}
+
+.profileForm .input:focus,
+.profileForm .textarea:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+.inputWrapper {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+}
+
+.inputWrapper .formInput {
+  width: 100%;
+  padding-left: 2.75rem; /* space for icon */
+  box-sizing: border-box;
+}
+
+.inputIcon {
+  position: absolute;
+  left: 0.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #9ca3af;
+  font-size: 1.1rem;
+  pointer-events: none; /* so clicks focus input */
+}
+
+.togglePassword {
+  position: absolute;
+  right: 0.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  color: #9ca3af;
+  cursor: pointer;
+  font-size: 1.2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
 }
 
 .formTextarea {
@@ -239,6 +349,21 @@
   0% { transform: rotate(0deg); }
   100% { transform: rotate(360deg); }
 }
+.profileContainer {
+  background: white;
+  border-radius: 24px;
+  padding: 3rem;
+  width: 100%;
+  max-width: 900px;   /* 👈 wider for profile */
+  margin: 0 auto;
+  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+  position: relative;
+  z-index: 1;
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+
 
 /* Profile Page Specific Styles */
 .profileForm {
@@ -252,6 +377,7 @@
   padding: 1.5rem;
   border-radius: 16px;
   border: 1px solid #e5e7eb;
+  margin-bottom: 2rem; /* 👈 adds spacing below each section */
 }
 
 .formSection h3 {
@@ -265,8 +391,16 @@
 
 .formGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  grid-template-columns: 1fr 1fr; /* 2 equal columns */
   gap: 1rem;
+}
+
+.formGrid input,
+.formGrid textarea,
+.formGrid select {
+  width: 100%;
+  min-width: 0;   /* prevent overflow */
+  box-sizing: border-box;
 }
 
 .formActions {

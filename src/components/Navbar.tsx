@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { FaRocket, FaUser, FaSignOutAlt, FaBars, FaTimes } from "react-icons/fa";
-import styles from "../styles/Auth.module.css";
+import styles from "../styles/Portfolio.module.css";
 
 const Navbar = () => {
   const router = useRouter();
@@ -44,13 +44,6 @@ const Navbar = () => {
             onClick={() => setIsMenuOpen(false)}
           >
             Jobs
-          </a>
-          <a 
-            href="#profile" 
-            className={styles.navLink}
-            onClick={() => setIsMenuOpen(false)}
-          >
-            Profile
           </a>
           
           <div className={styles.navButtons}>
