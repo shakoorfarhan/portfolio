@@ -9,19 +9,28 @@ const recommendations = [
   }
 ];
 
-const RecommendationsSection = () => (
-  <section id="recommendations" className={styles.section}>
-    <h2 className={styles.sectionTitle}>Recommendations</h2>
-    <div className={styles.cardList}>
-      {recommendations.map((rec, idx) => (
-        <div className={styles.card} key={idx}>
-          <img src={rec.avatar} alt={rec.name} className={styles.avatar} />
-          <div className={styles.cardText}>{rec.text}</div>
-          <div className={styles.cardName}>{rec.name}</div>
-        </div>
-      ))}
-    </div>
-  </section>
-);
+const RecommendationsSection = ({ userRecommendations = [] }: { userRecommendations?: any[] }) => {
+  // Use user recommendations if available, otherwise use default recommendations
+  const recommendationsToShow = userRecommendations.length > 0 ? userRecommendations.map(rec => ({
+    name: rec.authorName,
+    avatar: rec.authorImage || '/recommendation.jpeg',
+    text: rec.content
+  })) : recommendations;
+
+  return (
+    <section id="recommendations" className={styles.section}>
+      <h2 className={styles.sectionTitle}>Recommendations</h2>
+      <div className={styles.cardList}>
+        {recommendationsToShow.map((rec, idx) => (
+          <div className={styles.card} key={idx}>
+            <img src={rec.avatar} alt={rec.name} className={styles.avatar} />
+            <div className={styles.cardText}>{rec.text}</div>
+            <div className={styles.cardName}>{rec.name}</div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+};
 
 export default RecommendationsSection; 

@@ -1,91 +1,205 @@
 "use client";
+
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
-import styles from "../../styles/Portfolio.module.css";
+import { FaRocket, FaEnvelope, FaLock, FaUser, FaEye, FaEyeSlash } from "react-icons/fa";
+import styles from "../../styles/Auth.module.css";
 
 export default function RegisterPage() {
+  const router = useRouter();
+  const [form, setForm] = useState({ 
+    name: "", 
+    email: "", 
+    password: "", 
+    confirmPassword: "" 
+  });
+  const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
-  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    const fd = new FormData(e.currentTarget);
-    const payload = {
-      name: String(fd.get("name") || ""),
-      email: String(fd.get("email") || ""),
-      password: String(fd.get("password") || ""),
-    };
+    setError("");
+
+    if (form.password !== form.confirmPassword) {
+      setError("Passwords do not match");
+      setLoading(false);
+      return;
+    }
 
     try {
-      const res = await fetch("/api/auth/register", {
+      const response = await fetch("/api/auth/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        body: JSON.stringify({
+          name: form.name,
+          email: form.email,
+          password: form.password,
+        }),
       });
 
-      const ct = res.headers.get("content-type") || "";
-      const data = ct.includes("application/json") ? await res.json().catch(() => null) : null;
-
-      if (!res.ok) {
-        const msg =
-          data?.error ||
-          data?.message ||
-          (ct.startsWith("text/") ? await res.text().catch(() => "") : "") ||
-          "Registration failed";
-        alert(msg);
-        return;
+      if (response.ok) {
+        router.push("/profile");
+      } else {
+        const data = await response.json();
+        setError(data.error || "Registration failed");
       }
-
-      if (res.ok) {
-        window.location.href = "/profile";  // go to profile setup, not dashboard
-      }    } catch (err) {
-      console.error(err);
-      alert("Network error");
+    } catch (error) {
+      setError("An error occurred. Please try again.");
     } finally {
       setLoading(false);
     }
-  }
+  };
 
   return (
-    <div className={styles.authContainer}>
-      <div className={styles.authCard}>
-        <h1 className={styles.authTitle}>Create your account</h1>
-        <p className={styles.authSubtitle}>Join and access your dashboard</p>
+    <div className={styles.authPage}>
+      <div className={styles.authContainer}>
+        <div className={styles.authHeader}>
+          <div className={styles.authLogo}>
+            <FaRocket className={styles.authLogoIcon} />
+            JobFlow
+          </div>
+          <h1 className={styles.authTitle}>Create Account</h1>
+          <p className={styles.authSubtitle}>Join thousands of job seekers finding their dream careers</p>
+        </div>
 
-        <form onSubmit={onSubmit} className={styles.authForm} autoComplete="off">
-          <label className={styles.label}>
-            <span className={styles.labelText}>Full name</span>
-            <input name="name" placeholder="Jane Doe" className={styles.input} required />
-          </label>
-
-          <label className={styles.label}>
-            <span className={styles.labelText}>Email</span>
-            <input name="email" type="email" placeholder="you@example.com" className={styles.input} required />
-          </label>
-
-          <label className={styles.label}>
-            <span className={styles.labelText}>Password</span>
+        <form onSubmit={handleSubmit} className={styles.authForm}>
+          {error && <div className={styles.errorMessage}>{error}</div>}
+          
+          <div className={styles.formGroup}>
+            <label htmlFor="name" className={styles.formLabel}>
+              <FaUser style={{ marginRight: '0.5rem' }} />
+              Full Name
+            </label>
             <input
-              name="password"
-              type="password"
-              placeholder="At least 8 characters"
-              className={styles.input}
+              type="text"
+              id="name"
+              value={form.name}
+              onChange={(e) => setForm({ ...form, name: e.target.value })}
+              className={styles.formInput}
+              placeholder="Enter your full name"
               required
-              minLength={8}
             />
-          </label>
+          </div>
 
-          <button disabled={loading} className={styles.primaryButton} type="submit">
-            {loading ? "Creating account..." : "Register"}
+          <div className={styles.formGroup}>
+            <label htmlFor="email" className={styles.formLabel}>
+              <FaEnvelope style={{ marginRight: '0.5rem' }} />
+              Email Address
+            </label>
+            <input
+              type="email"
+              id="email"
+              value={form.email}
+              onChange={(e) => setForm({ ...form, email: e.target.value })}
+              className={styles.formInput}
+              placeholder="Enter your email"
+              required
+            />
+          </div>
+
+          <div className={styles.formGroup}>
+            <label htmlFor="password" className={styles.formLabel}>
+              <FaLock style={{ marginRight: '0.5rem' }} />
+              Password
+            </label>
+            <div style={{ position: 'relative' }}>
+              <input
+                type={showPassword ? "text" : "password"}
+                id="password"
+                value={form.password}
+                onChange={(e) => setForm({ ...form, password: e.target.value })}
+                className={styles.formInput}
+                placeholder="Create a strong password"
+                required
+                style={{ paddingRight: '3rem' }}
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                style={{
+                  position: 'absolute',
+                  right: '1rem',
+                  top: '50%',
+                  transform: 'translateY(-50%)',
+                  background: 'none',
+                  border: 'none',
+                  color: '#9ca3af',
+                  cursor: 'pointer',
+                  fontSize: '1rem'
+                }}
+              >
+                {showPassword ? <FaEyeSlash /> : <FaEye />}
+              </button>
+            </div>
+          </div>
+
+          <div className={styles.formGroup}>
+            <label htmlFor="confirmPassword" className={styles.formLabel}>
+              <FaLock style={{ marginRight: '0.5rem' }} />
+              Confirm Password
+            </label>
+            <div style={{ position: 'relative' }}>
+              <input
+                type={showConfirmPassword ? "text" : "password"}
+                id="confirmPassword"
+                value={form.confirmPassword}
+                onChange={(e) => setForm({ ...form, confirmPassword: e.target.value })}
+                className={styles.formInput}
+                placeholder="Confirm your password"
+                required
+                style={{ paddingRight: '3rem' }}
+              />
+              <button
+                type="button"
+                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                style={{
+                  position: 'absolute',
+                  right: '1rem',
+                  top: '50%',
+                  transform: 'translateY(-50%)',
+                  background: 'none',
+                  border: 'none',
+                  color: '#9ca3af',
+                  cursor: 'pointer',
+                  fontSize: '1rem'
+                }}
+              >
+                {showConfirmPassword ? <FaEyeSlash /> : <FaEye />}
+              </button>
+            </div>
+          </div>
+
+          <button 
+            type="submit" 
+            disabled={loading} 
+            className={styles.primaryButton}
+          >
+            {loading ? (
+              <>
+                <div className={styles.loadingSpinner}></div>
+                Creating Account...
+              </>
+            ) : (
+              <>
+                <FaRocket />
+                Create Account
+              </>
+            )}
           </button>
         </form>
 
-        <p className={styles.authHint}>
-          Already have an account?{" "}
-          <Link href="/login" className={styles.link}>
-            Sign in
-          </Link>
-        </p>
+        <div className={styles.authFooter}>
+          <p>
+            Already have an account?{" "}
+            <Link href="/login" className={styles.authLink}>
+              Sign in here
+            </Link>
+          </p>
+        </div>
       </div>
     </div>
   );

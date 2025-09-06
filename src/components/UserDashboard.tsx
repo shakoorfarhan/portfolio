@@ -1,0 +1,235 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import Link from "next/link";
+import styles from "../styles/Auth.module.css";
+
+// Import all the original portfolio sections
+import Navbar from "@/components/Navbar";
+import SkillsSection from "./SkillsSection";
+import ResumeSection from "./ResumeSection";
+import ProjectsSection from "./ProjectsSection";
+import UnifiedApplicationTracker from "./UnifiedApplicationTracker";
+import RecommendationsSection from "./RecommendationsSection";
+import BlogSection from "./BlogSection";
+import ContactSection from "./ContactSection";
+import ConnectsSection from "./ConnectsSection";
+import ConnectLinksFooter from "./ConnectLinksFooter";
+
+interface Project {
+  id: string;
+  title: string;
+  description: string | null;
+  link: string | null;
+  thumbnail: string | null;
+}
+
+interface Blog {
+  id: string;
+  url: string;
+}
+
+interface Recommendation {
+  id: string;
+  authorName: string;
+  authorTitle: string | null;
+  authorImage: string | null;
+  content: string;
+}
+
+interface UserProfile {
+  id: string;
+  avatarUrl: string | null;
+  headline: string | null;
+  summary: string | null;
+  location: string | null;
+  skills: string[];
+  linkedinUrl: string | null;
+  githubUrl: string | null;
+  portfolioUrl: string | null;
+  projects: Project[];
+  blogs: Blog[];
+  recommendations: Recommendation[];
+}
+
+interface Application {
+  id: string;
+  status: string;
+  appliedDate: string;
+  responseDate: string | null;
+  notes: string | null;
+  jobPosting: {
+    id: string;
+    title: string;
+    company: string;
+    location: string;
+    type: string;
+  };
+}
+
+interface Wizard {
+  id: string;
+  jobTitle: string;
+  company: string;
+  status: string;
+  currentStep: number;
+  atsScore: number | null;
+  trustScore: number | null;
+  createdAt: string;
+}
+
+interface DashboardData {
+  user: {
+    id: string;
+    email: string;
+    name: string | null;
+    createdAt: string;
+    profile: UserProfile | null;
+    applications: Application[];
+    wizards: Wizard[];
+  };
+}
+
+export default function UserDashboard() {
+  const [data, setData] = useState<DashboardData | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    fetchDashboardData();
+  }, []);
+
+  const fetchDashboardData = async () => {
+    try {
+      const response = await fetch("/api/dashboard");
+      if (!response.ok) {
+        throw new Error("Failed to fetch dashboard data");
+      }
+      const result = await response.json();
+      setData(result);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "An error occurred");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className={styles.dashboardContainer}>
+        <div className={styles.loading}>Loading your portfolio...</div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className={styles.dashboardContainer}>
+        <div className={styles.error}>Error: {error}</div>
+        <button onClick={fetchDashboardData} className={styles.primaryButton}>
+          Try Again
+        </button>
+      </div>
+    );
+  }
+
+  if (!data) {
+    return (
+      <div className={styles.dashboardContainer}>
+        <div className={styles.error}>No data available</div>
+      </div>
+    );
+  }
+
+  const { user } = data;
+  const profile = user.profile;
+
+  // Create dynamic intro section based on user data
+  const IntroSection = (
+    <section className={styles.introSection}>
+      {profile?.avatarUrl ? (
+        <img
+          src={profile.avatarUrl}
+          alt={`${user.name || user.email} profile`}
+          className={styles.profilePhoto}
+        />
+      ) : (
+        <img
+          src="/profile.png"
+          alt="Default profile"
+          className={styles.profilePhoto}
+        />
+      )}
+      <h1 className={styles.introTitle}>
+        Hi, I&apos;m {user.name || user.email.split('@')[0]}
+      </h1>
+      <p className={styles.introText}>
+        {profile?.summary || profile?.headline || 
+          "Welcome to my portfolio! I'm a passionate developer who loves building amazing things."}
+      </p>
+      {profile?.location && (
+        <p className={styles.introLocation}>📍 {profile.location}</p>
+      )}
+    </section>
+  );
+
+  return (
+    <main className={styles.dashboardContainer}>
+      <Navbar />
+      <div className={styles.container}>
+        {IntroSection}
+        
+        {/* Skills Section - will use user's skills */}
+        <div className={styles.dashboardSection}>
+          <SkillsSection userSkills={profile?.skills || []} />
+        </div>
+        
+        {/* Resume Section */}
+        <div className={styles.dashboardSection}>
+          <ResumeSection />
+        </div>
+        
+        {/* Projects Section - will use user's projects */}
+        <div className={styles.dashboardSection}>
+          <ProjectsSection userProjects={profile?.projects || []} />
+        </div>
+        
+        {/* Unified Application Tracker */}
+        <div className={styles.dashboardSection}>
+          <UnifiedApplicationTracker />
+        </div>
+        
+        {/* Recommendations Section - will use user's recommendations */}
+        <div className={styles.dashboardSection}>
+          <RecommendationsSection userRecommendations={profile?.recommendations || []} />
+        </div>
+        
+        {/* Blog Section - will use user's blogs */}
+        <div className={styles.dashboardSection}>
+          <BlogSection userBlogs={profile?.blogs || []} />
+        </div>
+        
+        {/* Contact Section */}
+        <div className={styles.dashboardSection}>
+          <ContactSection 
+            userProfile={profile}
+            userEmail={user.email}
+          />
+        </div>
+      </div>
+      
+      {/* Connect Links Footer - will use user's social links */}
+      <ConnectLinksFooter 
+        linkedinUrl={profile?.linkedinUrl}
+        githubUrl={profile?.githubUrl}
+        portfolioUrl={profile?.portfolioUrl}
+      />
+      
+      <style jsx global>{`
+        html {
+          scroll-behavior: smooth;
+        }
+      `}</style>
+    </main>
+  );
+}

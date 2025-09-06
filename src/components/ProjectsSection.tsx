@@ -13,6 +13,14 @@ type Project = {
   tech: Tech[];
   highlights: string[];
 };
+
+type UserProject = {
+  id: string;
+  title: string;
+  description: string | null;
+  link: string | null;
+  thumbnail: string | null;
+};
 const projects = [
   {
     name: 'Backoffice (remind.me gmbh)',
@@ -160,15 +168,24 @@ const projects = [
   }
 ];
 
-export default function ProjectsSection() {
+export default function ProjectsSection({ userProjects = [] }: { userProjects?: UserProject[] }) {
   const [openProject, setOpenProject] = useState<Project | null>(null);
+
+  // Use user projects if available, otherwise use default projects
+  const projectsToShow: Project[] = userProjects.length > 0 ? userProjects.map((proj) => ({
+    id: proj.id,
+    name: proj.title,
+    period: "Personal Project",
+    tech: [], // User projects don't have tech stack defined
+    highlights: [proj.description || "No description available"]
+  })) : projects;
 
   return (
     <section id="projects" className={styles.section}>
       <h2 className={styles.sectionTitle}>Projects</h2>
 
       <div className={styles.cardList}>
-        {projects.map((project, idx) => {
+        {projectsToShow.map((project, idx) => {
           const uid =
             project.id ??
             `${(project.name || "project")

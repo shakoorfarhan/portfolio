@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import AsyncCreatableSelect from "react-select/async-creatable";
-import styles from "../../styles/Portfolio.module.css";
+import styles from "../../styles/Auth.module.css";
 import Modal from "./Modal";
 
 // ---- Skills Input ----
@@ -37,6 +37,8 @@ export function SkillsInput({ value, onChange }: { value: string[]; onChange: (s
 export default function ProfileFormPage() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
+  const [dataLoading, setDataLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   const [form, setForm] = useState({
     avatarUrl: "",
@@ -66,6 +68,46 @@ export default function ProfileFormPage() {
   const [currentProject, setCurrentProject] = useState({ title: "", description: "", link: "", thumbnail: "" });
   const [currentBlog, setCurrentBlog] = useState("");
   const [currentRec, setCurrentRec] = useState({ authorName: "", authorTitle: "", authorImage: "", content: "" });
+
+  // Load existing profile data
+  useEffect(() => {
+    fetchProfileData();
+  }, []);
+
+  const fetchProfileData = async () => {
+    try {
+      const response = await fetch("/api/profile/me");
+      if (!response.ok) {
+        throw new Error("Failed to fetch profile data");
+      }
+      const result = await response.json();
+      
+      if (result.user.profile) {
+        const profile = result.user.profile;
+        setForm({
+          avatarUrl: profile.avatarUrl || "",
+          headline: profile.headline || "",
+          summary: profile.summary || "",
+          location: profile.location || "",
+          skills: profile.skills.join(", ") || "",
+          linkedinUrl: profile.linkedinUrl || "",
+          githubUrl: profile.githubUrl || "",
+          portfolioUrl: profile.portfolioUrl || "",
+          email: result.user.email || "",
+        });
+        setProjects(profile.projects || []);
+        setBlogs(profile.blogs || []);
+        setRecommendations(profile.recommendations || []);
+      } else {
+        // Set email from user data even if no profile exists
+        setForm(prev => ({ ...prev, email: result.user.email || "" }));
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to load profile data");
+    } finally {
+      setDataLoading(false);
+    }
+  };
 
   // ---- Handlers ----
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -148,34 +190,122 @@ export default function ProfileFormPage() {
     setLoading(false);
   };
 
-  return (
-    <div className={styles.authContainer}>
-      <div className={styles.authCard}>
-        <h1 className={styles.authTitle}>Complete Your Profile</h1>
-        <p className={styles.authSubtitle}>Fill in your details to generate your portfolio dashboard</p>
+  const handleCancel = () => {
+    router.push("/dashboard");
+  };
 
-        <form onSubmit={handleSubmit} className={styles.authForm}>
+  if (dataLoading) {
+    return (
+      <div className={styles.dashboardContainer}>
+        <div className={styles.loading}>Loading your profile...</div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className={styles.dashboardContainer}>
+        <div className={styles.error}>Error: {error}</div>
+        <button onClick={fetchProfileData} className={styles.primaryButton}>
+          Try Again
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className={styles.authPage}>
+      <div className={styles.authContainer} style={{ maxWidth: '900px' }}>
+        <div className={styles.authHeader}>
+          <h1 className={styles.authTitle}>Complete Your Profile</h1>
+          <p className={styles.authSubtitle}>Update your portfolio information to get started</p>
+        </div>
+
+        <form onSubmit={handleSubmit} className={styles.profileForm}>
           {/* Basic Info */}
-          <input name="avatarUrl" placeholder="Profile Photo URL" value={form.avatarUrl} onChange={handleChange} className={styles.input} />
-          <input name="headline" placeholder="Headline" value={form.headline} onChange={handleChange} className={styles.input} />
-          <textarea name="summary" placeholder="Summary" value={form.summary} onChange={handleChange} className={styles.textarea} />
-          <input name="location" placeholder="Location" value={form.location} onChange={handleChange} className={styles.input} />
+          <div className={styles.formSection}>
+            <h3>Basic Information</h3>
+            <div className={styles.formGrid}>
+              <input 
+                name="avatarUrl" 
+                placeholder="Profile Photo URL" 
+                value={form.avatarUrl} 
+                onChange={handleChange} 
+                className={styles.formInput} 
+              />
+              <input 
+                name="headline" 
+                placeholder="Professional Headline" 
+                value={form.headline} 
+                onChange={handleChange} 
+                className={styles.formInput} 
+              />
+              <textarea 
+                name="summary" 
+                placeholder="Professional Summary" 
+                value={form.summary} 
+                onChange={handleChange} 
+                className={styles.formTextarea} 
+                rows={4}
+              />
+              <input 
+                name="location" 
+                placeholder="Location" 
+                value={form.location} 
+                onChange={handleChange} 
+                className={styles.formInput} 
+              />
+            </div>
+          </div>
 
           {/* Skills */}
-          <SkillsInput
-            value={form.skills.split(",").map((s) => s.trim()).filter(Boolean)}
-            onChange={(newSkills) => setForm({ ...form, skills: newSkills.join(", ") })}
-          />
+          <div className={styles.formSection}>
+            <h3>Skills</h3>
+            <SkillsInput
+              value={form.skills.split(",").map((s) => s.trim()).filter(Boolean)}
+              onChange={(newSkills) => setForm({ ...form, skills: newSkills.join(", ") })}
+            />
+          </div>
 
           {/* Contact Info */}
-          <input name="email" placeholder="Email" value={form.email} onChange={handleChange} className={styles.input} />
-          <input name="linkedinUrl" placeholder="LinkedIn" value={form.linkedinUrl} onChange={handleChange} className={styles.input} />
-          <input name="githubUrl" placeholder="GitHub" value={form.githubUrl} onChange={handleChange} className={styles.input} />
-          <input name="portfolioUrl" placeholder="Portfolio" value={form.portfolioUrl} onChange={handleChange} className={styles.input} />
+          <div className={styles.formSection}>
+            <h3>Contact Information</h3>
+            <div className={styles.formGrid}>
+              <input 
+                name="email" 
+                placeholder="Email" 
+                value={form.email} 
+                onChange={handleChange} 
+                className={styles.input} 
+                type="email"
+              />
+              <input 
+                name="linkedinUrl" 
+                placeholder="LinkedIn URL" 
+                value={form.linkedinUrl} 
+                onChange={handleChange} 
+                className={styles.input} 
+              />
+              <input 
+                name="githubUrl" 
+                placeholder="GitHub URL" 
+                value={form.githubUrl} 
+                onChange={handleChange} 
+                className={styles.input} 
+              />
+              <input 
+                name="portfolioUrl" 
+                placeholder="Portfolio URL" 
+                value={form.portfolioUrl} 
+                onChange={handleChange} 
+                className={styles.input} 
+              />
+            </div>
+          </div>
 
           {/* Projects */}
-          <div>
-            <span className={styles.labelText}>Projects (max 5)</span>
+          <div className={styles.formSection}>
+            <h3>Projects (max 5)</h3>
             <div className={styles.cardList}>
               {projects.map((proj, idx) => (
                 <div key={idx} className={styles.indicatorItem} onClick={() => { setEditingProjectIndex(idx); setCurrentProject(proj); setShowProjectModal(true); }}>
@@ -188,8 +318,8 @@ export default function ProfileFormPage() {
           </div>
 
           {/* Blogs */}
-          <div>
-            <span className={styles.labelText}>Blogs (max 5)</span>
+          <div className={styles.formSection}>
+            <h3>Blog Posts (max 5)</h3>
             <div className={styles.cardList}>
               {blogs.map((blog, idx) => (
                 <div key={idx} className={styles.blogCard}>
@@ -204,8 +334,8 @@ export default function ProfileFormPage() {
           </div>
 
           {/* Recommendations */}
-          <div>
-            <span className={styles.labelText}>Recommendations (max 5)</span>
+          <div className={styles.formSection}>
+            <h3>Recommendations (max 5)</h3>
             <div className={styles.cardList}>
               {recommendations.map((rec, idx) => (
                 <div key={idx} className={styles.projectCard} onClick={() => { setEditingRecIndex(idx); setCurrentRec(rec); setShowRecModal(true); }}>
@@ -217,9 +347,14 @@ export default function ProfileFormPage() {
             </div>
           </div>
 
-          <button type="submit" className={styles.primaryButton} disabled={loading}>
-            {loading ? "Generating..." : "Generate Portfolio"}
-          </button>
+          <div className={styles.formActions}>
+            <button type="button" onClick={handleCancel} className={styles.secondaryButton}>
+              Cancel
+            </button>
+            <button type="submit" className={styles.primaryButton} disabled={loading}>
+              {loading ? "Saving..." : "Save Profile"}
+            </button>
+          </div>
         </form>
       </div>
 

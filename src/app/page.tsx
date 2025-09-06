@@ -1,4 +1,4 @@
-import PortfolioHome from "@/components/PortfolioHome";
+import LandingPage from "@/components/LandingPage";
 export default function HomePage() {
-  return <PortfolioHome />;
+  return <LandingPage />;
 }

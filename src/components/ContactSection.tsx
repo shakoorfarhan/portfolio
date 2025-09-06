@@ -5,7 +5,7 @@ import styles from "../styles/Portfolio.module.css";
 
 const FORMSPREE_ENDPOINT = "https://formspree.io/f/xeozgjyw";
 
-export default function ContactSection() {
+export default function ContactSection({ userProfile, userEmail }: { userProfile?: any, userEmail?: string }) {
   const [form, setForm] = useState({ name: "", email: "", message: "" });
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
