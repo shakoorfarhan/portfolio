@@ -21,7 +21,7 @@ const Navbar = () => {
   return (
     <nav className={styles.navbar} style={{ position: 'fixed', top: 0, left: 0, right: 0, zIndex: 1000 }}>
       <div className={styles.navContainer}>
-        <div 
+        <div
           className={styles.logo}
           onClick={() => router.push("/dashboard")}
           style={{ cursor: 'pointer' }}
@@ -29,21 +29,24 @@ const Navbar = () => {
           <FaRocket className={styles.logoIcon} />
           JobFlow
         </div>
-        
+        <div className={styles.navLinks}>
+          <a href="#skills" className={styles.navLink}>Skills</a>
+          <a href="#projects" className={styles.navLink}>Projects</a>
+          <a href="#application-tracker" className={styles.navLink}>Jobs</a>
+          <a href="#recommendations" className={styles.navLink}>Recommendations</a>
+          <a href="#blog" className={styles.navLink}>Blog & Articles</a>
+          <a href="#contact" className={styles.navLink}>Contact</a>
+        </div>
         <div className={`${styles.navMenu} ${isMenuOpen ? styles.navMenuOpen : ''}`}>
-          <a 
-            href="#dashboard" 
+          <a
+            href="#dashboard"
             className={styles.navLink}
-            onClick={() => setIsMenuOpen(false)}
+            onClick={() => {
+              window.scrollTo({ top: 0, behavior: "smooth" });
+              setIsMenuOpen(false);
+            }}
           >
             Dashboard
-          </a>
-          <a 
-            href="#jobs" 
-            className={styles.navLink}
-            onClick={() => setIsMenuOpen(false)}
-          >
-            Jobs
           </a>
           
           <div className={styles.navButtons}>

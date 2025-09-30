@@ -48,12 +48,12 @@ const UnifiedApplicationTracker = () => {
   const [jobType, setJobType] = useState('');
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
-  
+
   // Data states
   const [jobs, setJobs] = useState<JobPosting[]>([]);
   const [applications, setApplications] = useState<Application[]>([]);
   const [loading, setLoading] = useState(false);
-  
+
   // UI states
   const [activeTab, setActiveTab] = useState<'search' | 'applications'>('search');
   const [applying, setApplying] = useState<string | null>(null);
@@ -102,10 +102,14 @@ const UnifiedApplicationTracker = () => {
         if (endDate) params.append('endDate', endDate);
       }
 
-      const response = await fetch(`/api/jobs/search?${params}`);
+      const response = await fetch(`/api/search?${params}`);
       if (response.ok) {
         const data = await response.json();
-        setJobs(data.jobs || []);
+        const filteredJobs = data.jobs.filter((job: JobPosting) =>
+          job.title.toLowerCase().includes(searchQuery.toLowerCase())
+          || job.company.toLowerCase().includes(searchQuery.toLowerCase())
+        );
+        setJobs(filteredJobs || []);
         setActiveTab('search'); // Switch to search tab when results come in
       }
     } catch (error) {
@@ -216,13 +220,13 @@ const UnifiedApplicationTracker = () => {
 
         {/* Tab Navigation */}
         <div className={styles.tabNavigation}>
-          <button 
+          <button
             className={`${styles.tabButton} ${activeTab === 'search' ? styles.activeTab : ''}`}
             onClick={() => setActiveTab('search')}
           >
-            <FaSearch /> Search Jobs
+            {/* <FaSearch /> Search Jobs */}
           </button>
-          <button 
+          <button
             className={`${styles.tabButton} ${activeTab === 'applications' ? styles.activeTab : ''}`}
             onClick={() => setActiveTab('applications')}
           >
@@ -251,7 +255,7 @@ const UnifiedApplicationTracker = () => {
                     onChange={(e) => setLocation(e.target.value)}
                     className={styles.searchInput}
                   />
-                  <select
+                  {/* <select
                     value={jobType}
                     onChange={(e) => setJobType(e.target.value)}
                     className={styles.searchSelect}
@@ -261,7 +265,7 @@ const UnifiedApplicationTracker = () => {
                     <option value="Part-time">Part-time</option>
                     <option value="Contract">Contract</option>
                     <option value="Remote">Remote</option>
-                  </select>
+                  </select> */}
                 </div>
 
                 <div className={styles.timeFilterGroup}>
@@ -332,10 +336,13 @@ const UnifiedApplicationTracker = () => {
                         </div>
                       </div>
                       <div className={styles.jobDescription}>
-                        {job.description.substring(0, 200)}...
+                        {job.description
+                          ? job.description.substring(0, 200) + "..."
+                          : "No description available."}
                       </div>
+
                       <div className={styles.jobRequirements}>
-                        {job.requirements.slice(0, 3).map((req, idx) => (
+                        {(job.requirements || []).slice(0, 3).map((req, idx) => (
                           <span key={idx} className={styles.requirementTag}>{req}</span>
                         ))}
                       </div>
