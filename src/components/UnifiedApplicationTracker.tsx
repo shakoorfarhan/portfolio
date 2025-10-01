@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
-import { FaSearch, FaClock, FaMapMarkerAlt, FaBuilding, FaCalendarAlt, FaEnvelope, FaCheckCircle, FaTimesCircle, FaHourglassHalf, FaEye, FaEdit, FaTrash, FaExternalLinkAlt, FaRobot, FaLinkedin, FaBriefcase } from 'react-icons/fa';
+import { FaClock, FaMapMarkerAlt, FaBuilding, FaCalendarAlt, FaCheckCircle, FaTimesCircle, FaHourglassHalf, FaEye, FaEdit, FaExternalLinkAlt, FaLinkedin, FaBriefcase } from 'react-icons/fa';
 import styles from '../styles/Portfolio.module.css';
 
 interface JobPosting {
@@ -118,6 +118,12 @@ const UnifiedApplicationTracker = () => {
       setLoading(false);
     }
   };
+  useEffect(() => {
+    if (searchQuery || location) {
+      searchJobs();
+    }
+  }, [timeFilter]);
+
 
   const applyToJob = async (job: JobPosting) => {
     setApplying(job.id);
@@ -255,17 +261,6 @@ const UnifiedApplicationTracker = () => {
                     onChange={(e) => setLocation(e.target.value)}
                     className={styles.searchInput}
                   />
-                  {/* <select
-                    value={jobType}
-                    onChange={(e) => setJobType(e.target.value)}
-                    className={styles.searchSelect}
-                  >
-                    <option value="">All Types</option>
-                    <option value="Full-time">Full-time</option>
-                    <option value="Part-time">Part-time</option>
-                    <option value="Contract">Contract</option>
-                    <option value="Remote">Remote</option>
-                  </select> */}
                 </div>
 
                 <div className={styles.timeFilterGroup}>
@@ -276,10 +271,9 @@ const UnifiedApplicationTracker = () => {
                     className={styles.searchSelect}
                   >
                     <option value="all">All Time</option>
-                    <option value="last_hour">Last Hour</option>
                     <option value="last_24h">Last 24 Hours</option>
-                    <option value="last_week">Last Week</option>
-                    <option value="custom">Custom Range</option>
+                    <option value="last_week">Last 7 Days</option>
+                    <option value="last_month">Last 30 Days</option>
                   </select>
 
                   {timeFilter === 'custom' && (

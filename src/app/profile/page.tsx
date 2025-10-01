@@ -69,6 +69,7 @@ export default function ProfileFormPage() {
   const [currentBlog, setCurrentBlog] = useState("");
   const [currentRec, setCurrentRec] = useState({ authorName: "", authorTitle: "", authorImage: "", content: "" });
 
+  const [resumeFile, setResumeFile] = useState<File | null>(null);
   // Load existing profile data
   useEffect(() => {
     fetchProfileData();
@@ -173,7 +174,31 @@ export default function ProfileFormPage() {
     e.preventDefault();
     setLoading(true);
 
-    const payload = { ...form, skills: form.skills.split(",").map((s) => s.trim()), projects, blogs, recommendations };
+    let resumeKey = null;
+
+    // Step 1: If a file is selected, upload it to S3
+    if (resumeFile) {
+      const presignRes = await fetch("/api/upload/resume", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: resumeFile.name, type: resumeFile.type }),
+      });
+
+      if (presignRes.ok) {
+        const { uploadUrl, key } = await presignRes.json();
+        await fetch(uploadUrl, { method: "PUT", body: resumeFile });
+        resumeKey = key;
+      } else {
+        alert("Failed to get upload URL");
+        setLoading(false);
+        return;
+      }
+    }
+
+    const payload = {
+      ...form, skills: form.skills.split(",").map((s) => s.trim()), projects, blogs, recommendations,
+      resumeKey, // include key if uploaded
+    };
 
     const res = await fetch("/api/profile", {
       method: "POST",
@@ -302,7 +327,19 @@ export default function ProfileFormPage() {
               />
             </div>
           </div>
-
+          <div className={styles.formSection}>
+            <h3>Resume</h3>
+            <input
+              type="file"
+              accept="application/pdf"
+              onChange={(e) => {
+                if (e.target.files?.[0]) {
+                  setResumeFile(e.target.files[0]);
+                }
+              }}
+            />
+            {resumeFile && <p>Selected: {resumeFile.name}</p>}
+          </div>
           {/* Projects */}
           <div className={styles.formSection}>
             <h3>Projects (max 5)</h3>

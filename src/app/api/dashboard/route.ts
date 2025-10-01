@@ -9,7 +9,7 @@ export async function GET() {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    // Fetch user with profile and all related data
+    // Fetch user with profile, resumes, applications, etc.
     const user = await db.user.findUnique({
       where: { id: sess.userId },
       include: {
@@ -18,14 +18,16 @@ export async function GET() {
             projects: true,
             blogs: true,
             recommendations: true,
+            defaultResume: true, // 👈 include linked default resume
           },
         },
+        resumes: true, // 👈 fetch all resumes for this user
         Application: {
           include: {
             jobPosting: true,
           },
           orderBy: {
-            appliedDate: 'desc',
+            appliedDate: "desc",
           },
         },
         jobApplicationsWizard: {
@@ -33,7 +35,7 @@ export async function GET() {
             jobPosting: true,
           },
           orderBy: {
-            createdAt: 'desc',
+            createdAt: "desc",
           },
         },
       },
@@ -50,6 +52,7 @@ export async function GET() {
         name: user.name,
         createdAt: user.createdAt,
         profile: user.profile,
+        resumes: user.resumes, // 👈 include resumes in response
         applications: user.Application,
         wizards: user.jobApplicationsWizard,
       },
@@ -57,7 +60,10 @@ export async function GET() {
   } catch (err: any) {
     console.error("DASHBOARD_ERROR:", err);
     return NextResponse.json(
-      { error: "Failed to fetch dashboard data", details: String(err?.message ?? err) },
+      {
+        error: "Failed to fetch dashboard data",
+        details: String(err?.message ?? err),
+      },
       { status: 500 }
     );
   }

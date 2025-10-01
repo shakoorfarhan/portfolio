@@ -5,11 +5,11 @@ export async function GET(req: Request) {
   try {
     const { searchParams } = new URL(req.url);
     const field = searchParams.get("q") || "react";
-    console.log("Field:", field); // Debug log
     const location = searchParams.get("location") || "remote";
     const page = parseInt(searchParams.get("page") || "1", 10);
+    const time = searchParams.get("time") || "all";
 
-    const jobs = await fetchExternalJobs(field, page, location);
+    const jobs = await fetchExternalJobs(field, page, location, time);
 
     return NextResponse.json({ jobs, total: jobs.length });
   } catch (err: any) {
