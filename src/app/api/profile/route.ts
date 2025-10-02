@@ -28,14 +28,14 @@ export async function POST(req: Request) {
       resumeKey,
     } = body;
 
-    // ✅ Normalize skills array
+    // Normalize skills array
     const skillsArray = Array.isArray(skills)
       ? skills
       : typeof skills === "string"
-      ? skills.split(",").map((s) => s.trim()).filter(Boolean)
-      : [];
+        ? skills.split(",").map((s) => s.trim()).filter(Boolean)
+        : [];
 
-    // ✅ If a resume key exists, create Resume record
+    // If a resume key exists, create Resume record
     let resumeId: string | null = null;
     if (resumeKey) {
       const resume = await db.resume.create({
@@ -45,10 +45,16 @@ export async function POST(req: Request) {
           s3Key: resumeKey,
         },
       });
+
+      await db.userProfile.update({
+        where: { userId: sess.userId },
+        data: { defaultResumeId: resume.id }, // fix: use resume.id, not newResume
+      });
+
       resumeId = resume.id;
     }
 
-    // ✅ Upsert user profile
+    // Upsert user profile
     const profile = await db.userProfile.upsert({
       where: { userId: sess.userId },
       update: {
@@ -76,7 +82,7 @@ export async function POST(req: Request) {
       },
     });
 
-    // ✅ Replace related entities
+    // Replace related entities
     if (projects.length) {
       await db.project.deleteMany({ where: { profileId: profile.id } });
       await db.project.createMany({

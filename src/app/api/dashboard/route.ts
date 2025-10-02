@@ -18,10 +18,14 @@ export async function GET() {
             projects: true,
             blogs: true,
             recommendations: true,
-            defaultResume: true, // 👈 include linked default resume
+            defaultResume: true,
           },
         },
-        resumes: true, // 👈 fetch all resumes for this user
+        resumes: {
+          orderBy: {
+            createdAt: "desc",
+          },
+        },
         Application: {
           include: {
             jobPosting: true,

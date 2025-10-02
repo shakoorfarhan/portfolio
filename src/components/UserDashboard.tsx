@@ -50,6 +50,8 @@ interface UserProfile {
   projects: Project[];
   blogs: Blog[];
   recommendations: Recommendation[];
+  defaultResumeId?: string | null;
+  defaultResume?: Resume | null;
 }
 
 interface Application {
@@ -78,6 +80,15 @@ interface Wizard {
   createdAt: string;
 }
 
+interface Resume {
+  id: string;
+  userId: string;
+  title: string;
+  s3Key: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 interface DashboardData {
   user: {
     id: string;
@@ -85,6 +96,7 @@ interface DashboardData {
     name: string | null;
     createdAt: string;
     profile: UserProfile | null;
+    resumes: Resume[];
     applications: Application[];
     wizards: Wizard[];
   };
@@ -164,7 +176,7 @@ export default function UserDashboard() {
         Hi, I&apos;m {user.name || user.email.split('@')[0]}
       </h1>
       <p className={styles.introText}>
-        {profile?.summary || profile?.headline || 
+        {profile?.summary || profile?.headline ||
           "Welcome to my portfolio! I'm a passionate developer who loves building amazing things."}
       </p>
       {profile?.location && (
@@ -178,53 +190,59 @@ export default function UserDashboard() {
       <Navbar />
       <div className={styles.container}>
         {IntroSection}
-        
+
         {/* Skills Section - will use user's skills */}
         <div className={styles.dashboardSection}>
           <SkillsSection userSkills={profile?.skills || []} />
         </div>
-        
+
         {/* Resume Section */}
         <div className={styles.dashboardSection}>
-          <ResumeSection />
-        </div>
-        
+          <div className={styles.dashboardSection}>
+            <ResumeSection
+              resumeKey={
+                profile?.defaultResume?.s3Key ||
+                (user.resumes.length > 0 ? user.resumes[0].s3Key : null)
+              }
+            />
+          </div>        </div>
+
         {/* Projects Section - will use user's projects */}
         <div className={styles.dashboardSection}>
           <ProjectsSection userProjects={profile?.projects || []} />
         </div>
-        
+
         {/* Unified Application Tracker */}
         <div className={styles.dashboardSection}>
           <UnifiedApplicationTracker />
         </div>
-        
+
         {/* Recommendations Section - will use user's recommendations */}
         <div className={styles.dashboardSection}>
           <RecommendationsSection userRecommendations={profile?.recommendations || []} />
         </div>
-        
+
         {/* Blog Section - will use user's blogs */}
         <div className={styles.dashboardSection}>
           <BlogSection userBlogs={profile?.blogs || []} />
         </div>
-        
+
         {/* Contact Section */}
         <div className={styles.dashboardSection}>
-          <ContactSection 
+          <ContactSection
             userProfile={profile}
             userEmail={user.email}
           />
         </div>
       </div>
-      
+
       {/* Connect Links Footer - will use user's social links */}
-      <ConnectLinksFooter 
+      <ConnectLinksFooter
         linkedinUrl={profile?.linkedinUrl}
         githubUrl={profile?.githubUrl}
         portfolioUrl={profile?.portfolioUrl}
       />
-      
+
       <style jsx global>{`
         html {
           scroll-behavior: smooth;

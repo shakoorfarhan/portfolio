@@ -10,6 +10,7 @@ interface ModalProps {
     onClose: () => void;
     onSubmit?: () => void;
     submitText?: string;
+    hideActions?: boolean;
 }
 
 export default function Modal({
@@ -18,6 +19,7 @@ export default function Modal({
     onClose,
     onSubmit,
     submitText = "Save",
+    hideActions = false
 }: ModalProps) {
     return (
         <div className={styles.modalOverlay}>
@@ -27,10 +29,13 @@ export default function Modal({
 
                 <div className={styles.modalForm}>{children}</div>
 
-                <div className={styles.modalActions}>
-                    <button onClick={onClose} className={styles.secondaryButton}>Cancel</button>
-                    <button onClick={onSubmit} className={styles.primaryButton}>{submitText}</button>
-                </div>
+                {!hideActions &&
+                    <div className={styles.modalActions}>
+                        <button onClick={onClose} className={styles.secondaryButton}>Cancel</button>
+                        <button onClick={onSubmit} className={styles.primaryButton}>{submitText}</button>
+                    </div>
+                }
+
             </div>
         </div>
     );

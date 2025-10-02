@@ -33,7 +33,7 @@ export default function PortfolioHome() {
       <main style={{ fontFamily: 'sans-serif', scrollBehavior: 'smooth' }}>
       <Navbar />
       <div style={{ paddingTop: '5rem' }}>       
-      <IntroSection />
+      {/* <IntroSection />
 
          <SkillsSection />
         <ResumeSection />
@@ -42,7 +42,7 @@ export default function PortfolioHome() {
         <ApplicationTracker/>
         <RecommendationsSection />
         <BlogSection />
-        <ContactSection/>
+        <ContactSection/> */}
         </div>
       <ConnectLinksFooter />
       <style jsx global>{`

@@ -70,6 +70,11 @@ export default function ProfileFormPage() {
   const [currentRec, setCurrentRec] = useState({ authorName: "", authorTitle: "", authorImage: "", content: "" });
 
   const [resumeFile, setResumeFile] = useState<File | null>(null);
+  const [resumeKey, setResumeKey] = useState<string | null>(null);
+  const [resumeUrl, setResumeUrl] = useState<string | null>(null);
+  const [showResumeModal, setShowResumeModal] = useState(false);
+  const [localResumeUrl, setLocalResumeUrl] = useState<string | null>(null);
+
   // Load existing profile data
   useEffect(() => {
     fetchProfileData();
@@ -99,6 +104,10 @@ export default function ProfileFormPage() {
         setProjects(profile.projects || []);
         setBlogs(profile.blogs || []);
         setRecommendations(profile.recommendations || []);
+
+        if (profile.defaultResume) {
+          setResumeKey(profile.defaultResume.s3Key);
+        }
       } else {
         // Set email from user data even if no profile exists
         setForm(prev => ({ ...prev, email: result.user.email || "" }));
@@ -188,6 +197,21 @@ export default function ProfileFormPage() {
         const { uploadUrl, key } = await presignRes.json();
         await fetch(uploadUrl, { method: "PUT", body: resumeFile });
         resumeKey = key;
+        setResumeKey(key);
+
+
+        // fetch a presigned VIEW URL for immediate preview
+        const viewRes = await fetch("/api/resume/view", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ key }),
+        });
+
+        if (viewRes.ok) {
+          const { url } = await viewRes.json();
+          setResumeUrl(url);       // updates modal button target
+          setShowResumeModal(true); // auto-open preview if you want
+        }
       } else {
         alert("Failed to get upload URL");
         setLoading(false);
@@ -334,11 +358,40 @@ export default function ProfileFormPage() {
               accept="application/pdf"
               onChange={(e) => {
                 if (e.target.files?.[0]) {
-                  setResumeFile(e.target.files[0]);
+                  const file = e.target.files[0];
+                  setResumeFile(file);
+
+                  // Create temporary local URL for preview
+                  const blobUrl = URL.createObjectURL(file);
+                  setLocalResumeUrl(blobUrl);
+                  setResumeUrl(null); // clear old S3 preview to avoid confusion
                 }
               }}
             />
             {resumeFile && <p>Selected: {resumeFile.name}</p>}
+
+            {resumeKey && (
+              <div style={{ marginTop: "10px" }}>
+                <button
+                  type="button"
+                  className={styles.secondaryButton}
+                  onClick={async () => {
+                    const res = await fetch("/api/resume/view", {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({ key: resumeKey }),
+                    });
+                    const data = await res.json();
+                    if (data.url) {
+                      setResumeUrl(data.url);
+                      setShowResumeModal(true);
+                    }
+                  }}
+                >
+                  View Resume
+                </button>
+              </div>
+            )}
           </div>
           {/* Projects */}
           <div className={styles.formSection}>
@@ -419,6 +472,18 @@ export default function ProfileFormPage() {
           <input placeholder="Author Title (optional)" value={currentRec.authorTitle} onChange={(e) => setCurrentRec({ ...currentRec, authorTitle: e.target.value })} />
           <input placeholder="Author Image URL (optional)" value={currentRec.authorImage} onChange={(e) => setCurrentRec({ ...currentRec, authorImage: e.target.value })} />
           <textarea placeholder="Recommendation text..." value={currentRec.content} onChange={(e) => setCurrentRec({ ...currentRec, content: e.target.value })} />
+        </Modal>
+      )}
+      {showResumeModal && (localResumeUrl || resumeUrl) && (
+        <Modal
+          title="Resume Preview"
+          onClose={() => setShowResumeModal(false)}
+          hideActions={true}
+        >
+          <iframe
+            src={localResumeUrl ?? resumeUrl ?? undefined}
+            style={{ width: "100%", height: "500px", border: "none" }}
+          />
         </Modal>
       )}
     </div>
