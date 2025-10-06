@@ -42,6 +42,7 @@ export async function GET() {
             createdAt: "desc",
           },
         },
+        trackedJobs: true,
       },
     });
 
@@ -56,9 +57,10 @@ export async function GET() {
         name: user.name,
         createdAt: user.createdAt,
         profile: user.profile,
-        resumes: user.resumes, // 👈 include resumes in response
+        resumes: user.resumes,
         applications: user.Application,
         wizards: user.jobApplicationsWizard,
+        trackedJobs: user.trackedJobs, // 👈 add this
       },
     });
   } catch (err: any) {

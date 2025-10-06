@@ -106,10 +106,33 @@ export default function UserDashboard() {
   const [data, setData] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [token, setToken] = useState<string | null>(null);
 
   useEffect(() => {
     fetchDashboardData();
   }, []);
+
+  const generateToken = async () => {
+    setLoading(true);
+    try {
+      const res = await fetch("/api/token", { method: "POST" });
+      if (!res.ok) throw new Error("Failed to generate token");
+      const data = await res.json();
+      setToken(data.token);
+    } catch (err) {
+      console.error(err);
+      alert("Error generating token");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const copyToken = () => {
+    if (token) {
+      navigator.clipboard.writeText(token);
+      alert("Token copied to clipboard!");
+    }
+  };
 
   const fetchDashboardData = async () => {
     try {
@@ -242,7 +265,33 @@ export default function UserDashboard() {
         githubUrl={profile?.githubUrl}
         portfolioUrl={profile?.portfolioUrl}
       />
+      <section style={{ marginTop: "2rem" }}>
+        <h3>🔑 API Token for Chrome Extension</h3>
+        <p>Generate a token to use JobPilot Easy Apply extension.</p>
 
+        {!token ? (
+          <button onClick={generateToken} disabled={loading}>
+            {loading ? "Generating..." : "Generate Token"}
+          </button>
+        ) : (
+          <div style={{ marginTop: "1rem" }}>
+            <input
+              type="text"
+              value={token}
+              readOnly
+              style={{
+                width: "100%",
+                padding: "8px",
+                fontFamily: "monospace",
+                background: "#f9f9f9",
+              }}
+            />
+            <button onClick={copyToken} style={{ marginTop: "0.5rem" }}>
+              Copy Token
+            </button>
+          </div>
+        )}
+      </section>
       <style jsx global>{`
         html {
           scroll-behavior: smooth;

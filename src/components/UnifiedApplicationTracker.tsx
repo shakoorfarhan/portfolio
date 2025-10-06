@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
-import { FaClock, FaMapMarkerAlt, FaBuilding, FaCalendarAlt, FaCheckCircle, FaTimesCircle, FaHourglassHalf, FaEye, FaEdit, FaExternalLinkAlt, FaLinkedin, FaBriefcase } from 'react-icons/fa';
+import { FaCheckCircle, FaTimesCircle, FaHourglassHalf, FaEye, FaLinkedin, FaBriefcase } from 'react-icons/fa';
 import styles from '../styles/Portfolio.module.css';
+import JobCard from './JobCard';
 
 interface JobPosting {
   id: string;
@@ -40,6 +41,15 @@ interface Application {
   };
 }
 
+interface TrackedJob {
+  id: string;
+  jobTitle: string;
+  company: string;
+  jobUrl: string;
+  status: string;       // e.g. "applied", "apply_clicked", "interviewing"
+  createdAt: string;    // Date as string from API
+}
+
 const UnifiedApplicationTracker = () => {
   // Search states
   const [searchQuery, setSearchQuery] = useState('');
@@ -64,10 +74,36 @@ const UnifiedApplicationTracker = () => {
   const [editingApplication, setEditingApplication] = useState<Application | null>(null);
   const [showEditModal, setShowEditModal] = useState(false);
 
+  const [trackedJobs, setTrackedJobs] = useState<TrackedJob[]>([]);
+  const [pendingExternalJobs, setPendingExternalJobs] = useState<TrackedJob[]>([]);
+  const [showExternalModal, setShowExternalModal] = useState(false);
+  const [activeExternalJob, setActiveExternalJob] = useState<TrackedJob | null>(null);
   // Load applications on component mount
   useEffect(() => {
     loadApplications();
+    loadExternalApplications();
   }, []);
+
+  useEffect(() => {
+    const handleExtensionResponse = (event: MessageEvent) => {
+      if (event.data.type === "JOB_STATUS_UPDATED") {
+        console.log("Job updated via extension:", event.data.result);
+        loadApplications();
+        setShowExternalModal(false);
+      } else if (event.data.type === "JOB_STATUS_ERROR") {
+        alert("" + event.data.message);
+      }
+    };
+    window.addEventListener("message", handleExtensionResponse);
+    return () => window.removeEventListener("message", handleExtensionResponse);
+  }, []);
+
+  useEffect(() => {
+    if (trackedJobs && trackedJobs.length >= 0) {
+      const external = trackedJobs.filter((job) => job.status === "apply_clicked");
+      setPendingExternalJobs(external);
+    }
+  }, [trackedJobs]);
 
   // Auto-refresh applications every 30 seconds
   useEffect(() => {
@@ -80,10 +116,11 @@ const UnifiedApplicationTracker = () => {
       const response = await fetch('/api/dashboard');
       if (response.ok) {
         const data = await response.json();
-        setApplications(data.user.applications || []);
+        const allJobs = data.user.trackedJobs || [];
+        setTrackedJobs(allJobs);
       }
     } catch (error) {
-      console.error('Failed to load applications:', error);
+      console.error('Failed to load tracked jobs:', error);
     }
   };
 
@@ -124,6 +161,22 @@ const UnifiedApplicationTracker = () => {
     }
   }, [timeFilter]);
 
+  const loadExternalApplications = async () => {
+    try {
+      const response = await fetch('/api/dashboard');
+      if (response.ok) {
+        const data = await response.json();
+        const allJobs = data.user.trackedJobs || [];
+        setTrackedJobs(allJobs);
+
+        // filter external jobs
+        const external = allJobs.filter((job: TrackedJob) => job.status === 'apply_clicked');
+        setPendingExternalJobs(external);
+      }
+    } catch (error) {
+      console.error('Failed to load tracked jobs:', error);
+    }
+  };
 
   const applyToJob = async (job: JobPosting) => {
     setApplying(job.id);
@@ -197,6 +250,36 @@ const UnifiedApplicationTracker = () => {
     }
   };
 
+  const updateExternalJobStatus = async (jobId: string, newStatus: string) => {
+    try {
+      const res = await fetch("/api/job-status/update", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ jobId, status: newStatus }),
+      });
+
+      if (!res.ok) {
+        const error = await res.json();
+        console.error("Failed to update:", error);
+        return;
+      }
+
+      const data = await res.json();
+      console.log("✅ Status updated:", data.updatedJob);
+
+      // Close modal immediately
+      setShowExternalModal(false);
+
+      // Reload tracked jobs first (for "My Applications" count)
+      await loadApplications();
+
+      // Optionally: small visual confirmation
+      console.log("🔄 External banner refreshed immediately.");
+    } catch (err) {
+      console.error("Error updating job status:", err);
+    }
+  };
+
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'applied': return '#3b82f6';
@@ -236,7 +319,7 @@ const UnifiedApplicationTracker = () => {
             className={`${styles.tabButton} ${activeTab === 'applications' ? styles.activeTab : ''}`}
             onClick={() => setActiveTab('applications')}
           >
-            <FaEye /> My Applications ({applications.length})
+            <FaEye /> My Applications ({trackedJobs.length})
           </button>
         </div>
 
@@ -244,7 +327,7 @@ const UnifiedApplicationTracker = () => {
         {activeTab === 'search' && (
           <div className={styles.jobSearchSection}>
             <div className={styles.searchHeader}>
-              <h3>🔍 Search Jobs</h3>
+              <h3>Search Jobs</h3>
               <div className={styles.searchFilters}>
                 <div className={styles.filterGroup}>
                   <input
@@ -307,67 +390,23 @@ const UnifiedApplicationTracker = () => {
 
             {/* Search Results */}
             {jobs.length > 0 && (
-              <div className={styles.searchResults}>
-                <h4>Found {jobs.length} jobs</h4>
-                <div className={styles.jobsGrid}>
-                  {jobs.map((job) => (
-                    <div key={job.id} className={styles.jobCard}>
-                      <div className={styles.jobHeader}>
-                        <h5>{job.title}</h5>
-                        <div className={styles.jobMeta}>
-                          <span><FaBuilding /> {job.company}</span>
-                          <span><FaMapMarkerAlt /> {job.location}</span>
-                          <span><FaClock /> {job.type}</span>
-                          <span><FaCalendarAlt /> {new Date(job.createdAt).toLocaleDateString()}</span>
-                          {job.source && (
-                            <span className={styles.jobSource}>
-                              {getSourceIcon(job.source)} {job.source.charAt(0).toUpperCase() + job.source.slice(1)}
-                            </span>
-                          )}
-                          {job.salary && (
-                            <span className={styles.jobSalary}>💰 {job.salary}</span>
-                          )}
-                        </div>
-                      </div>
-                      <div className={styles.jobDescription}>
-                        {job.description
-                          ? job.description.substring(0, 200) + "..."
-                          : "No description available."}
-                      </div>
-
-                      <div className={styles.jobRequirements}>
-                        {(job.requirements || []).slice(0, 3).map((req, idx) => (
-                          <span key={idx} className={styles.requirementTag}>{req}</span>
-                        ))}
-                      </div>
-                      <div className={styles.jobActions}>
-                        {job.hasApplied ? (
-                          <div className={styles.appliedStatus}>
-                            <FaCheckCircle /> Applied
-                            <span className={styles.statusText} style={{ color: getStatusColor(job.applicationStatus || 'applied') }}>
-                              ({job.applicationStatus})
-                            </span>
-                          </div>
-                        ) : (
-                          <button
-                            onClick={() => {
-                              setSelectedJob(job);
-                              setShowApplicationModal(true);
-                            }}
-                            className={styles.applyButton}
-                          >
-                            Apply Now
-                          </button>
-                        )}
-                        {job.url && (
-                          <a href={job.url} target="_blank" rel="noopener noreferrer" className={styles.externalLink}>
-                            <FaExternalLinkAlt /> View Original
-                          </a>
-                        )}
-                      </div>
-                    </div>
-                  ))}
-                </div>
+              <div className={styles.jobsGrid}>
+                {jobs.map((job) => (
+                  <JobCard
+                    key={job.id}
+                    title={job.title}
+                    company={job.company}
+                    location={job.location}
+                    type={job.type}
+                    createdAt={job.createdAt}
+                    source={job.source}
+                    salary={job.salary}
+                    description={job.description}
+                    requirements={job.requirements}
+                    url={job.url}
+                    status={job.applicationStatus} // optional if already applied
+                  />
+                ))}
               </div>
             )}
           </div>
@@ -376,54 +415,55 @@ const UnifiedApplicationTracker = () => {
         {/* Applications Tab */}
         {activeTab === 'applications' && (
           <div className={styles.applicationsSection}>
+            {/* 🔹 External jobs alert bar */}
+            {pendingExternalJobs.length > 0 && (
+              <div className={`${styles.externalAlert} ${pendingExternalJobs.length === 0 ? styles.hidden : ''}`}>
+                You have {pendingExternalJobs.length} external job applications that need status updates.
+              </div>
+            )}
+
+            {/* 🔹 Header row */}
             <div className={styles.applicationsHeader}>
-              <h3>📊 Your Applications ({applications.length})</h3>
+              <h3>Your Applications ({trackedJobs.length})</h3>
               <button onClick={loadApplications} className={styles.refreshButton}>
                 Refresh
               </button>
             </div>
 
-            {applications.length > 0 ? (
-              <div className={styles.applicationsGrid}>
-                {applications.map((app) => (
-                  <div key={app.id} className={styles.applicationCard}>
-                    <div className={styles.applicationHeader}>
-                      <h5>{app.jobPosting.title}</h5>
-                      <div className={styles.applicationStatus}>
-                        {getStatusIcon(app.status)}
-                        <span style={{ color: getStatusColor(app.status) }}>
-                          {app.status.charAt(0).toUpperCase() + app.status.slice(1)}
-                        </span>
-                      </div>
-                    </div>
-                    <div className={styles.applicationDetails}>
-                      <p><FaBuilding /> {app.jobPosting.company}</p>
-                      <p><FaMapMarkerAlt /> {app.jobPosting.location}</p>
-                      <p><FaCalendarAlt /> Applied: {new Date(app.appliedDate).toLocaleDateString()}</p>
-                      {app.responseDate && (
-                        <p><FaClock /> Response: {new Date(app.responseDate).toLocaleDateString()}</p>
-                      )}
-                      {app.notes && <p className={styles.applicationNotes}>{app.notes}</p>}
-                    </div>
-                    <div className={styles.applicationActions}>
-                      <button
-                        onClick={() => {
-                          setEditingApplication(app);
-                          setShowEditModal(true);
-                        }}
-                        className={styles.editButton}
-                      >
-                        <FaEdit /> Update Status
-                      </button>
-                    </div>
+            {/* 🔹 Job list */}
+            <div className={styles.jobList}>
+              {[...trackedJobs]
+                .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+                .map((job) => (
+                  <div
+                    key={job.id}
+                    className={styles.jobCardWrapper}
+                    onClick={() => {
+                      if (job.status === 'apply_clicked') {
+                        setActiveExternalJob(job);
+                        setShowExternalModal(true);
+                      }
+                    }}
+                  >
+                    <JobCard
+                      title={job.jobTitle}
+                      description={
+                        job.status === 'applied'
+                          ? 'Easy Apply'
+                          : job.status === 'apply_clicked'
+                            ? 'External Job'
+                            : job.status === 'interviewing'
+                              ? 'In Interview Process'
+                              : ''
+                      }
+                      company={job.company}
+                      createdAt={job.createdAt}
+                      url={job.jobUrl}
+                      status={job.status}
+                    />
                   </div>
                 ))}
-              </div>
-            ) : (
-              <div className={styles.noApplications}>
-                <p>No applications yet. Start by searching and applying to jobs!</p>
-              </div>
-            )}
+            </div>
           </div>
         )}
       </div>
@@ -483,7 +523,64 @@ const UnifiedApplicationTracker = () => {
           </div>
         </div>
       )}
+      {showExternalModal && activeExternalJob && (
+        <div className={styles.modalOverlay}>
+          <div className={styles.modal}>
+            <div className={styles.modalHeader}>
+              <h3>Update External Job Status</h3>
+              <button onClick={() => setShowExternalModal(false)} className={styles.closeButton}>
+                ×
+              </button>
+            </div>
 
+            <div className={styles.modalBody}>
+              <div className={styles.jobInfo}>
+                <p><strong>Job Title:</strong> {activeExternalJob.jobTitle}</p>
+                <p><strong>Company:</strong> {activeExternalJob.company}</p>
+                <p><strong>Job ID:</strong> {activeExternalJob.id}</p>
+              </div>
+
+              <div className={`${styles.modalBody} ${styles.selectOverride}`}>
+                <label htmlFor="statusSelect">Update Status</label>
+                <select
+                  id="statusSelect"
+                  value={activeExternalJob.status || 'applied'}
+                  onChange={(e) =>
+                    setActiveExternalJob({
+                      ...activeExternalJob,
+                      status: e.target.value,
+                    })
+                  }
+                  className={styles.searchSelect}
+                >
+                  <option value="applied">Applied</option>
+                  <option value="interviewing">Interviewing</option>
+                  <option value="accepted">Accepted</option>
+                  <option value="rejected">Rejected</option>
+                </select>
+              </div>
+            </div>
+
+            <div className={styles.modalFooter}>
+              <button
+                onClick={() => setShowExternalModal(false)}
+                className={styles.cancelButton}
+              >
+                Cancel
+              </button>
+              <button
+                onClick={() => updateExternalJobStatus(
+                  activeExternalJob.id,
+                  activeExternalJob.status || 'applied'
+                )}
+                className={styles.submitButton}
+              >
+                Save Status
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       {/* Edit Application Modal */}
       {showEditModal && editingApplication && (
         <div className={styles.modalOverlay}>

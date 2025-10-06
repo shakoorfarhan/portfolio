@@ -1,6 +1,11 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getSession } from "@/lib/session";
+import { withCORS } from "@/lib/cors";
+
+export async function OPTIONS() {
+  return withCORS(new Response(null, { status: 204 }));
+}
 
 export async function POST(req: Request) {
   try {
@@ -9,9 +14,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    // ✅ Parse JSON body
     const body = await req.json();
-
     const {
       avatarUrl,
       headline,
@@ -20,7 +23,6 @@ export async function POST(req: Request) {
       linkedinUrl,
       githubUrl,
       portfolioUrl,
-      email,
       skills,
       projects = [],
       blogs = [],
@@ -28,14 +30,25 @@ export async function POST(req: Request) {
       resumeKey,
     } = body;
 
-    // Normalize skills array
+    // Normalize skills input
     const skillsArray = Array.isArray(skills)
       ? skills
       : typeof skills === "string"
         ? skills.split(",").map((s) => s.trim()).filter(Boolean)
         : [];
 
-    // If a resume key exists, create Resume record
+    // --- Step 1: Ensure a profile always exists ---
+    let profile = await db.userProfile.findUnique({
+      where: { userId: sess.userId },
+    });
+
+    if (!profile) {
+      profile = await db.userProfile.create({
+        data: { userId: sess.userId },
+      });
+    }
+
+    // --- Step 2: Create resume (optional) ---
     let resumeId: string | null = null;
     if (resumeKey) {
       const resume = await db.resume.create({
@@ -45,31 +58,13 @@ export async function POST(req: Request) {
           s3Key: resumeKey,
         },
       });
-
-      await db.userProfile.update({
-        where: { userId: sess.userId },
-        data: { defaultResumeId: resume.id }, // fix: use resume.id, not newResume
-      });
-
       resumeId = resume.id;
     }
 
-    // Upsert user profile
-    const profile = await db.userProfile.upsert({
+    // --- Step 3: Update profile info safely ---
+    const updatedProfile = await db.userProfile.update({
       where: { userId: sess.userId },
-      update: {
-        avatarUrl,
-        headline,
-        summary,
-        location,
-        linkedinUrl,
-        githubUrl,
-        portfolioUrl,
-        skills: skillsArray,
-        defaultResumeId: resumeId ?? undefined,
-      },
-      create: {
-        userId: sess.userId,
+      data: {
         avatarUrl,
         headline,
         summary,
@@ -82,12 +77,12 @@ export async function POST(req: Request) {
       },
     });
 
-    // Replace related entities
+    // --- Step 4: Replace related data ---
     if (projects.length) {
-      await db.project.deleteMany({ where: { profileId: profile.id } });
+      await db.project.deleteMany({ where: { profileId: updatedProfile.id } });
       await db.project.createMany({
         data: projects.slice(0, 5).map((p: any) => ({
-          profileId: profile.id,
+          profileId: updatedProfile.id,
           title: p.title,
           description: p.description,
           link: p.link,
@@ -97,20 +92,20 @@ export async function POST(req: Request) {
     }
 
     if (blogs.length) {
-      await db.blog.deleteMany({ where: { profileId: profile.id } });
+      await db.blog.deleteMany({ where: { profileId: updatedProfile.id } });
       await db.blog.createMany({
         data: blogs.slice(0, 5).map((b: any) => ({
-          profileId: profile.id,
+          profileId: updatedProfile.id,
           url: b.url,
         })),
       });
     }
 
     if (recommendations.length) {
-      await db.recommendation.deleteMany({ where: { profileId: profile.id } });
+      await db.recommendation.deleteMany({ where: { profileId: updatedProfile.id } });
       await db.recommendation.createMany({
         data: recommendations.slice(0, 5).map((r: any) => ({
-          profileId: profile.id,
+          profileId: updatedProfile.id,
           authorName: r.authorName,
           authorTitle: r.authorTitle,
           authorImage: r.authorImage,
@@ -119,12 +114,20 @@ export async function POST(req: Request) {
       });
     }
 
-    return NextResponse.json({ success: true, profile, redirect: "/dashboard" });
+    return withCORS(
+      NextResponse.json({
+        success: true,
+        profile: updatedProfile,
+        redirect: "/dashboard",
+      })
+    );
   } catch (err: any) {
     console.error("PROFILE_ERROR:", err);
-    return NextResponse.json(
-      { error: "Failed to save profile", details: String(err?.message ?? err) },
-      { status: 500 }
+    return withCORS(
+      NextResponse.json(
+        { error: "Failed to save profile", details: String(err?.message ?? err) },
+        { status: 500 }
+      )
     );
   }
 }

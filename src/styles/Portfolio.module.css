@@ -21,6 +21,35 @@
   align-items: center;
 }
 
+.jobCardWrapper {
+  margin-bottom: 16px;
+}
+.externalAlert {
+  background: #fee2e2;
+  color: #b91c1c;
+  padding: 12px 16px;
+  border-radius: 8px;
+  font-weight: 500;
+  margin-bottom: 20px;
+  line-height: 1.5;
+}
+
+.applicationsHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.jobCardWrapper {
+  margin-bottom: 16px;
+}
+
+.jobList {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
 .navLink {
   text-decoration: none;
   color: #333;
@@ -419,6 +448,82 @@
   font-weight: 700;
   cursor: pointer;
   transition: transform 0.15s ease, background 0.2s ease, opacity 0.2s ease;
+}
+.myselect{
+  color: black;
+}
+/* Base select field */
+.searchSelect {
+  position: relative;
+  z-index: 10; /* high enough to show over modal */
+  background-color: #ffffff; /* white dropdown box */
+  color: #111827;            /* readable dark text */
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  padding: 8px;
+  width: 100%;
+  appearance: auto; /* keeps native arrow */
+  cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.externalAlert {
+  transition: opacity 0.4s ease;
+  opacity: 1;
+}
+.externalAlert.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+.badge {
+  display: inline-block;
+  margin-left: 10px;
+  padding: 3px 8px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #fff;
+  border-radius: 6px;
+  vertical-align: middle;
+}
+
+.applyButton {
+  background-color: #3b82f6;
+  color: white;
+  padding: 10px 16px;
+  border: none;
+  border-radius: 6px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+  width: 100%;
+}
+
+.applyButton:hover {
+  background-color: #2563eb;
+}
+
+/* Focused state */
+.searchSelect:focus {
+  outline: none;
+  border-color: #3b82f6; /* Tailwind blue-500 */
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.3);
+  background-color: #ffffff;
+}
+
+/* Dropdown options (the actual list items) */
+.searchSelect option {
+  background-color: #ffffff; /* light dropdown items */
+  color: #111827;            /* dark text */
+  z-index: 10001;            /* ensures visible above modal */
+}
+
+.jobCardWrapper {
+  cursor: pointer;
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+
+.jobCardWrapper:hover {
+  transform: scale(1.01);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
 }
 .primaryButton:hover { background: #005ed1; transform: translateY(-1px); }
 .primaryButton:active { transform: translateY(0); }
@@ -908,12 +1013,19 @@
   background: #0051a8;
 }
 
-.jobCard {
+/* .jobCard {
   background: #f8f9fa;
   border-radius: 8px;
   padding: 1rem;
   margin-bottom: 1rem;
   border-left: 4px solid #0070f3;
+} */
+.jobCard {
+  position: relative;
+  padding: 16px;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
 }
 
 .jobCard h4 {
@@ -4407,3 +4519,25 @@
     justify-content: center;
   }
 } 
+.selectOverride :global(.Portfolio_searchSelect__Z_XO4) {
+  background-color: #ffffff !important;
+  color: #111827 !important;
+  border: 1px solid #d1d5db !important;
+  border-radius: 6px !important;
+  padding: 8px !important;
+  width: 100% !important;
+  appearance: auto !important;
+  cursor: pointer;
+  z-index: 10 !important;
+}
+
+.selectOverride :global(.Portfolio_searchSelect__Z_XO4:focus) {
+  border-color: #3b82f6 !important;
+  outline: none !important;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.3) !important;
+}
+
+.selectOverride :global(.Portfolio_searchSelect__Z_XO4 option) {
+  background-color: #ffffff !important;
+  color: #111827 !important;
+}

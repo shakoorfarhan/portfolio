@@ -28,6 +28,9 @@ model User {
   Application           Application[]
   profile               UserProfile?
   resumes               Resume[]
+
+  apiTokens   ApiToken[]
+  trackedJobs TrackedJob[]
 }
 
 model UserProfile {
@@ -100,6 +103,30 @@ model Blog {
   profileId   String
   url         String
   UserProfile UserProfile @relation(fields: [profileId], references: [id])
+}
+
+model ApiToken {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  createdAt DateTime @default(now())
+}
+
+model TrackedJob {
+  id     String @id @default(cuid())
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String
+
+  jobTitle String
+  company  String
+  jobUrl   String
+  status   String // e.g., "applied", "saved", "interview", etc.
+
+  createdAt DateTime @default(now())
+
+  @@index([userId, jobUrl])
+  @@unique([userId, jobUrl])
 }
 
 model JobApplicationWizard {
