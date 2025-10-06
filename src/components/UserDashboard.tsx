@@ -112,6 +112,21 @@ export default function UserDashboard() {
     fetchDashboardData();
   }, []);
 
+  useEffect(() => {
+    const fetchOrCreateToken = async () => {
+      try {
+        const res = await fetch("/api/token");
+        if (res.ok) {
+          const data = await res.json();
+          setToken(data.token);
+        }
+      } catch (err) {
+        console.error("Failed to fetch token:", err);
+      }
+    };
+    fetchOrCreateToken();
+  }, []);
+
   const generateToken = async () => {
     setLoading(true);
     try {
@@ -252,46 +267,52 @@ export default function UserDashboard() {
 
         {/* Contact Section */}
         <div className={styles.dashboardSection}>
-          <ContactSection
-            userProfile={profile}
-            userEmail={user.email}
-          />
+          <ContactSection userProfile={profile} userEmail={user.email} />
         </div>
-      </div>
 
-      {/* Connect Links Footer - will use user's social links */}
-      <ConnectLinksFooter
-        linkedinUrl={profile?.linkedinUrl}
-        githubUrl={profile?.githubUrl}
-        portfolioUrl={profile?.portfolioUrl}
-      />
-      <section style={{ marginTop: "2rem" }}>
-        <h3>🔑 API Token for Chrome Extension</h3>
-        <p>Generate a token to use JobPilot Easy Apply extension.</p>
+        {/* 🔑 API Token Section (better placement) */}
+        <div className={styles.dashboardSection}>
+          <div className={styles.apiTokenCard}>
+            <h3>🔑 API Token for Chrome Extension</h3>
+            <p>This token connects your JobPilot Easy Apply extension securely.</p>
 
-        {!token ? (
-          <button onClick={generateToken} disabled={loading}>
-            {loading ? "Generating..." : "Generate Token"}
-          </button>
-        ) : (
-          <div style={{ marginTop: "1rem" }}>
-            <input
-              type="text"
-              value={token}
-              readOnly
-              style={{
-                width: "100%",
-                padding: "8px",
-                fontFamily: "monospace",
-                background: "#f9f9f9",
-              }}
-            />
-            <button onClick={copyToken} style={{ marginTop: "0.5rem" }}>
-              Copy Token
-            </button>
+            {token ? (
+              <div className={styles.tokenBox}>
+                <code>{token.slice(0, 6)}••••••••••{token.slice(-4)}</code>
+                <div className={styles.tokenActions}>
+                  <button
+                    onClick={() => {
+                      navigator.clipboard.writeText(token);
+                    }}
+                    className={styles.copyButton}
+                  >
+                    Copy
+                  </button>
+                  <button
+                    onClick={async () => {
+                      const res = await fetch("/api/token", { method: "POST" });
+                      const data = await res.json();
+                      setToken(data.token);
+                    }}
+                    className={styles.regenerateButton}
+                  >
+                    ↻ Regenerate Token
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <p>Generating your token...</p>
+            )}
           </div>
-        )}
-      </section>
+        </div>
+
+        {/* Connect Links Footer */}
+        <ConnectLinksFooter
+          linkedinUrl={profile?.linkedinUrl}
+          githubUrl={profile?.githubUrl}
+          portfolioUrl={profile?.portfolioUrl}
+        />
+      </div>
       <style jsx global>{`
         html {
           scroll-behavior: smooth;

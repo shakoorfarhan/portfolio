@@ -1,9 +1,16 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
-import { FaCheckCircle, FaTimesCircle, FaHourglassHalf, FaEye, FaLinkedin, FaBriefcase } from 'react-icons/fa';
-import styles from '../styles/Portfolio.module.css';
-import JobCard from './JobCard';
+import React, { useState, useEffect } from "react";
+import {
+  FaCheckCircle,
+  FaTimesCircle,
+  FaHourglassHalf,
+  FaEye,
+  FaLinkedin,
+  FaBriefcase,
+} from "react-icons/fa";
+import styles from "../styles/Portfolio.module.css";
+import JobCard from "./JobCard";
 
 interface JobPosting {
   id: string;
@@ -46,66 +53,66 @@ interface TrackedJob {
   jobTitle: string;
   company: string;
   jobUrl: string;
-  status: string;       // e.g. "applied", "apply_clicked", "interviewing"
-  createdAt: string;    // Date as string from API
+  status: string; // e.g. "applied", "apply_clicked", "interviewing"
+  createdAt: string;
 }
 
 const UnifiedApplicationTracker = () => {
   // Search states
-  const [searchQuery, setSearchQuery] = useState('');
-  const [timeFilter, setTimeFilter] = useState('all');
-  const [location, setLocation] = useState('');
-  const [jobType, setJobType] = useState('');
-  const [startDate, setStartDate] = useState('');
-  const [endDate, setEndDate] = useState('');
+  const [searchQuery, setSearchQuery] = useState("");
+  const [timeFilter, setTimeFilter] = useState("all");
+  const [location, setLocation] = useState("");
+  const [jobType, setJobType] = useState("");
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
 
   // Data states
   const [jobs, setJobs] = useState<JobPosting[]>([]);
-  const [applications, setApplications] = useState<Application[]>([]);
   const [loading, setLoading] = useState(false);
 
   // UI states
-  const [activeTab, setActiveTab] = useState<'search' | 'applications'>('search');
+  const [activeTab, setActiveTab] = useState<"search" | "applications">("search");
   const [applying, setApplying] = useState<string | null>(null);
   const [selectedJob, setSelectedJob] = useState<JobPosting | null>(null);
-  const [coverLetter, setCoverLetter] = useState('');
-  const [notes, setNotes] = useState('');
+  const [coverLetter, setCoverLetter] = useState("");
+  const [notes, setNotes] = useState("");
   const [showApplicationModal, setShowApplicationModal] = useState(false);
   const [editingApplication, setEditingApplication] = useState<Application | null>(null);
   const [showEditModal, setShowEditModal] = useState(false);
 
+  // Tracked jobs
   const [trackedJobs, setTrackedJobs] = useState<TrackedJob[]>([]);
   const [pendingExternalJobs, setPendingExternalJobs] = useState<TrackedJob[]>([]);
   const [showExternalModal, setShowExternalModal] = useState(false);
   const [activeExternalJob, setActiveExternalJob] = useState<TrackedJob | null>(null);
-  // Load applications on component mount
+
+  // Pagination
+  const [searchPage, setSearchPage] = useState(1);
+  const [appPage, setAppPage] = useState(1);
+  const itemsPerPage = 5;
+
+  // Filters
+  const [filterType, setFilterType] = useState("all");
+  const [filterStatus, setFilterStatus] = useState("all");
+  const [filterStartDate, setFilterStartDate] = useState("");
+  const [filterEndDate, setFilterEndDate] = useState("");
+
+  // Reset pagination on filter change
+  useEffect(() => {
+    setAppPage(1);
+  }, [filterType, filterStatus, filterStartDate, filterEndDate]);
+
+  // Load applications on mount
   useEffect(() => {
     loadApplications();
-    loadExternalApplications();
   }, []);
 
   useEffect(() => {
-    const handleExtensionResponse = (event: MessageEvent) => {
-      if (event.data.type === "JOB_STATUS_UPDATED") {
-        console.log("Job updated via extension:", event.data.result);
-        loadApplications();
-        setShowExternalModal(false);
-      } else if (event.data.type === "JOB_STATUS_ERROR") {
-        alert("" + event.data.message);
-      }
-    };
-    window.addEventListener("message", handleExtensionResponse);
-    return () => window.removeEventListener("message", handleExtensionResponse);
-  }, []);
-
-  useEffect(() => {
-    if (trackedJobs && trackedJobs.length >= 0) {
-      const external = trackedJobs.filter((job) => job.status === "apply_clicked");
-      setPendingExternalJobs(external);
-    }
+    const external = trackedJobs.filter((job) => job.status === "apply_clicked");
+    setPendingExternalJobs(external);
   }, [trackedJobs]);
 
-  // Auto-refresh applications every 30 seconds
+  // Refresh every 30s
   useEffect(() => {
     const interval = setInterval(loadApplications, 30000);
     return () => clearInterval(interval);
@@ -113,14 +120,13 @@ const UnifiedApplicationTracker = () => {
 
   const loadApplications = async () => {
     try {
-      const response = await fetch('/api/dashboard');
-      if (response.ok) {
-        const data = await response.json();
-        const allJobs = data.user.trackedJobs || [];
-        setTrackedJobs(allJobs);
+      const res = await fetch("/api/dashboard");
+      if (res.ok) {
+        const data = await res.json();
+        setTrackedJobs(data.user.trackedJobs || []);
       }
-    } catch (error) {
-      console.error('Failed to load tracked jobs:', error);
+    } catch (err) {
+      console.error("Failed to load applications:", err);
     }
   };
 
@@ -130,294 +136,163 @@ const UnifiedApplicationTracker = () => {
       const params = new URLSearchParams({
         q: searchQuery,
         time: timeFilter,
-        location: location,
-        type: jobType
+        location,
+        type: jobType,
       });
-
-      if (timeFilter === 'custom') {
-        if (startDate) params.append('startDate', startDate);
-        if (endDate) params.append('endDate', endDate);
+      if (timeFilter === "custom") {
+        if (startDate) params.append("startDate", startDate);
+        if (endDate) params.append("endDate", endDate);
       }
-
-      const response = await fetch(`/api/search?${params}`);
-      if (response.ok) {
-        const data = await response.json();
-        const filteredJobs = data.jobs.filter((job: JobPosting) =>
-          job.title.toLowerCase().includes(searchQuery.toLowerCase())
-          || job.company.toLowerCase().includes(searchQuery.toLowerCase())
-        );
-        setJobs(filteredJobs || []);
-        setActiveTab('search'); // Switch to search tab when results come in
+      const res = await fetch(`/api/search?${params}`);
+      if (res.ok) {
+        const data = await res.json();
+        setJobs(data.jobs || []);
       }
-    } catch (error) {
-      console.error('Failed to search jobs:', error);
+    } catch (err) {
+      console.error("Job search failed:", err);
     } finally {
       setLoading(false);
     }
   };
-  useEffect(() => {
-    if (searchQuery || location) {
-      searchJobs();
-    }
-  }, [timeFilter]);
 
-  const loadExternalApplications = async () => {
-    try {
-      const response = await fetch('/api/dashboard');
-      if (response.ok) {
-        const data = await response.json();
-        const allJobs = data.user.trackedJobs || [];
-        setTrackedJobs(allJobs);
+  // ---- FILTERED JOBS ----
+  const filteredTrackedJobs = [...trackedJobs]
+    .filter((job) => {
+      if (filterType === "easy" && job.status !== "applied") return false;
+      if (filterType === "external" && job.status !== "apply_clicked") return false;
+      return true;
+    })
+    .filter((job) => {
+      if (filterStatus !== "all" && job.status !== filterStatus) return false;
+      return true;
+    })
+    .filter((job) => {
+      if (filterStartDate && new Date(job.createdAt) < new Date(filterStartDate)) return false;
+      if (filterEndDate && new Date(job.createdAt) > new Date(filterEndDate)) return false;
+      return true;
+    })
+    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 
-        // filter external jobs
-        const external = allJobs.filter((job: TrackedJob) => job.status === 'apply_clicked');
-        setPendingExternalJobs(external);
-      }
-    } catch (error) {
-      console.error('Failed to load tracked jobs:', error);
-    }
-  };
-
-  const applyToJob = async (job: JobPosting) => {
-    setApplying(job.id);
-    try {
-      const response = await fetch('/api/jobs/apply', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          jobPostingId: job.id,
-          coverLetter: coverLetter,
-          notes: notes
-        })
-      });
-
-      if (response.ok) {
-        const data = await response.json();
-        alert(data.message);
-        setShowApplicationModal(false);
-        setCoverLetter('');
-        setNotes('');
-        setSelectedJob(null);
-        // Refresh applications and jobs
-        loadApplications();
-        searchJobs();
-      } else {
-        const error = await response.json();
-        alert(error.error || 'Failed to apply to job');
-      }
-    } catch (error) {
-      console.error('Failed to apply to job:', error);
-      alert('Failed to apply to job');
-    } finally {
-      setApplying(null);
-    }
-  };
-
-  const updateApplicationStatus = async (applicationId: string, status: string, notes?: string) => {
-    try {
-      const response = await fetch('/api/applications/update', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          applicationId,
-          status,
-          notes,
-          responseDate: new Date().toISOString()
-        })
-      });
-
-      if (response.ok) {
-        loadApplications();
-        setShowEditModal(false);
-        setEditingApplication(null);
-      } else {
-        const error = await response.json();
-        alert(error.error || 'Failed to update application');
-      }
-    } catch (error) {
-      console.error('Failed to update application:', error);
-      alert('Failed to update application');
-    }
-  };
-
-  const getStatusIcon = (status: string) => {
-    switch (status) {
-      case 'applied': return <FaHourglassHalf className={styles.statusIcon} />;
-      case 'interviewing': return <FaEye className={styles.statusIcon} />;
-      case 'accepted': return <FaCheckCircle className={styles.statusIcon} />;
-      case 'rejected': return <FaTimesCircle className={styles.statusIcon} />;
-      default: return <FaHourglassHalf className={styles.statusIcon} />;
-    }
-  };
-
-  const updateExternalJobStatus = async (jobId: string, newStatus: string) => {
-    try {
-      const res = await fetch("/api/job-status/update", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ jobId, status: newStatus }),
-      });
-
-      if (!res.ok) {
-        const error = await res.json();
-        console.error("Failed to update:", error);
-        return;
-      }
-
-      const data = await res.json();
-      console.log("✅ Status updated:", data.updatedJob);
-
-      // Close modal immediately
-      setShowExternalModal(false);
-
-      // Reload tracked jobs first (for "My Applications" count)
-      await loadApplications();
-
-      // Optionally: small visual confirmation
-      console.log("🔄 External banner refreshed immediately.");
-    } catch (err) {
-      console.error("Error updating job status:", err);
-    }
-  };
-
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'applied': return '#3b82f6';
-      case 'interviewing': return '#f59e0b';
-      case 'accepted': return '#10b981';
-      case 'rejected': return '#ef4444';
-      default: return '#6b7280';
-    }
-  };
-
-  const getSourceIcon = (source?: string) => {
-    switch (source) {
-      case 'linkedin': return <FaLinkedin style={{ color: '#0077b5' }} />;
-      case 'glassdoor': return <FaBriefcase style={{ color: '#0caa41' }} />;
-      case 'indeed': return <FaBriefcase style={{ color: '#2557a7' }} />;
-      default: return <FaBriefcase style={{ color: '#6b7280' }} />;
-    }
-  };
-
+  // ---- UI ----
   return (
     <section id="application-tracker" className={styles.section}>
       <div className={styles.container}>
         <h2 className={styles.sectionTitle}>🚀 Job Application Center</h2>
-        <p className={styles.sectionDescription}>
-          Search for jobs from LinkedIn, Glassdoor, Indeed, and other job sites. Apply instantly and track your applications in real-time with email notifications.
-        </p>
 
-        {/* Tab Navigation */}
+        {/* Tabs */}
         <div className={styles.tabNavigation}>
           <button
-            className={`${styles.tabButton} ${activeTab === 'search' ? styles.activeTab : ''}`}
-            onClick={() => setActiveTab('search')}
+            className={`${styles.tabButton} ${activeTab === "search" ? styles.activeTab : ""}`}
+            onClick={() => setActiveTab("search")}
           >
-            {/* <FaSearch /> Search Jobs */}
+            Search Jobs
           </button>
           <button
-            className={`${styles.tabButton} ${activeTab === 'applications' ? styles.activeTab : ''}`}
-            onClick={() => setActiveTab('applications')}
+            className={`${styles.tabButton} ${activeTab === "applications" ? styles.activeTab : ""}`}
+            onClick={() => setActiveTab("applications")}
           >
-            <FaEye /> My Applications ({trackedJobs.length})
+            My Applications ({trackedJobs.length})
           </button>
         </div>
 
-        {/* Search Jobs Tab */}
-        {activeTab === 'search' && (
+        {/* ---- SEARCH TAB ---- */}
+        {activeTab === "search" && (
           <div className={styles.jobSearchSection}>
-            <div className={styles.searchHeader}>
-              <h3>Search Jobs</h3>
-              <div className={styles.searchFilters}>
-                <div className={styles.filterGroup}>
+            <div className={styles.searchFilters}>
+              <input
+                type="text"
+                placeholder="Job title or company..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className={styles.searchInput}
+              />
+
+              <input
+                type="text"
+                placeholder="Location"
+                value={location}
+                onChange={(e) => setLocation(e.target.value)}
+                className={styles.searchInput}
+              />
+
+              {/* ✅ restored time filter */}
+              <select
+                value={timeFilter}
+                onChange={(e) => setTimeFilter(e.target.value)}
+                className={styles.searchSelect}
+              >
+                <option value="all">All Time</option>
+                <option value="last_24h">Last 24 Hours</option>
+                <option value="last_week">Last 7 Days</option>
+                <option value="last_month">Last 30 Days</option>
+                <option value="custom">Custom Range</option>
+              </select>
+
+              {timeFilter === "custom" && (
+                <div className={styles.dateRange}>
                   <input
-                    type="text"
-                    placeholder="Job title, company, or keywords..."
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    className={styles.searchInput}
+                    type="date"
+                    value={startDate}
+                    onChange={(e) => setStartDate(e.target.value)}
+                    className={styles.dateInput}
                   />
+                  <span>to</span>
                   <input
-                    type="text"
-                    placeholder="Location"
-                    value={location}
-                    onChange={(e) => setLocation(e.target.value)}
-                    className={styles.searchInput}
+                    type="date"
+                    value={endDate}
+                    onChange={(e) => setEndDate(e.target.value)}
+                    className={styles.dateInput}
                   />
                 </div>
+              )}
 
-                <div className={styles.timeFilterGroup}>
-                  <label>Time Filter:</label>
-                  <select
-                    value={timeFilter}
-                    onChange={(e) => setTimeFilter(e.target.value)}
-                    className={styles.searchSelect}
-                  >
-                    <option value="all">All Time</option>
-                    <option value="last_24h">Last 24 Hours</option>
-                    <option value="last_week">Last 7 Days</option>
-                    <option value="last_month">Last 30 Days</option>
-                  </select>
-
-                  {timeFilter === 'custom' && (
-                    <div className={styles.dateRange}>
-                      <input
-                        type="date"
-                        value={startDate}
-                        onChange={(e) => setStartDate(e.target.value)}
-                        className={styles.dateInput}
-                      />
-                      <span>to</span>
-                      <input
-                        type="date"
-                        value={endDate}
-                        onChange={(e) => setEndDate(e.target.value)}
-                        className={styles.dateInput}
-                      />
-                    </div>
-                  )}
-                </div>
-
-                <button
-                  onClick={searchJobs}
-                  disabled={loading}
-                  className={styles.searchButton}
-                >
-                  {loading ? 'Searching...' : 'Search Jobs'}
-                </button>
-              </div>
+              <button
+                onClick={searchJobs}
+                disabled={loading}
+                className={styles.searchButton}
+              >
+                {loading ? "Searching..." : "Search"}
+              </button>
             </div>
 
-            {/* Search Results */}
             {jobs.length > 0 && (
               <div className={styles.jobsGrid}>
-                {jobs.map((job) => (
-                  <JobCard
-                    key={job.id}
-                    title={job.title}
-                    company={job.company}
-                    location={job.location}
-                    type={job.type}
-                    createdAt={job.createdAt}
-                    source={job.source}
-                    salary={job.salary}
-                    description={job.description}
-                    requirements={job.requirements}
-                    url={job.url}
-                    status={job.applicationStatus} // optional if already applied
-                  />
-                ))}
+                {jobs
+                  .slice((searchPage - 1) * itemsPerPage, searchPage * itemsPerPage)
+                  .map((job) => (
+                    <JobCard key={job.id} {...job} status={job.applicationStatus} />
+                  ))}
+
+                <div className={styles.paginationControls}>
+                  <button
+                    disabled={searchPage === 1}
+                    onClick={() => setSearchPage(searchPage - 1)}
+                    className={styles.pageButton}
+                  >
+                    ← Prev
+                  </button>
+                  <span>
+                    Page {searchPage} of {Math.ceil(jobs.length / itemsPerPage) || 1}
+                  </span>
+                  <button
+                    disabled={searchPage === Math.ceil(jobs.length / itemsPerPage)}
+                    onClick={() => setSearchPage(searchPage + 1)}
+                    className={styles.pageButton}
+                  >
+                    Next →
+                  </button>
+                </div>
               </div>
             )}
           </div>
         )}
 
-        {/* Applications Tab */}
-        {activeTab === 'applications' && (
+        {/* ---- APPLICATIONS TAB ---- */}
+        {activeTab === "applications" && (
           <div className={styles.applicationsSection}>
             {/* 🔹 External jobs alert bar */}
             {pendingExternalJobs.length > 0 && (
-              <div className={`${styles.externalAlert} ${pendingExternalJobs.length === 0 ? styles.hidden : ''}`}>
+              <div className={styles.externalAlert}>
                 You have {pendingExternalJobs.length} external job applications that need status updates.
               </div>
             )}
@@ -430,215 +305,180 @@ const UnifiedApplicationTracker = () => {
               </button>
             </div>
 
-            {/* 🔹 Job list */}
+            {/* ✅ Filters */}
+            <div className={styles.filterBar}>
+              <div className={styles.filterGroup}>
+                <label>Type:</label>
+                <select
+                  value={filterType}
+                  onChange={(e) => setFilterType(e.target.value)}
+                  className={styles.searchSelect}
+                >
+                  <option value="all">All</option>
+                  <option value="easy">Easy Apply</option>
+                  <option value="external">External Job</option>
+                </select>
+              </div>
+
+              <div className={styles.filterGroup}>
+                <label>Status:</label>
+                <select
+                  value={filterStatus}
+                  onChange={(e) => setFilterStatus(e.target.value)}
+                  className={styles.searchSelect}
+                >
+                  <option value="all">All</option>
+                  <option value="applied">Applied</option>
+                  <option value="interviewing">Interviewing</option>
+                  <option value="accepted">Accepted</option>
+                  <option value="rejected">Rejected</option>
+                </select>
+              </div>
+
+              <div className={styles.filterGroup}>
+                <label>Date:</label>
+                <div className={styles.dateRange}>
+                  <input
+                    type="date"
+                    value={filterStartDate}
+                    onChange={(e) => setFilterStartDate(e.target.value)}
+                    className={styles.dateInput}
+                  />
+                  <span>to</span>
+                  <input
+                    type="date"
+                    value={filterEndDate}
+                    onChange={(e) => setFilterEndDate(e.target.value)}
+                    className={styles.dateInput}
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* ✅ Filtered + Paginated Job List */}
             <div className={styles.jobList}>
-              {[...trackedJobs]
-                .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
-                .map((job) => (
-                  <div
-                    key={job.id}
-                    className={styles.jobCardWrapper}
-                    onClick={() => {
-                      if (job.status === 'apply_clicked') {
-                        setActiveExternalJob(job);
-                        setShowExternalModal(true);
-                      }
-                    }}
+              {filteredTrackedJobs.length > 0 ? (
+                filteredTrackedJobs
+                  .slice((appPage - 1) * itemsPerPage, appPage * itemsPerPage)
+                  .map((job) => (
+                    <div
+                      key={job.id}
+                      className={styles.jobCardWrapper}
+                      onClick={() => {
+                        if (job.status === "apply_clicked") {
+                          setActiveExternalJob(job);
+                          setShowExternalModal(true);
+                        }
+                      }}
+                    >
+                      <JobCard
+                        title={job.jobTitle}
+                        company={job.company}
+                        createdAt={job.createdAt}
+                        url={job.jobUrl}
+                        status={job.status}
+                        description={
+                          job.status === "applied"
+                            ? "Easy Apply"
+                            : job.status === "apply_clicked"
+                              ? "External Job"
+                              : job.status === "interviewing"
+                                ? "In Interview Process"
+                                : ""
+                        }
+                      />
+                    </div>
+                  ))
+              ) : (
+                <p style={{ textAlign: "center", marginTop: "1rem", color: "#888" }}>
+                  No applications found for the selected filters.
+                </p>
+              )}
+
+              {/* ✅ Pagination */}
+              {filteredTrackedJobs.length > 0 && (
+                <div className={styles.paginationControls}>
+                  <button
+                    disabled={appPage === 1}
+                    onClick={() => setAppPage(appPage - 1)}
+                    className={styles.pageButton}
                   >
-                    <JobCard
-                      title={job.jobTitle}
-                      description={
-                        job.status === 'applied'
-                          ? 'Easy Apply'
-                          : job.status === 'apply_clicked'
-                            ? 'External Job'
-                            : job.status === 'interviewing'
-                              ? 'In Interview Process'
-                              : ''
-                      }
-                      company={job.company}
-                      createdAt={job.createdAt}
-                      url={job.jobUrl}
-                      status={job.status}
-                    />
-                  </div>
-                ))}
+                    ← Previous
+                  </button>
+                  <span>
+                    Page {appPage} of {Math.ceil(filteredTrackedJobs.length / itemsPerPage) || 1}
+                  </span>
+                  <button
+                    disabled={appPage === Math.ceil(filteredTrackedJobs.length / itemsPerPage)}
+                    onClick={() => setAppPage(appPage + 1)}
+                    className={styles.pageButton}
+                  >
+                    Next →
+                  </button>
+                </div>
+              )}
+
+
             </div>
           </div>
         )}
+
       </div>
-
-      {/* Application Modal */}
-      {showApplicationModal && selectedJob && (
-        <div className={styles.modalOverlay}>
-          <div className={styles.modal}>
-            <div className={styles.modalHeader}>
-              <h3>Apply to {selectedJob.title}</h3>
-              <button onClick={() => setShowApplicationModal(false)} className={styles.closeButton}>
-                ×
-              </button>
-            </div>
-            <div className={styles.modalBody}>
-              <div className={styles.jobInfo}>
-                <p><strong>Company:</strong> {selectedJob.company}</p>
-                <p><strong>Location:</strong> {selectedJob.location}</p>
-                <p><strong>Type:</strong> {selectedJob.type}</p>
-                {selectedJob.source && (
-                  <p><strong>Source:</strong> {selectedJob.source.charAt(0).toUpperCase() + selectedJob.source.slice(1)}</p>
-                )}
-              </div>
-              <div className={styles.formGroup}>
-                <label>Cover Letter (Optional)</label>
-                <textarea
-                  value={coverLetter}
-                  onChange={(e) => setCoverLetter(e.target.value)}
-                  placeholder="Write a cover letter..."
-                  className={styles.textarea}
-                  rows={4}
-                />
-              </div>
-              <div className={styles.formGroup}>
-                <label>Notes (Optional)</label>
-                <textarea
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
-                  placeholder="Add any notes..."
-                  className={styles.textarea}
-                  rows={2}
-                />
-              </div>
-            </div>
-            <div className={styles.modalFooter}>
-              <button onClick={() => setShowApplicationModal(false)} className={styles.cancelButton}>
-                Cancel
-              </button>
-              <button
-                onClick={() => applyToJob(selectedJob)}
-                disabled={applying === selectedJob.id}
-                className={styles.submitButton}
-              >
-                {applying === selectedJob.id ? 'Applying...' : 'Apply Now'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
       {showExternalModal && activeExternalJob && (
-        <div className={styles.modalOverlay}>
-          <div className={styles.modal}>
-            <div className={styles.modalHeader}>
-              <h3>Update External Job Status</h3>
-              <button onClick={() => setShowExternalModal(false)} className={styles.closeButton}>
-                ×
-              </button>
-            </div>
+        <div className={styles.modalBackdrop} onClick={() => setShowExternalModal(false)}>
+          <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
+            <h3>Update External Job Status</h3>
+            <p>
+              <strong>{activeExternalJob.jobTitle}</strong><br />
+              {activeExternalJob.company}
+            </p>
 
-            <div className={styles.modalBody}>
-              <div className={styles.jobInfo}>
-                <p><strong>Job Title:</strong> {activeExternalJob.jobTitle}</p>
-                <p><strong>Company:</strong> {activeExternalJob.company}</p>
-                <p><strong>Job ID:</strong> {activeExternalJob.id}</p>
-              </div>
+            <label htmlFor="statusSelect">Status:</label>
+            <select
+              id="statusSelect"
+              value={activeExternalJob.status || "apply_clicked"}
+              onChange={(e) =>
+                setActiveExternalJob({
+                  ...activeExternalJob,
+                  status: e.target.value,
+                })
+              }
+              className={styles.searchSelect}
+            >
+              <option value="applied">Applied</option>
+              <option value="interviewing">Interviewing</option>
+              <option value="accepted">Accepted</option>
+              <option value="rejected">Rejected</option>
+            </select>
 
-              <div className={`${styles.modalBody} ${styles.selectOverride}`}>
-                <label htmlFor="statusSelect">Update Status</label>
-                <select
-                  id="statusSelect"
-                  value={activeExternalJob.status || 'applied'}
-                  onChange={(e) =>
-                    setActiveExternalJob({
-                      ...activeExternalJob,
-                      status: e.target.value,
-                    })
+            <div className={styles.modalActions}>
+              <button
+                className={styles.saveButton}
+                onClick={async () => {
+                  try {
+                    await fetch("/api/job-status/update", {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({
+                        jobId: activeExternalJob.id,       // backend expects this
+                        status: activeExternalJob.status,  // and this
+                      }),
+                    });
+                    setShowExternalModal(false);
+                    setActiveExternalJob(null);
+                    setTimeout(loadApplications, 3000);
+                  } catch (err) {
+                    console.error("Failed to update external job:", err);
                   }
-                  className={styles.searchSelect}
-                >
-                  <option value="applied">Applied</option>
-                  <option value="interviewing">Interviewing</option>
-                  <option value="accepted">Accepted</option>
-                  <option value="rejected">Rejected</option>
-                </select>
-              </div>
-            </div>
-
-            <div className={styles.modalFooter}>
+                }}
+              >
+                Save
+              </button>
               <button
-                onClick={() => setShowExternalModal(false)}
                 className={styles.cancelButton}
+                onClick={() => setShowExternalModal(false)}
               >
                 Cancel
-              </button>
-              <button
-                onClick={() => updateExternalJobStatus(
-                  activeExternalJob.id,
-                  activeExternalJob.status || 'applied'
-                )}
-                className={styles.submitButton}
-              >
-                Save Status
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-      {/* Edit Application Modal */}
-      {showEditModal && editingApplication && (
-        <div className={styles.modalOverlay}>
-          <div className={styles.modal}>
-            <div className={styles.modalHeader}>
-              <h3>Update Application Status</h3>
-              <button onClick={() => setShowEditModal(false)} className={styles.closeButton}>
-                ×
-              </button>
-            </div>
-            <div className={styles.modalBody}>
-              <div className={styles.jobInfo}>
-                <p><strong>Job:</strong> {editingApplication.jobPosting.title}</p>
-                <p><strong>Company:</strong> {editingApplication.jobPosting.company}</p>
-              </div>
-              <div className={styles.formGroup}>
-                <label>Status</label>
-                <select
-                  value={editingApplication.status}
-                  onChange={(e) => setEditingApplication({
-                    ...editingApplication,
-                    status: e.target.value
-                  })}
-                  className={styles.searchSelect}
-                >
-                  <option value="applied">Applied</option>
-                  <option value="interviewing">Interviewing</option>
-                  <option value="accepted">Accepted</option>
-                  <option value="rejected">Rejected</option>
-                </select>
-              </div>
-              <div className={styles.formGroup}>
-                <label>Notes</label>
-                <textarea
-                  value={editingApplication.notes || ''}
-                  onChange={(e) => setEditingApplication({
-                    ...editingApplication,
-                    notes: e.target.value
-                  })}
-                  placeholder="Add any notes about this application..."
-                  className={styles.textarea}
-                  rows={3}
-                />
-              </div>
-            </div>
-            <div className={styles.modalFooter}>
-              <button onClick={() => setShowEditModal(false)} className={styles.cancelButton}>
-                Cancel
-              </button>
-              <button
-                onClick={() => updateApplicationStatus(
-                  editingApplication.id,
-                  editingApplication.status,
-                  editingApplication.notes
-                )}
-                className={styles.submitButton}
-              >
-                Update Status
               </button>
             </div>
           </div>
