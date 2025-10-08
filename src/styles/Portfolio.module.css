@@ -510,6 +510,7 @@
 .searchSelect {
   position: relative;
   z-index: 10;
+  margin-top: 10px;
   /* high enough to show over modal */
   background-color: #ffffff;
   /* white dropdown box */

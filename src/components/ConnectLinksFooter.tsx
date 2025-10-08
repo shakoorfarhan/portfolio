@@ -30,13 +30,13 @@ const ConnectLinksFooter = ({
     {/* Fallback to default links if no user links provided */}
     {!linkedinUrl && !githubUrl && !portfolioUrl && (
       <>
-        <a className={styles.iconLink} href="https://linkedin.com/in/farhanshakoor" target="_blank" rel="noopener noreferrer" title="LinkedIn">
+        <a className={styles.iconLink} href="https://linkedin.com" target="_blank" rel="noopener noreferrer" title="LinkedIn">
           <FaLinkedin />
         </a>
-        <a className={styles.iconLink} href="https://github.com/shakoorfarhan" target="_blank" rel="noopener noreferrer" title="GitHub">
+        <a className={styles.iconLink} href="https://github.com" target="_blank" rel="noopener noreferrer" title="GitHub">
           <FaGithub />
         </a>
-        <a className={styles.iconLink} href="mailto:shakoorfarhan4@gmail.com" title="Email">
+        <a className={styles.iconLink} href="mailto:hello@example.com" title="Email">
           <FaEnvelope />
         </a>
       </>

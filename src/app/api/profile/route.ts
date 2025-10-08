@@ -28,6 +28,7 @@ export async function POST(req: Request) {
       blogs = [],
       recommendations = [],
       resumeKey,
+      phone, 
     } = body;
 
     // Normalize skills input
@@ -37,7 +38,15 @@ export async function POST(req: Request) {
         ? skills.split(",").map((s) => s.trim()).filter(Boolean)
         : [];
 
-    // --- Step 1: Ensure a profile always exists ---
+    // --- Step 1: Update user info (phone etc.) ---
+    await db.user.update({
+      where: { id: sess.userId },
+      data: {
+        phone: phone || null, // now phone will be saved in User
+      },
+    });
+
+    // --- Step 2: Ensure a profile always exists ---
     let profile = await db.userProfile.findUnique({
       where: { userId: sess.userId },
     });
@@ -48,7 +57,7 @@ export async function POST(req: Request) {
       });
     }
 
-    // --- Step 2: Create resume (optional) ---
+    // --- Step 3: Handle resume (optional) ---
     let resumeId: string | null = null;
     if (resumeKey) {
       const resume = await db.resume.create({
@@ -61,7 +70,7 @@ export async function POST(req: Request) {
       resumeId = resume.id;
     }
 
-    // --- Step 3: Update profile info safely ---
+    // --- Step 4: Update profile details ---
     const updatedProfile = await db.userProfile.update({
       where: { userId: sess.userId },
       data: {
@@ -77,7 +86,7 @@ export async function POST(req: Request) {
       },
     });
 
-    // --- Step 4: Replace related data ---
+    // --- Step 5: Replace related items (projects, blogs, etc.) ---
     if (projects.length) {
       await db.project.deleteMany({ where: { profileId: updatedProfile.id } });
       await db.project.createMany({

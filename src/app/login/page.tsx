@@ -5,16 +5,32 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { FaRocket, FaEnvelope, FaLock, FaEye, FaEyeSlash } from "react-icons/fa";
 import styles from "../../styles/Auth.module.css";
+import { useForm } from "react-hook-form";
+import { yupResolver } from "@hookform/resolvers/yup";
+import * as yup from "yup";
+
+// --- Validation schema ---
+const loginSchema = yup.object({
+  email: yup.string().email("Invalid email format").required("Email is required"),
+  password: yup.string().min(6, "Password must be at least 6 characters").required("Password is required"),
+});
 
 export default function LoginPage() {
   const router = useRouter();
-  const [form, setForm] = useState({ email: "", password: "" });
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm({
+    resolver: yupResolver(loginSchema),
+    mode: "onChange",
+  });
+
+  const onSubmit = async (form: { email: string; password: string }) => {
     setLoading(true);
     setError("");
 
@@ -31,7 +47,7 @@ export default function LoginPage() {
         const data = await response.json();
         setError(data.error || "Login failed");
       }
-    } catch (error) {
+    } catch {
       setError("An error occurred. Please try again.");
     } finally {
       setLoading(false);
@@ -50,7 +66,7 @@ export default function LoginPage() {
           <p className={styles.authSubtitle}>Sign in to your account to continue</p>
         </div>
 
-        <form onSubmit={handleSubmit} className={styles.authForm}>
+        <form onSubmit={handleSubmit(onSubmit)} className={styles.authForm}>
           {error && <div className={styles.errorMessage}>{error}</div>}
 
           <div className={styles.formGroup}>
@@ -62,29 +78,28 @@ export default function LoginPage() {
               <input
                 type="email"
                 id="email"
-                value={form.email}
-                onChange={(e) => setForm({ ...form, email: e.target.value })}
+                {...register("email")}
                 className={styles.formInput}
                 placeholder="Enter your email"
-                required
               />
             </div>
+            {errors.email && (
+              <div className={styles.fieldError}>{errors.email.message}</div>
+            )}
           </div>
 
           <div className={styles.formGroup}>
             <label htmlFor="password" className={styles.formLabel}>
-              <FaLock style={{ marginRight: '0.5rem' }} />
+              <FaLock style={{ marginRight: "0.5rem" }} />
               Password
             </label>
             <div className={styles.passwordWrapper}>
               <input
                 type={showPassword ? "text" : "password"}
                 id="password"
-                value={form.password}
-                onChange={(e) => setForm({ ...form, password: e.target.value })}
+                {...register("password")}
                 className={styles.formInput}
                 placeholder="Enter your password"
-                required
               />
               <button
                 type="button"
@@ -93,6 +108,15 @@ export default function LoginPage() {
               >
                 {showPassword ? <FaEyeSlash /> : <FaEye />}
               </button>
+            </div>
+            {errors.password && (
+              <div className={styles.fieldError}>{errors.password.message}</div>
+            )}
+            {/* 👇 Forgot password link */}
+            <div style={{ textAlign: "right", marginTop: "6px" }}>
+              <Link href="/forgot-password" className={styles.authLink}>
+                Forgot password?
+              </Link>
             </div>
           </div>
 

@@ -290,14 +290,14 @@ const UnifiedApplicationTracker = () => {
         {/* ---- APPLICATIONS TAB ---- */}
         {activeTab === "applications" && (
           <div className={styles.applicationsSection}>
-            {/* 🔹 External jobs alert bar */}
+            {/* External jobs alert bar */}
             {pendingExternalJobs.length > 0 && (
               <div className={styles.externalAlert}>
                 You have {pendingExternalJobs.length} external job applications that need status updates.
               </div>
             )}
 
-            {/* 🔹 Header row */}
+            {/* Header row */}
             <div className={styles.applicationsHeader}>
               <h3>Your Applications ({trackedJobs.length})</h3>
               <button onClick={loadApplications} className={styles.refreshButton}>
@@ -305,7 +305,7 @@ const UnifiedApplicationTracker = () => {
               </button>
             </div>
 
-            {/* ✅ Filters */}
+            {/* Filters */}
             <div className={styles.filterBar}>
               <div className={styles.filterGroup}>
                 <label>Type:</label>
@@ -355,7 +355,7 @@ const UnifiedApplicationTracker = () => {
               </div>
             </div>
 
-            {/* ✅ Filtered + Paginated Job List */}
+            {/* Filtered + Paginated Job List */}
             <div className={styles.jobList}>
               {filteredTrackedJobs.length > 0 ? (
                 filteredTrackedJobs
@@ -395,7 +395,7 @@ const UnifiedApplicationTracker = () => {
                 </p>
               )}
 
-              {/* ✅ Pagination */}
+              {/* Pagination */}
               {filteredTrackedJobs.length > 0 && (
                 <div className={styles.paginationControls}>
                   <button

@@ -17,20 +17,29 @@ enum DraftStatus {
 }
 
 model User {
-  id           String   @id @default(cuid())
-  email        String   @unique
-  name         String?
-  passwordHash String
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
-
+  id                    String                 @id @default(cuid())
+  email                 String                 @unique
+  name                  String?
+  passwordHash          String
+  phone                 String?
+  createdAt             DateTime               @default(now())
+  updatedAt             DateTime               @updatedAt
   jobApplicationsWizard JobApplicationWizard[]
   Application           Application[]
   profile               UserProfile?
   resumes               Resume[]
+  apiTokens             ApiToken[]
+  trackedJobs           TrackedJob[]
+  passwordResetTokens   PasswordResetToken[]
+}
 
-  apiTokens   ApiToken[]
-  trackedJobs TrackedJob[]
+model PasswordResetToken {
+  id        String   @id @default(cuid())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  token     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
 }
 
 model UserProfile {
@@ -125,8 +134,8 @@ model TrackedJob {
 
   createdAt DateTime @default(now())
 
-  @@index([userId, jobUrl])
   @@unique([userId, jobUrl])
+  @@index([userId, jobUrl])
 }
 
 model JobApplicationWizard {

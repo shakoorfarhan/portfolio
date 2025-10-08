@@ -154,14 +154,15 @@
 }
 
 .formInputRegister {
-  width: 84%;
+  width: 100%; /* instead of 84% */
   padding: 1rem 1.25rem;
-  padding-right: 3rem; /* reserved space for eye button */
+  padding-right: 3rem; /* space for eye icon */
   border: 2px solid #e5e7eb;
   border-radius: 12px;
   font-size: 1rem;
   transition: all 0.3s ease;
   background: #f8fafc;
+  box-sizing: border-box; /* ensures consistent width */
 }
 
 .profileForm .input,
@@ -204,8 +205,8 @@
 
 .togglePassword {
   position: absolute;
-  right: 0.75rem;
-  top: 50%;
+  right: 1rem;
+  top: 44%;
   transform: translateY(-50%);
   background: none;
   border: none;
@@ -310,7 +311,24 @@
   font-weight: 600;
   transition: color 0.3s ease;
 }
+/* Modern button shimmer loader */
+.loadingSpinner {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 3px solid #fff;
+  border-top-color: transparent;
+  animation: spin 0.8s linear infinite;
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: 8px;
+}
 
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
 .authLink:hover {
   color: #5a67d8;
   text-decoration: underline;
@@ -477,11 +495,85 @@
   cursor: pointer;
   transition: all 0.2s ease;
 }
-
+.fieldError {
+  color: #ef4444;
+  font-size: 0.85rem;
+  margin-top: 6px;
+  line-height: 1.2;
+}
 .copyButton:hover {
   background: #059669;
 }
+/* Skeleton Loading Styles */
+.dashboardSkeleton {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2rem;
+  padding: 3rem 1rem;
+  animation: fadeIn 0.3s ease-in;
+}
 
+.skeletonHeader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+.skeletonAvatar {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  background: linear-gradient(90deg, #e5e7eb 25%, #f3f4f6 50%, #e5e7eb 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+.skeletonTextLarge {
+  width: 180px;
+  height: 20px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #e5e7eb 25%, #f3f4f6 50%, #e5e7eb 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+.skeletonText {
+  width: 140px;
+  height: 14px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #e5e7eb 25%, #f3f4f6 50%, #e5e7eb 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+.skeletonSection {
+  width: 90%;
+  height: 150px;
+  border-radius: 12px;
+  background: linear-gradient(90deg, #e5e7eb 25%, #f3f4f6 50%, #e5e7eb 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
 .regenerateButton {
   background: #3b82f6;
 }
@@ -716,4 +808,54 @@
   .authSubtitle {
     font-size: 1rem;
   }
+}
+/* ----------------------------------------------
+   Forgot / Reset Password – Card Layout Fix
+---------------------------------------------- */
+.authForm input[type="email"],
+.authForm input[type="password"] {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 1rem 2.00rem;
+  border: 2px solid #e5e7eb;
+  border-radius: 12px;
+  background: #f8fafc;
+  font-size: 1rem;
+  transition: all 0.3s ease;
+}
+
+.authForm input[type="email"]:focus,
+.authForm input[type="password"]:focus {
+  border-color: #667eea;
+  background: white;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+  outline: none;
+}
+
+/* Make sure forgot/reset forms stay nicely inside the container */
+.authContainer {
+  overflow: visible; /* prevent clipping */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* Center button and add spacing */
+.authForm button {
+  margin-top: 1rem;
+}
+
+/* Success + error messages consistency */
+.successMsg {
+  color: #16a34a;
+  font-size: 0.9rem;
+  margin-top: 0.75rem;
+  text-align: center;
+}
+
+.fieldError {
+  color: #ef4444;
+  font-size: 0.9rem;
+  margin-top: 0.75rem;
+  text-align: center;
 }

@@ -149,6 +149,24 @@ export default function UserDashboard() {
     }
   };
 
+  function DashboardSkeleton() {
+    return (
+      <div className={styles.dashboardSkeleton}>
+        {/* Profile skeleton */}
+        <div className={styles.skeletonHeader}>
+          <div className={styles.skeletonAvatar}></div>
+          <div className={styles.skeletonTextLarge}></div>
+          <div className={styles.skeletonText}></div>
+        </div>
+
+        {/* Sections skeleton */}
+        <div className={styles.skeletonSection}></div>
+        <div className={styles.skeletonSection}></div>
+        <div className={styles.skeletonSection}></div>
+      </div>
+    );
+  }
+
   const fetchDashboardData = async () => {
     try {
       const response = await fetch("/api/dashboard");
@@ -167,7 +185,7 @@ export default function UserDashboard() {
   if (loading) {
     return (
       <div className={styles.dashboardContainer}>
-        <div className={styles.loading}>Loading your portfolio...</div>
+        <DashboardSkeleton />
       </div>
     );
   }
@@ -197,29 +215,31 @@ export default function UserDashboard() {
   // Create dynamic intro section based on user data
   const IntroSection = (
     <section className={styles.introSection}>
-      {profile?.avatarUrl ? (
-        <img
-          src={profile.avatarUrl}
-          alt={`${user.name || user.email} profile`}
-          className={styles.profilePhoto}
-        />
-      ) : (
-        <img
-          src="/profile.png"
-          alt="Default profile"
-          className={styles.profilePhoto}
-        />
-      )}
+      {/* Profile photo (with fallback) */}
+      <img
+        src={profile?.avatarUrl || "/profile.png"}
+        alt={`${user.name || user.email} profile`}
+        className={styles.profilePhoto}
+      />
+
+      {/* Greeting (headline prioritized to avoid duplicate name) */}
       <h1 className={styles.introTitle}>
-        Hi, I&apos;m {user.name || user.email.split('@')[0]}
+        Hi, I&apos;m {profile?.headline || user.name || user.email.split("@")[0]}
       </h1>
+
+      {/* Summary (with fallback) */}
       <p className={styles.introText}>
-        {profile?.summary || profile?.headline ||
-          "Welcome to my portfolio! I'm a passionate developer who loves building amazing things."}
+        {profile?.summary ||
+          "I'm a full-stack developer who loves turning complex problems into elegant, scalable solutions."}
       </p>
+
+      {/* Location (if available) */}
       {profile?.location && (
         <p className={styles.introLocation}>📍 {profile.location}</p>
       )}
+
+      {/* Friendly CTA */}
+      <p className={styles.introCTA}>Let’s build something great together 🚀</p>
     </section>
   );
 
@@ -270,10 +290,10 @@ export default function UserDashboard() {
           <ContactSection userProfile={profile} userEmail={user.email} />
         </div>
 
-        {/* 🔑 API Token Section (better placement) */}
+        {/* API Token Section (better placement) */}
         <div className={styles.dashboardSection}>
           <div className={styles.apiTokenCard}>
-            <h3>🔑 API Token for Chrome Extension</h3>
+            <h3>API Token for Chrome Extension</h3>
             <p>This token connects your JobPilot Easy Apply extension securely.</p>
 
             {token ? (
