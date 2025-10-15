@@ -1,0 +1,9 @@
+version: "3.9"
+services:
+  web:
+    image: fshakoor/portfolio:latest
+    container_name: portfolio_web
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "3000:3000"

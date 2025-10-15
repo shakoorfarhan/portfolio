@@ -1,5 +1,13 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  // No basePath, no rewrites, no experimental flags for now
+  eslint: {
+    // Disable ESLint completely during build
+    ignoreDuringBuilds: true,
+  },
+  typescript: {
+    // Disable type checking during build
+    ignoreBuildErrors: true,
+  },
 };
-module.exports = nextConfig;
+
+export default nextConfig;

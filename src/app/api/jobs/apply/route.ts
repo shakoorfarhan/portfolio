@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getSession } from "@/lib/session";
-import { ApplicationStatus } from "@/generated/prisma";
+import { ApplicationStatus } from "@/generated/prisma"; 
 
 export async function POST(request: Request) {
   try {

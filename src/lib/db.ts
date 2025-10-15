@@ -1,6 +1,5 @@
 // src/lib/db.ts
-import { PrismaClient } from '../generated/prisma'; // <— not @prisma/client
-
+import { PrismaClient } from '@prisma/client'; 
 const globalForPrisma = global as unknown as { prisma?: PrismaClient };
 
 export const db =
