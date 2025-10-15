@@ -1,0 +1,223 @@
+generator client {
+  provider = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-arm64-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum DraftStatus {
+  draft
+  reviewing
+  submitted
+  confirmation_sent
+  follow_up_sent
+}
+
+model User {
+  id                    String                 @id @default(cuid())
+  email                 String                 @unique
+  name                  String?
+  passwordHash          String
+  phone                 String?
+  createdAt             DateTime               @default(now())
+  updatedAt             DateTime               @updatedAt
+  jobApplicationsWizard JobApplicationWizard[]
+  Application           Application[]
+  profile               UserProfile?
+  resumes               Resume[]
+  apiTokens             ApiToken[]
+  trackedJobs           TrackedJob[]
+  passwordResetTokens   PasswordResetToken[]
+}
+
+model PasswordResetToken {
+  id        String   @id @default(cuid())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  token     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}
+
+model UserProfile {
+  id           String   @id @default(cuid())
+  userId       String   @unique
+  avatarUrl    String?
+  headline     String?
+  summary      String?
+  location     String?
+  skills       String[] // array of skills
+  linkedinUrl  String?
+  githubUrl    String?
+  portfolioUrl String?
+
+  defaultResumeId String? @unique
+  defaultResume   Resume? @relation("DefaultResume", fields: [defaultResumeId], references: [id])
+
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  user            User             @relation(fields: [userId], references: [id])
+  email           String?
+  projects        Project[]
+  blogs           Blog[]
+  recommendations Recommendation[]
+}
+
+model JobPosting {
+  id           String   @id @default(cuid())
+  employerId   String?
+  title        String
+  company      String
+  description  String
+  requirements String[]
+  location     String
+  type         String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  employer     Employer?     @relation(fields: [employerId], references: [id])
+  applications Application[]
+
+  wizards JobApplicationWizard[] @relation("PostingToWizard")
+}
+
+model Resume {
+  id        String   @id @default(cuid())
+  userId    String
+  title     String // e.g. "Default Resume", "PHP Resume", "Canada Resume"
+  s3Key     String // the S3 object key: resumes/user123/php.pdf
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user         User          @relation(fields: [userId], references: [id])
+  applications Application[] // optional back-reference
+  userProfile  UserProfile?  @relation("DefaultResume")
+}
+
+model Project {
+  id          String      @id @default(cuid())
+  profileId   String
+  title       String
+  description String?
+  link        String?
+  thumbnail   String?
+  UserProfile UserProfile @relation(fields: [profileId], references: [id])
+}
+
+model Blog {
+  id          String      @id @default(cuid())
+  profileId   String
+  url         String
+  UserProfile UserProfile @relation(fields: [profileId], references: [id])
+}
+
+model ApiToken {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  createdAt DateTime @default(now())
+}
+
+model TrackedJob {
+  id     String @id @default(cuid())
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String
+
+  jobTitle String
+  company  String
+  jobUrl   String
+  status   String // e.g., "applied", "saved", "interview", etc.
+
+  createdAt DateTime @default(now())
+
+  @@unique([userId, jobUrl])
+  @@index([userId, jobUrl])
+}
+
+model JobApplicationWizard {
+  id           String      @id @default(cuid())
+  userId       String
+  jobPostingId String?
+  jobTitle     String
+  company      String
+  status       DraftStatus @default(draft)
+  currentStep  Int         @default(0)
+
+  steps               Json
+  personalInfo        Json
+  resumeInfo          Json
+  coverLetterInfo     Json
+  additionalQuestions Json
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user       User        @relation(fields: [userId], references: [id])
+  jobPosting JobPosting? @relation("PostingToWizard", fields: [jobPostingId], references: [id])
+
+  @@index([userId, status])
+}
+
+model Recommendation {
+  id          String      @id @default(cuid())
+  profileId   String
+  profile     UserProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  authorName  String
+  authorTitle String?
+  authorImage String?
+  content     String
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+}
+
+enum ApplicationStatus {
+  applied
+  interviewing
+  rejected
+  accepted
+}
+
+enum JobSource {
+  manual
+  linkedin
+}
+
+model Employer {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  website   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  jobPostings JobPosting[]
+}
+
+model Application {
+  id           String            @id @default(cuid())
+  userId       String
+  jobPostingId String
+  status       ApplicationStatus
+  appliedDate  DateTime
+  responseDate DateTime?
+
+  resumeId       String?
+  resume         Resume? @relation(fields: [resumeId], references: [id])
+  coverLetterKey String? // S3 key for cover letter
+
+  notes                 String?
+  applicationExternalId String?
+  confirmationEmail     String?
+  responseTimeHrs       Int?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  user       User       @relation(fields: [userId], references: [id])
+  jobPosting JobPosting @relation(fields: [jobPostingId], references: [id])
+
+  @@unique([userId, jobPostingId])
+  @@index([status, appliedDate])
+}

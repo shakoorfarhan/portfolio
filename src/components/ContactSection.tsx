@@ -1,47 +1,76 @@
-import React, { useState } from 'react';
-import styles from '../styles/Portfolio.module.css';
+"use client";
 
-const FORMSPREE_ENDPOINT = 'https://formspree.io/f/xeozgjyw';
+import React, { useState } from "react";
+import styles from "../styles/Portfolio.module.css";
 
-const ContactSection = () => {
-  const [form, setForm] = useState({ name: '', email: '', message: '' });
-  const [error, setError] = useState('');
+const FORMSPREE_ENDPOINT = "https://formspree.io/f/xeozgjyw";
+
+export default function ContactSection({
+  userProfile,
+  userEmail,
+}: {
+  userProfile?: any;
+  userEmail?: string;
+}) {
+  const [form, setForm] = useState({ name: "", email: "", message: "" });
+  const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
     setForm({ ...form, [e.target.name]: e.target.value });
-    setError('');
+    setError("");
     setSuccess(false);
+  };
+
+  const validateForm = () => {
+    if (!form.name.trim() || !form.email.trim() || !form.message.trim()) {
+      setError("All fields are required.");
+      return false;
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(form.email)) {
+      setError("Please enter a valid email address.");
+      return false;
+    }
+
+    if (form.message.trim().length < 10) {
+      setError("Message must be at least 10 characters long.");
+      return false;
+    }
+
+    return true;
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError('');
+    setError("");
     setSuccess(false);
-    if (!form.name || !form.email || !form.message) {
-      setError('Please fill in all fields.');
-      return;
-    }
+
+    if (!validateForm()) return;
+
     setLoading(true);
     try {
       const res = await fetch(FORMSPREE_ENDPOINT, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: form.name,
-          email: form.email,
-          message: form.message
-        })
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify(form),
       });
+
       if (res.ok) {
         setSuccess(true);
-        setForm({ name: '', email: '', message: '' });
+        setForm({ name: "", email: "", message: "" });
       } else {
-        setError('Something went wrong. Please try again later.');
+        setError("Something went wrong. Please try again later.");
       }
-    } catch (err) {
-      setError('Something went wrong. Please try again later.');
+    } catch {
+      setError("Something went wrong. Please try again later.");
     } finally {
       setLoading(false);
     }
@@ -50,7 +79,11 @@ const ContactSection = () => {
   return (
     <section id="contact" className={styles.section}>
       <h2 className={styles.sectionTitle}>Contact</h2>
-      <form className={styles.contactForm} onSubmit={handleSubmit} autoComplete="off">
+      <form
+        className={styles.contactForm}
+        onSubmit={handleSubmit}
+        autoComplete="off"
+      >
         <input
           className={styles.input}
           type="text"
@@ -75,12 +108,16 @@ const ContactSection = () => {
           onChange={handleChange}
           rows={5}
         />
+
         {error && <div className={styles.formError}>{error}</div>}
-        {success && <div className={styles.formSuccess}>Message sent, thank you!</div>}
-        <button className={styles.button} type="submit" disabled={loading}>{loading ? 'Sending...' : 'Send Message'}</button>
+        {success && (
+          <div className={styles.formSuccess}>Message sent, thank you!</div>
+        )}
+
+        <button className={styles.button} type="submit" disabled={loading}>
+          {loading ? "Sending..." : "Send Message"}
+        </button>
       </form>
     </section>
   );
-};
-
-export default ContactSection; 
+}
