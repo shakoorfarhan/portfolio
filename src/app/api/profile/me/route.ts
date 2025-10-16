@@ -1,3 +1,6 @@
+export const dynamic = "force-dynamic";
+export const runtime = "nodejs";
+
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getSession } from "@/lib/session";
@@ -9,7 +12,6 @@ export async function GET() {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    // Fetch user with profile and all related data
     const user = await db.user.findUnique({
       where: { id: sess.userId },
       include: {
@@ -18,7 +20,7 @@ export async function GET() {
             projects: true,
             blogs: true,
             recommendations: true,
-            defaultResume: true
+            defaultResume: true,
           },
         },
       },
