@@ -19,10 +19,10 @@ COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV NEXT_DISABLE_ESLINT=true
 
-# Run prisma generate again (ensures client exists inside build container)
+# Ensure Prisma client is generated
 RUN npx prisma generate --schema=./prisma/schema.prisma
-COPY --from=deps /app/src/generated/prisma ./src/generated/prisma
 
+# Build Next.js app
 RUN npm run build
 
 # ---- Runtime ----
