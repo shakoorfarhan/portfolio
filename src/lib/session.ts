@@ -30,7 +30,7 @@ async function ensureRedisReady(redis: any) {
 }
 
 export async function createSessionValue(userId: string) {
-  const redis = getRedis();
+  const redis = await getRedis();
   await ensureRedisReady(redis);
   const id = randomBytes(24).toString("hex");
   const key = `sess:${id}`;
@@ -40,7 +40,7 @@ export async function createSessionValue(userId: string) {
 }
 
 export async function getSession() {
-  const redis = getRedis();
+  const redis = await getRedis();
   const store = await cookies();
   const cookieVal = store.get(COOKIE)?.value;
   if (!cookieVal) return null;
@@ -57,7 +57,7 @@ export async function getSession() {
 }
 
 export async function deleteSession() {
-  const redis = getRedis();
+  const redis = await getRedis();
   const store = await cookies();
   const cookieVal = store.get(COOKIE)?.value;
   if (!cookieVal) return;
