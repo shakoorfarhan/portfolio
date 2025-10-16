@@ -21,6 +21,7 @@ ENV NEXT_DISABLE_ESLINT=true
 
 # Run prisma generate again (ensures client exists inside build container)
 RUN npx prisma generate --schema=./prisma/schema.prisma
+COPY --from=deps /app/src/generated/prisma ./src/generated/prisma
 
 RUN npm run build
 
