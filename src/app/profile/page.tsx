@@ -203,7 +203,7 @@ export default function ProfileFormPage() {
 
   const fetchProfileData = async () => {
     try {
-      const response = await fetch("/api/profile/me");
+      const response = await fetch("/api/profile/me", { credentials: "include" });
       if (!response.ok) {
         throw new Error("Failed to fetch profile data");
       }

@@ -59,14 +59,14 @@ export async function POST(req: Request) {
 
     const res = NextResponse.json({
       user: { id: user.id, email: user.email, name: user.name },
-      redirect: profile ? "/dashboard" : "/profile", // ✅ decides where to send user
+      redirect: profile ? "/dashboard" : "/profile", // decides where to send user
     });
 
     res.cookies.set({
       name: cookieName,
       value: cookieValue,
       httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
+      secure: process.env.COOKIE_SECURE === "true",
       sameSite: "lax",
       path: "/",
       maxAge: ttl,
