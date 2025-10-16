@@ -74,3 +74,4 @@ export async function deleteSession() {
     maxAge: 0,
   });
 }
+
