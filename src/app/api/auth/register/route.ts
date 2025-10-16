@@ -52,14 +52,14 @@ export async function POST(req: Request) {
     const { cookieName, cookieValue, ttl } = await createSessionValue(user.id);
     const res = NextResponse.json({
       user,
-      redirect: "/profile", // 👈 always send first-time users to profile setup
+      redirect: "/profile", // always send first-time users to profile setup
     });
 
     res.cookies.set({
       name: cookieName,
       value: cookieValue,
       httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
+      secure: process.env.COOKIE_SECURE === "true", // ✅ configurable
       sameSite: "lax",
       path: "/",
       maxAge: ttl,
