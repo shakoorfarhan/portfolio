@@ -260,7 +260,12 @@ const UnifiedApplicationTracker = () => {
                 {jobs
                   .slice((searchPage - 1) * itemsPerPage, searchPage * itemsPerPage)
                   .map((job) => (
-                    <JobCard key={job.id} {...job} status={job.applicationStatus} />
+                    <JobCard 
+                      key={job.id} 
+                      {...job} 
+                      status={job.applicationStatus}
+                      id={job.id}
+                    />
                   ))}
 
                 <div className={styles.paginationControls}>

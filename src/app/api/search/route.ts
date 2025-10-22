@@ -11,17 +11,17 @@ export async function GET(req: Request) {
 
     const jobs = await fetchExternalJobs(field, page, location, time);
 
-    // ✅ strict keyword filtering (title or description must include search term)
+    // Prefer filtered results but fallback to raw results if filtering yields none
     const filteredJobs = jobs.filter((job: any) => {
-      const text = `${job.title} ${job.description}`.toLowerCase();
-      return text.includes(field);
+      const text = `${job.title || ''} ${job.description || ''}`.toLowerCase();
+      return field ? text.includes(field) : true;
     });
 
-    return NextResponse.json({ jobs: filteredJobs, total: filteredJobs.length });
+    const finalJobs = filteredJobs.length > 0 ? filteredJobs : jobs;
+    return NextResponse.json({ jobs: finalJobs, total: finalJobs.length });
   } catch (err: any) {
-    return NextResponse.json(
-      { error: "Failed to fetch external jobs", details: err.message },
-      { status: 500 }
-    );
+    // Graceful fallback: return empty job list rather than an error
+    console.warn("/api/search fallback due to error:", err?.message || err);
+    return NextResponse.json({ jobs: [], total: 0 });
   }
 }
