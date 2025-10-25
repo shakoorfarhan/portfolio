@@ -63,32 +63,63 @@ const ResumeSection = ({ resumeKey }: { resumeKey: string | null }) => {
       <p>My professional resume with ATS-optimized formatting and modern design.</p>
 
       {resumeUrl && (
-        <div style={{ display: "flex", alignItems: "center", gap: "2rem", marginTop: "1.5rem" }}>
-          {/* Preview Thumbnail */}
-          <a href={resumeUrl} download className={styles.iconLink}>
-            <FaDownload size={20} style={{ marginRight: "0.5rem" }} /> Download Resume
-          </a>
-
-          {/* Preview Button */}
-          <div
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "1rem",
+            marginTop: "1.25rem",
+          }}
+        >
+          {/* Download Button */}
+          <button
+            onClick={() => window.open(resumeUrl, "_blank")}
             style={{
-              width: 80,
-              height: 100,
               display: "flex",
               alignItems: "center",
-              justifyContent: "center",
-              border: "1px solid #eee",
-              borderRadius: 8,
-              boxShadow: "0 2px 8px rgba(0,0,0,0.07)",
+              gap: "0.5rem",
+              background: "#f1f5f9",
+              color: "#1e293b",
+              border: "1px solid #e2e8f0",
+              borderRadius: "8px",
+              padding: "0.6rem 1rem",
+              fontWeight: 500,
+              fontSize: "0.95rem",
               cursor: "pointer",
+              transition: "background 0.2s ease",
             }}
-            onClick={handlePreview}
+            onMouseEnter={(e) => (e.currentTarget.style.background = "#e2e8f0")}
+            onMouseLeave={(e) => (e.currentTarget.style.background = "#f1f5f9")}
           >
-            <FaFilePdf size={36} color="red" />
-          </div>
+            <FaDownload size={16} />
+            Download
+          </button>
+
+          {/* Preview Button */}
+          <button
+            onClick={handlePreview}
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "0.5rem",
+              background: "#fef2f2",
+              color: "#b91c1c",
+              border: "1px solid #fca5a5",
+              borderRadius: "8px",
+              padding: "0.6rem 1rem",
+              fontWeight: 500,
+              fontSize: "0.95rem",
+              cursor: "pointer",
+              transition: "background 0.2s ease",
+            }}
+            onMouseEnter={(e) => (e.currentTarget.style.background = "#fee2e2")}
+            onMouseLeave={(e) => (e.currentTarget.style.background = "#fef2f2")}
+          >
+            <FaEye size={16} />
+            Preview
+          </button>
         </div>
-      )
-      }
+      )}
 
       {/* Modal Preview */}
       {

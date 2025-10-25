@@ -38,7 +38,9 @@ export async function POST(request: Request) {
       process.env.GROQ_API_KEY;
     // const model =
     //   provider === "groq" ? "llama3-70b-8192" : "gpt-4o-mini";
-    const model = "llama-3.3-70b-versatile";
+    // const model = "llama-3.3-70b-versatile";
+    const model = "llama-3.1-8b-instant";
+
     // const baseURL =
     //   provider === "groq"
     //     ? "https://api.groq.com/openai/v1"

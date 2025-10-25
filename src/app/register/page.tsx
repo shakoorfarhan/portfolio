@@ -132,6 +132,7 @@ export default function RegisterPage() {
               {...register("email")}
               className={styles.formInputRegister}
               placeholder="Enter your email"
+              style={{ padding: "1rem 1rem" }}
             />
             {errors.email && (
               <div className={styles.fieldError}>{errors.email.message}</div>

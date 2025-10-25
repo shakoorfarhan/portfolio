@@ -1,5 +1,6 @@
 "use client";
 export const runtime = "nodejs";
+import { useEffect } from "react";
 import React, { useState } from "react";
 import {
   FaClock,
@@ -40,6 +41,8 @@ interface JobCardProps {
   status?: string; // e.g. "applied", "apply_clicked"
   url?: string;
   id?: string; // Add job ID for tailored generation
+  matchScore?: number;
+  improvementTips?: string;
 }
 
 const JobCard = ({
@@ -54,6 +57,8 @@ const JobCard = ({
   status,
   url,
   id,
+  matchScore,
+  improvementTips
 }: JobCardProps) => {
   const [showTailoredOptions, setShowTailoredOptions] = useState(false);
   const [isGeneratingResume, setIsGeneratingResume] = useState(false);
@@ -61,6 +66,11 @@ const JobCard = ({
   const [selectedRegion, setSelectedRegion] = useState("US");
   const [tailoredResume, setTailoredResume] = useState<string | null>(null);
   const [tailoredCoverLetter, setTailoredCoverLetter] = useState<string | null>(null);
+
+  useEffect(() => {
+    console.log("JobCard Rendered:", id, "with matchScore:", matchScore);
+  }, [id, matchScore]);
+  console.log("JobCard Rendered with matchScore:", matchScore);
   const getStatusColor = (status: string) => {
     switch (status) {
       case "applied": return "#3b82f6";
@@ -218,6 +228,75 @@ const JobCard = ({
             >
               <FaMagic /> AI Tailor
             </button>
+            {typeof matchScore === "number" && (
+              <>
+                <span
+                  className={styles.matchScoreBadge}
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: "4px",
+                    background:
+                      matchScore >= 80
+                        ? "rgba(40, 167, 69, 0.1)"
+                        : matchScore >= 60
+                          ? "rgba(255, 193, 7, 0.15)"
+                          : "rgba(220, 53, 69, 0.15)",
+                    color:
+                      matchScore >= 80
+                        ? "#28a745"
+                        : matchScore >= 60
+                          ? "#ffb400"
+                          : "#dc3545",
+                    fontWeight: 600,
+                    fontSize: "0.85rem",
+                    borderRadius: "20px",
+                    padding: "4px 10px",
+                    marginLeft: "8px",
+                    whiteSpace: "nowrap",
+                    boxShadow: "0 1px 2px rgba(0,0,0,0.05)",
+                  }}
+                >
+                  🎯 {matchScore}% Match
+                </span>
+
+                {improvementTips && (
+                  <div className={styles.tooltipContainer}>
+                    <span
+                      style={{
+                        fontSize: "0.75rem",
+                        color: "#6c757d",
+                        fontStyle: "italic",
+                        whiteSpace: "nowrap",
+                        overflow: "hidden",
+                        textOverflow: "ellipsis",
+                        maxWidth: "180px",
+                        display: "inline-block",
+                        verticalAlign: "middle",
+                      }}
+                    >
+                      💡 {improvementTips}
+                    </span>
+
+                    <div className={styles.tooltipBox}>
+                      {improvementTips}
+                      <div
+                        style={{
+                          position: "absolute",
+                          top: "100%",
+                          left: "50%",
+                          marginLeft: "-5px",
+                          borderWidth: "5px",
+                          borderStyle: "solid",
+                          borderColor: "#333 transparent transparent transparent",
+                        }}
+                      ></div>
+                    </div>
+                  </div>
+                )}
+              </>
+            )}
           </div>
         ) : (
           <div className={styles.appliedStatus}>

@@ -81,6 +81,7 @@ export default function LoginPage() {
                 {...register("email")}
                 className={styles.formInput}
                 placeholder="Enter your email"
+                 style={{ padding: "1rem 2rem" }}
               />
             </div>
             {errors.email && (
@@ -112,7 +113,7 @@ export default function LoginPage() {
             {errors.password && (
               <div className={styles.fieldError}>{errors.password.message}</div>
             )}
-            {/* 👇 Forgot password link */}
+            {/* Forgot password link */}
             <div style={{ textAlign: "right", marginTop: "6px" }}>
               <Link href="/forgot-password" className={styles.authLink}>
                 Forgot password?

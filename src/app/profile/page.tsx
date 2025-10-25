@@ -1,5 +1,4 @@
 "use client";
-
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import AsyncCreatableSelect from "react-select/async-creatable";
@@ -8,8 +7,9 @@ import Modal from "./Modal";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
-import Skeleton from "react-loading-skeleton";
-import "react-loading-skeleton/dist/skeleton.css";
+import Skeleton from "@/components/Skeleton";
+import LocationAutocomplete from "@/components/LocationAutoComplete";
+// import PDFViewer from "@/components/PDFViewer";
 
 /** -----------------------------------
  * Skills Input (unchanged UI/behavior)
@@ -497,13 +497,22 @@ export default function ProfileFormPage() {
                 rows={4}
               />
 
-              <input
+              {/* <input
                 {...register("location")}
                 name="location"
                 placeholder="Location"
                 value={form.location}
                 onChange={handleChange}
                 className={styles.formInput}
+              /> */}
+              <LocationAutocomplete
+                value={form.location}
+                onChange={(v) => {
+                  setForm((prev) => ({ ...prev, location: v }));
+                  setValue("location", v, { shouldValidate: true });
+                }}
+                className={styles.formInput}
+                placeholder="Location"
               />
             </div>
           </div>
@@ -592,64 +601,75 @@ export default function ProfileFormPage() {
           </div>
 
           {/* Resume */}
-          <div className={styles.formSection}>
-            <h3>Resume</h3>
+          {/* Resume */}
+<div className={styles.formSection}>
+  <h3>Resume</h3>
 
-            {/* Hidden controlled fields for RHF resume validation */}
-            <input type="hidden" {...register("resumeFileMime")} />
-            <input type="hidden" {...register("resumePresence")} />
+  {/* Hidden controlled fields for RHF resume validation */}
+  <input type="hidden" {...register("resumeFileMime")} />
+  <input type="hidden" {...register("resumePresence")} />
 
-            <input
-              type="file"
-              accept="application/pdf"
-              onChange={(e) => {
-                const file = e.target.files?.[0] || null;
-                if (!file) {
-                  setResumeFile(null);
-                  setLocalResumeUrl(null);
-                  setValue("resumeFileMime", null, { shouldValidate: true });
-                  setValue("resumePresence", !!resumeKey, { shouldValidate: true });
-                  return;
-                }
-                setResumeFile(file);
-                setValue("resumeFileMime", file.type, { shouldValidate: true });
-                setValue("resumePresence", true, { shouldValidate: true });
+  <div className={styles.resumeActions}>
+    {/* Upload button */}
+    <label className={styles.fileLabel}>
+      <input
+        type="file"
+        accept="application/pdf"
+        style={{ display: "none" }}
+        onChange={(e) => {
+          const file = e.target.files?.[0] || null;
+          if (!file) {
+            setResumeFile(null);
+            setLocalResumeUrl(null);
+            setValue("resumeFileMime", null, { shouldValidate: true });
+            setValue("resumePresence", !!resumeKey, { shouldValidate: true });
+            return;
+          }
+          setResumeFile(file);
+          setValue("resumeFileMime", file.type, { shouldValidate: true });
+          setValue("resumePresence", true, { shouldValidate: true });
 
-                // local preview
-                const blobUrl = URL.createObjectURL(file);
-                setLocalResumeUrl(blobUrl);
-                setResumeUrl(null);
-              }}
-            />
-            {/* Inline errors for resume */}
-            {fieldError("resumeFileMime")}
-            {fieldError("resumePresence")}
+          // local preview URL
+          const blobUrl = URL.createObjectURL(file);
+          setLocalResumeUrl(blobUrl);
+          setResumeUrl(null);
+        }}
+      />
+      📎 Choose File
+    </label>
 
-            {resumeFile && <p>Selected: {resumeFile.name}</p>}
+    {/* Show file name */}
+    {resumeFile && (
+      <span className={styles.resumeFileName}>{resumeFile.name}</span>
+    )}
 
-            {resumeKey && (
-              <div style={{ marginTop: "10px" }}>
-                <button
-                  type="button"
-                  className={styles.secondaryButton}
-                  onClick={async () => {
-                    const res = await fetch("/api/resume/view", {
-                      method: "POST",
-                      headers: { "Content-Type": "application/json" },
-                      body: JSON.stringify({ key: resumeKey }),
-                    });
-                    const data = await res.json();
-                    if (data.url) {
-                      setResumeUrl(data.url);
-                      setShowResumeModal(true);
-                    }
-                  }}
-                >
-                  View Resume
-                </button>
-              </div>
-            )}
-          </div>
+    {/* Preview resume button */}
+    {resumeKey && (
+      <button
+        type="button"
+        className={styles.previewButton}
+        onClick={async () => {
+          const res = await fetch("/api/resume/view", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ key: resumeKey }),
+          });
+          const data = await res.json();
+          if (data.url) {
+            setResumeUrl(data.url);
+            setShowResumeModal(true);
+          }
+        }}
+      >
+        👁 Preview Resume
+      </button>
+    )}
+  </div>
+
+  {/* Inline errors for resume */}
+  {fieldError("resumeFileMime")}
+  {fieldError("resumePresence")}
+</div>
 
           {/* Projects */}
           <div className={styles.formSection}>
@@ -884,10 +904,21 @@ export default function ProfileFormPage() {
       {/* Resume preview modal (unchanged) */}
       {showResumeModal && (localResumeUrl || resumeUrl) && (
         <Modal title="Resume Preview" onClose={() => setShowResumeModal(false)} hideActions>
-          <iframe
+          {/* <iframe
             src={localResumeUrl ?? resumeUrl ?? undefined}
             style={{ width: "100%", height: "500px", border: "none" }}
+          /> */}
+          <iframe
+            src={`${localResumeUrl ?? resumeUrl ?? undefined}#toolbar=0&navpanes=0&scrollbar=0`}
+            style={{
+              width: "100%",
+              height: "600px",
+              border: "none",
+            }}
+            allow="fullscreen"
+            loading="lazy"
           />
+          {/* <PDFViewer fileUrl={localResumeUrl ?? resumeUrl ?? ""} /> */}
         </Modal>
       )}
     </div>

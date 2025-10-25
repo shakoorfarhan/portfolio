@@ -57,7 +57,15 @@ interface TrackedJob {
   createdAt: string;
 }
 
-const UnifiedApplicationTracker = () => {
+interface UnifiedApplicationTrackerProps {
+  userSkills: string[];
+  resumeKey?: string | null;
+}
+
+const UnifiedApplicationTracker = ({
+  userSkills,
+  resumeKey
+}: UnifiedApplicationTrackerProps) => {
   // Search states
   const [searchQuery, setSearchQuery] = useState("");
   const [timeFilter, setTimeFilter] = useState("all");
@@ -96,6 +104,29 @@ const UnifiedApplicationTracker = () => {
   const [filterStatus, setFilterStatus] = useState("all");
   const [filterStartDate, setFilterStartDate] = useState("");
   const [filterEndDate, setFilterEndDate] = useState("");
+
+  const [matchScores, setMatchScores] = useState<
+    Record<string, { score: number; improvement?: string }>
+  >({});
+  const [resumeText, setResumeText] = useState<string | null>(null);
+
+  useEffect(() => {
+    async function fetchResumeText() {
+      if (!resumeKey) return;
+      try {
+        const res = await fetch("/api/resume/text", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ key: resumeKey }),
+        });
+        const data = await res.json();
+        if (data.text) setResumeText(data.text);
+      } catch (err) {
+        console.error("Failed to extract resume text:", err);
+      }
+    }
+    fetchResumeText();
+  }, [resumeKey]);
 
   // Reset pagination on filter change
   useEffect(() => {
@@ -154,6 +185,53 @@ const UnifiedApplicationTracker = () => {
       setLoading(false);
     }
   };
+
+  /** -----------------------------
+   * Compute Match Scores in Parallel
+   * ----------------------------- */
+  useEffect(() => {
+    async function computeMatchScores() {
+      if (!resumeText || !userSkills.length || jobs.length === 0) return;
+
+      const newScores: Record<string, { score: number; improvement?: string }> = {};
+      let res: Response | null = null;
+      await Promise.all(
+        jobs.map(async (job) => {
+          try {
+            for (let attempt = 0; attempt < 3; attempt++) {
+
+              res = await fetch("/api/match-score", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                jobDescription: job.description,
+                jobSkills: job.requirements,
+                userSkills,
+                resumeText,
+              }),
+            });
+             if (res.status === 429) await new Promise(r => setTimeout(r, 2 ** attempt * 5000));
+  else break;
+}
+            const data = await res?.json();
+            if (typeof data.matchScore === "number") {
+              newScores[job.id] = {
+                score: data.matchScore,
+                improvement: data.improvementTips || "",
+              };
+            }
+          } catch (err) {
+            console.error("Failed to calculate match score:", err);
+          }
+        })
+      );
+
+      setMatchScores(newScores);
+    }
+
+    computeMatchScores();
+  }, [jobs, resumeText, userSkills]);
+
 
   // ---- FILTERED JOBS ----
   const filteredTrackedJobs = [...trackedJobs]
@@ -215,7 +293,7 @@ const UnifiedApplicationTracker = () => {
                 className={styles.searchInput}
               />
 
-              {/* ✅ restored time filter */}
+              {/* restored time filter */}
               <select
                 value={timeFilter}
                 onChange={(e) => setTimeFilter(e.target.value)}
@@ -257,16 +335,17 @@ const UnifiedApplicationTracker = () => {
 
             {jobs.length > 0 && (
               <div className={styles.jobsGrid}>
-                {jobs
-                  .slice((searchPage - 1) * itemsPerPage, searchPage * itemsPerPage)
-                  .map((job) => (
-                    <JobCard 
-                      key={job.id} 
-                      {...job} 
-                      status={job.applicationStatus}
-                      id={job.id}
+                {jobs.map(job => {
+                  console.log("Rendering job", job.id, "with score", matchScores[job.id]);
+                  return (
+                    <JobCard
+                      key={job.id || job.title}  // fallback for safety
+                      {...job}
+                      matchScore={matchScores[job.id]?.score}
+                      improvementTips={matchScores[job.id]?.improvement}
                     />
-                  ))}
+                  );
+                })}
 
                 <div className={styles.paginationControls}>
                   <button

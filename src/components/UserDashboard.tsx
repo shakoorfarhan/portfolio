@@ -272,7 +272,13 @@ export default function UserDashboard() {
 
         {/* Unified Application Tracker */}
         <div className={styles.dashboardSection}>
-          <UnifiedApplicationTracker />
+          <UnifiedApplicationTracker
+            userSkills={profile?.skills || []}
+            resumeKey={
+              profile?.defaultResume?.s3Key ||
+              (user.resumes.length > 0 ? user.resumes[0].s3Key : null)
+            }
+          />
         </div>
 
         {/* Recommendations Section - will use user's recommendations */}

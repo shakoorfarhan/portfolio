@@ -99,10 +99,10 @@ export async function POST(request: Request) {
     const groq = new Groq({ apiKey });
 
     // Generate tailored resume using OpenAI (with model fallback)
-    const modelCandidates = ["gpt-4o-mini", "gpt-4o"] as const;
     let completion: any;
     let lastErr: any;
-    const model = "llama-3.3-70b-versatile";
+    // const model = "llama-3.3-70b-versatile";
+    const model = "llama-3.1-8b-instant";
     // for (const model of modelCandidates) {
     try {
       completion = await groq.chat.completions.create({
