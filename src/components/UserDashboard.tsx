@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import { FaArrowRight, FaMapMarkerAlt, FaRocket } from "react-icons/fa";
 import styles from "../styles/Auth.module.css";
 
 // Import all the original portfolio sections
@@ -13,7 +14,6 @@ import UnifiedApplicationTracker from "./UnifiedApplicationTracker";
 import RecommendationsSection from "./RecommendationsSection";
 import BlogSection from "./BlogSection";
 import ContactSection from "./ContactSection";
-import ConnectsSection from "./ConnectsSection";
 import ConnectLinksFooter from "./ConnectLinksFooter";
 
 interface Project {
@@ -127,21 +127,6 @@ export default function UserDashboard() {
     fetchOrCreateToken();
   }, []);
 
-  const generateToken = async () => {
-    setLoading(true);
-    try {
-      const res = await fetch("/api/token", { method: "POST" });
-      if (!res.ok) throw new Error("Failed to generate token");
-      const data = await res.json();
-      setToken(data.token);
-    } catch (err) {
-      console.error(err);
-      alert("Error generating token");
-    } finally {
-      setLoading(false);
-    }
-  };
-
   const copyToken = () => {
     if (token) {
       navigator.clipboard.writeText(token);
@@ -212,107 +197,162 @@ export default function UserDashboard() {
   const { user } = data;
   const profile = user.profile;
 
-  // Create dynamic intro section based on user data
-  const IntroSection = (
-    <section className={styles.introSection}>
-      {/* Profile photo (with fallback) */}
-      <img
-        src={profile?.avatarUrl || "/profile.png"}
-        alt={`${user.name || user.email} profile`}
-        className={styles.profilePhoto}
-      />
+  const firstName =
+    (user.name || user.email.split("@")[0]).split(" ")[0] || "there";
+  const displayName = user.name || user.email;
+  const headline =
+    profile?.headline ||
+    `Let's keep your applications moving, ${firstName}.`;
+  const summary =
+    profile?.summary ||
+    "JobFlow tracks every application, automates follow ups, and keeps your AI documents polished so you stay focused on the conversations that matter.";
+  const location = profile?.location;
+  const avatar = profile?.avatarUrl || "/profile.png";
+  const skillsCount = profile?.skills?.length ?? 0;
+  const resumesCount = user.resumes.length;
+  const activeWizards = user.wizards.filter(
+    (wizard) => (wizard.status || "").toLowerCase() !== "completed"
+  ).length;
+  const applicationsCount = user.applications.length;
 
-      {/* Greeting (headline prioritized to avoid duplicate name) */}
-      <h1 className={styles.introTitle}>
-        Hi, I&apos;m {profile?.headline || user.name || user.email.split("@")[0]}
-      </h1>
-
-      {/* Summary (with fallback) */}
-      <p className={styles.introText}>
-        {profile?.summary ||
-          "I'm a full-stack developer who loves turning complex problems into elegant, scalable solutions."}
-      </p>
-
-      {/* Location (if available) */}
-      {profile?.location && (
-        <p className={styles.introLocation}>📍 {profile.location}</p>
-      )}
-
-      {/* Friendly CTA */}
-      <p className={styles.introCTA}>Let’s build something great together 🚀</p>
-    </section>
-  );
+  const metrics = [
+    {
+      label: "Applications tracked",
+      value: applicationsCount,
+    },
+    {
+      label: "Workflows in motion",
+      value: activeWizards,
+    },
+    {
+      label: "Skills synced",
+      value: skillsCount,
+    },
+    {
+      label: "Resumes stored",
+      value: resumesCount,
+    },
+  ];
 
   return (
     <main className={styles.dashboardContainer}>
       <Navbar />
-      <div className={styles.container}>
-        {IntroSection}
+      <div className={styles.dashboardInner}>
+        <section className={styles.dashboardHero}>
+          <div className={styles.dashboardHeroContent}>
+            <span className={styles.dashboardHeroBadge}>
+              <FaRocket />
+              JobFlow Dashboard
+            </span>
+            <h1 className={styles.dashboardHeroTitle}>
+              Welcome back, {firstName}
+            </h1>
+            <p className={styles.dashboardHeroSubtitle}>{summary}</p>
+            {location && (
+              <span className={styles.dashboardHeroLocation}>
+                <FaMapMarkerAlt /> {location}
+              </span>
+            )}
+            <div className={styles.dashboardHeroActions}>
+              <Link href="/profile" className={styles.dashboardHeroAction}>
+                Update profile
+                <FaArrowRight />
+              </Link>
+              <Link
+                href="#applications"
+                className={`${styles.dashboardHeroAction} ${styles.dashboardHeroActionSecondary}`}
+              >
+                View tracker
+              </Link>
+            </div>
+          </div>
 
-        {/* Skills Section - will use user's skills */}
-        <div className={styles.dashboardSection}>
-          <SkillsSection userSkills={profile?.skills || []} />
-        </div>
+          <div className={styles.dashboardHeroMeta}>
+            <div className={styles.dashboardHeroProfile}>
+              <img
+                src={avatar}
+                alt={`${displayName} avatar`}
+                className={styles.dashboardHeroAvatar}
+              />
+              <div className={styles.dashboardHeroProfileInfo}>
+                <span className={styles.dashboardHeroName}>{displayName}</span>
+                <span className={styles.dashboardHeroTagline}>{headline}</span>
+              </div>
+            </div>
+            <div className={styles.dashboardMetrics}>
+              {metrics.map((metric) => (
+                <div key={metric.label} className={styles.dashboardMetric}>
+                  <span className={styles.dashboardMetricValue}>
+                    {metric.value.toLocaleString()}
+                  </span>
+                  <span className={styles.dashboardMetricLabel}>
+                    {metric.label}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
 
-        {/* Resume Section */}
-        <div className={styles.dashboardSection}>
-          <div className={styles.dashboardSection}>
-            <ResumeSection
+        <div className={styles.dashboardSectionsStack}>
+          <div className={styles.dashboardSplit}>
+            <section className={styles.dashboardSection}>
+              <SkillsSection userSkills={profile?.skills || []} />
+            </section>
+            <section className={styles.dashboardSection}>
+              <ResumeSection
+                resumeKey={
+                  profile?.defaultResume?.s3Key ||
+                  (user.resumes.length > 0 ? user.resumes[0].s3Key : null)
+                }
+              />
+            </section>
+          </div>
+
+          <section id="applications" className={styles.dashboardSection}>
+            <UnifiedApplicationTracker
+              userSkills={profile?.skills || []}
               resumeKey={
                 profile?.defaultResume?.s3Key ||
                 (user.resumes.length > 0 ? user.resumes[0].s3Key : null)
               }
             />
-          </div>        </div>
+          </section>
 
-        {/* Projects Section - will use user's projects */}
-        <div className={styles.dashboardSection}>
-          <ProjectsSection userProjects={profile?.projects || []} />
-        </div>
+          <section className={styles.dashboardSection}>
+            <ProjectsSection userProjects={profile?.projects || []} />
+          </section>
 
-        {/* Unified Application Tracker */}
-        <div className={styles.dashboardSection}>
-          <UnifiedApplicationTracker
-            userSkills={profile?.skills || []}
-            resumeKey={
-              profile?.defaultResume?.s3Key ||
-              (user.resumes.length > 0 ? user.resumes[0].s3Key : null)
-            }
-          />
-        </div>
+          <div className={styles.dashboardSplit}>
+            <section className={styles.dashboardSection}>
+              <RecommendationsSection
+                userRecommendations={profile?.recommendations || []}
+              />
+            </section>
+            <section className={styles.dashboardSection}>
+              <BlogSection userBlogs={profile?.blogs || []} />
+            </section>
+          </div>
 
-        {/* Recommendations Section - will use user's recommendations */}
-        <div className={styles.dashboardSection}>
-          <RecommendationsSection userRecommendations={profile?.recommendations || []} />
-        </div>
+          <section className={styles.dashboardSection}>
+            <ContactSection userProfile={profile} userEmail={user.email} />
+          </section>
 
-        {/* Blog Section - will use user's blogs */}
-        <div className={styles.dashboardSection}>
-          <BlogSection userBlogs={profile?.blogs || []} />
-        </div>
-
-        {/* Contact Section */}
-        <div className={styles.dashboardSection}>
-          <ContactSection userProfile={profile} userEmail={user.email} />
-        </div>
-
-        {/* API Token Section (better placement) */}
-        <div className={styles.dashboardSection}>
           <div className={styles.apiTokenCard}>
-            <h3>API Token for Chrome Extension</h3>
-            <p>This token connects your JobPilot Easy Apply extension securely.</p>
+            <h3>API token for your Chrome extension</h3>
+            <p>
+              Keep your JobFlow Easy Apply extension in sync. Regenerate
+              whenever you need to rotate credentials.
+            </p>
 
             {token ? (
               <div className={styles.tokenBox}>
-                <code>{token.slice(0, 6)}••••••••••{token.slice(-4)}</code>
+                <code>
+                  {token.slice(0, 6)}••••••••••{token.slice(-4)}
+                </code>
                 <div className={styles.tokenActions}>
-                  <button
-                    onClick={() => {
-                      navigator.clipboard.writeText(token);
-                    }}
-                    className={styles.copyButton}
-                  >
-                    Copy
+                  <button onClick={copyToken} className={styles.copyButton}>
+                    Copy token
                   </button>
                   <button
                     onClick={async () => {
@@ -322,22 +362,25 @@ export default function UserDashboard() {
                     }}
                     className={styles.regenerateButton}
                   >
-                    ↻ Regenerate Token
+                    Refresh token
                   </button>
                 </div>
               </div>
             ) : (
-              <p>Generating your token...</p>
+              <div className={styles.tokenBox}>
+                <span>Generating your secure token…</span>
+              </div>
             )}
           </div>
-        </div>
 
-        {/* Connect Links Footer */}
-        <ConnectLinksFooter
-          linkedinUrl={profile?.linkedinUrl}
-          githubUrl={profile?.githubUrl}
-          portfolioUrl={profile?.portfolioUrl}
-        />
+          <div className={styles.dashboardSection}>
+            <ConnectLinksFooter
+              linkedinUrl={profile?.linkedinUrl}
+              githubUrl={profile?.githubUrl}
+              portfolioUrl={profile?.portfolioUrl}
+            />
+          </div>
+        </div>
       </div>
       <style jsx global>{`
         html {

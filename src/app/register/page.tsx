@@ -10,6 +10,7 @@ import {
   FaUser,
   FaEye,
   FaEyeSlash,
+  FaCheckCircle,
 } from "react-icons/fa";
 import styles from "../../styles/Auth.module.css";
 import { useForm } from "react-hook-form";
@@ -42,6 +43,25 @@ export default function RegisterPage() {
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
+  const stats = [
+    { value: "5 min", label: "Average setup time" },
+    { value: "62%", label: "Higher reply rate" },
+    { value: "AI+", label: "Tailored docs ready" },
+    { value: "Unlimited", label: "Applications tracked" },
+  ];
+
+  const highlights = [
+    "Onboard with guided steps that sync your experience and goals.",
+    "Generate portfolios, resumes, and cover letters from one profile.",
+    "Get curated job drops and smart nudges to keep momentum high.",
+  ];
+
+  const avatarUrls = [
+    "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=100&h=100&fit=crop&crop=face",
+    "https://images.unsplash.com/photo-1527980965255-d3b416303d12?w=100&h=100&fit=crop&crop=face",
+    "https://images.unsplash.com/photo-1531891437562-4301cf35b7e4?w=100&h=100&fit=crop&crop=face",
+  ];
 
   const {
     register,
@@ -88,162 +108,196 @@ export default function RegisterPage() {
 
   return (
     <div className={styles.authPage}>
-      <div className={styles.authContainer}>
-        <div className={styles.authHeader}>
-          <div className={styles.authLogo}>
-            <FaRocket className={styles.authLogoIcon} />
-            JobFlow
-          </div>
-          <h1 className={styles.authTitle}>Create Account</h1>
-          <p className={styles.authSubtitle}>
-            Join thousands of job seekers finding their dream careers
-          </p>
-        </div>
-
-        <form onSubmit={handleSubmit(onSubmit)} className={styles.authForm}>
-          {error && <div className={styles.errorMessage}>{error}</div>}
-
-          {/* Full Name */}
-          <div className={styles.formGroup}>
-            <label htmlFor="name" className={styles.formLabel}>
-              <FaUser style={{ marginRight: "0.5rem" }} />
-              Full Name
-            </label>
-            <input
-              id="name"
-              {...register("name")}
-              className={styles.formInputRegister}
-              placeholder="Enter your full name"
-            />
-            {errors.name && (
-              <div className={styles.fieldError}>{errors.name.message}</div>
-            )}
+      <div className={styles.authShell}>
+        <aside className={styles.authShowcase}>
+          <div className={styles.authShowcaseHeader}>
+            <span className={styles.authShowcaseBadge}>
+              <FaRocket />
+              Future-proof your hunt
+            </span>
+            <h2 className={styles.authShowcaseTitle}>
+              Launch a job-search cockpit in minutes
+            </h2>
+            <p className={styles.authShowcaseDescription}>
+              Bring your experience into JobFlow once and let our AI craft every
+              application, reminder, and portfolio touchpoint that follows.
+            </p>
           </div>
 
-          {/* Email */}
-          <div className={styles.formGroup}>
-            <label htmlFor="email" className={styles.formLabel}>
-              <FaEnvelope style={{ marginRight: "0.5rem" }} />
-              Email Address
-            </label>
-            <input
-              id="email"
-              type="email"
-              {...register("email")}
-              className={styles.formInputRegister}
-              placeholder="Enter your email"
-              style={{ padding: "1rem 1rem" }}
-            />
-            {errors.email && (
-              <div className={styles.fieldError}>{errors.email.message}</div>
-            )}
-          </div>
-
-          {/* Password */}
-          <div className={styles.formGroup}>
-            <label htmlFor="password" className={styles.formLabel}>
-              <FaLock style={{ marginRight: "0.5rem" }} />
-              Password
-            </label>
-            <div style={{ position: "relative" }}>
-              <input
-                id="password"
-                type={showPassword ? "text" : "password"}
-                {...register("password")}
-                className={styles.formInputRegister}
-                placeholder="Create a strong password"
-                style={{ paddingRight: "3rem" }}
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                style={{
-                  position: "absolute",
-                  right: "1rem",
-                  top: "50%",
-                  transform: "translateY(-50%)",
-                  background: "none",
-                  border: "none",
-                  color: "#9ca3af",
-                  cursor: "pointer",
-                  fontSize: "1rem",
-                }}
-              >
-                {showPassword ? <FaEyeSlash /> : <FaEye />}
-              </button>
-            </div>
-            {errors.password && (
-              <div className={styles.fieldError}>{errors.password.message}</div>
-            )}
-          </div>
-
-          {/* Confirm Password */}
-          <div className={styles.formGroup}>
-            <label htmlFor="confirmPassword" className={styles.formLabel}>
-              <FaLock style={{ marginRight: "0.5rem" }} />
-              Confirm Password
-            </label>
-            <div style={{ position: "relative" }}>
-              <input
-                id="confirmPassword"
-                type={showConfirmPassword ? "text" : "password"}
-                {...register("confirmPassword")}
-                className={styles.formInputRegister}
-                placeholder="Confirm your password"
-                style={{ paddingRight: "3rem" }}
-              />
-              <button
-                type="button"
-                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                style={{
-                  position: "absolute",
-                  right: "1rem",
-                  top: "50%",
-                  transform: "translateY(-50%)",
-                  background: "none",
-                  border: "none",
-                  color: "#9ca3af",
-                  cursor: "pointer",
-                  fontSize: "1rem",
-                }}
-              >
-                {showConfirmPassword ? <FaEyeSlash /> : <FaEye />}
-              </button>
-            </div>
-            {errors.confirmPassword && (
-              <div className={styles.fieldError}>
-                {errors.confirmPassword.message}
+          <div className={styles.authShowcaseStats}>
+            {stats.map((stat) => (
+              <div key={stat.label} className={styles.authShowcaseStat}>
+                <span className={styles.authShowcaseStatValue}>{stat.value}</span>
+                <span className={styles.authShowcaseStatLabel}>{stat.label}</span>
               </div>
-            )}
+            ))}
           </div>
 
-          {/* Submit */}
-          <button
-            type="submit"
-            disabled={loading}
-            className={styles.primaryButton}
-          >
-            {loading ? (
-              <>
-                <div className={styles.loadingSpinner}></div>
-                Creating Account...
-              </>
-            ) : (
-              <>
-                <FaRocket />
-                Create Account
-              </>
-            )}
-          </button>
-        </form>
+          <ul className={styles.authShowcaseList}>
+            {highlights.map((highlight) => (
+              <li key={highlight} className={styles.authShowcaseListItem}>
+                <span className={styles.authShowcaseIcon}>
+                  <FaCheckCircle />
+                </span>
+                <span>{highlight}</span>
+              </li>
+            ))}
+          </ul>
 
-        <div className={styles.authFooter}>
-          <p>
-            Already have an account?{" "}
-            <Link href="/login" className={styles.authLink}>
-              Sign in here
-            </Link>
-          </p>
+          <div className={styles.authShowcaseFooter}>
+            <div className={styles.authShowcaseAvatarGroup}>
+              {avatarUrls.map((url) => (
+                <img
+                  key={url}
+                  src={url}
+                  alt="JobFlow member"
+                  className={styles.authShowcaseAvatar}
+                />
+              ))}
+            </div>
+            <p className={styles.authShowcaseCaption}>
+              Builders, founders, and career switchers grow with JobFlow every week.
+            </p>
+          </div>
+        </aside>
+
+        <div className={styles.authContainer}>
+          <div className={`${styles.authHeader} ${styles.authHeaderLeft}`}>
+            <div className={styles.authLogo}>
+              <FaRocket className={styles.authLogoIcon} />
+              JobFlow
+            </div>
+            <h1 className={styles.authTitle}>Create your account</h1>
+            <p className={styles.authSubtitle}>
+              We'll help you connect the dots from profile to offer letter.
+            </p>
+          </div>
+
+          <form onSubmit={handleSubmit(onSubmit)} className={styles.authForm}>
+            {error && <div className={styles.errorMessage}>{error}</div>}
+
+            <div className={styles.formGroup}>
+              <label htmlFor="name" className={styles.formLabel}>
+                <span className={styles.formLabelIcon}>
+                  <FaUser />
+                </span>
+                Full name
+              </label>
+              <input
+                id="name"
+                {...register("name")}
+                className={styles.formInputRegister}
+                placeholder="Your full name"
+              />
+              {errors.name && (
+                <div className={styles.fieldError}>{errors.name.message}</div>
+              )}
+            </div>
+
+            <div className={styles.formGroup}>
+              <label htmlFor="email" className={styles.formLabel}>
+                <span className={styles.formLabelIcon}>
+                  <FaEnvelope />
+                </span>
+                Email address
+              </label>
+              <input
+                id="email"
+                type="email"
+                {...register("email")}
+                className={styles.formInputRegister}
+                placeholder="you@example.com"
+              />
+              {errors.email && (
+                <div className={styles.fieldError}>{errors.email.message}</div>
+              )}
+            </div>
+
+            <div className={styles.formGroup}>
+              <label htmlFor="password" className={styles.formLabel}>
+                <span className={styles.formLabelIcon}>
+                  <FaLock />
+                </span>
+                Password
+              </label>
+              <div className={styles.passwordWrapper}>
+                <input
+                  id="password"
+                  type={showPassword ? "text" : "password"}
+                  {...register("password")}
+                  className={styles.formInputRegister}
+                  placeholder="Create a strong password"
+                />
+                <button
+                  type="button"
+                  className={styles.togglePassword}
+                  onClick={() => setShowPassword(!showPassword)}
+                >
+                  {showPassword ? <FaEyeSlash /> : <FaEye />}
+                </button>
+              </div>
+              {errors.password && (
+                <div className={styles.fieldError}>{errors.password.message}</div>
+              )}
+            </div>
+
+            <div className={styles.formGroup}>
+              <label htmlFor="confirmPassword" className={styles.formLabel}>
+                <span className={styles.formLabelIcon}>
+                  <FaLock />
+                </span>
+                Confirm password
+              </label>
+              <div className={styles.passwordWrapper}>
+                <input
+                  id="confirmPassword"
+                  type={showConfirmPassword ? "text" : "password"}
+                  {...register("confirmPassword")}
+                  className={styles.formInputRegister}
+                  placeholder="Confirm your password"
+                />
+                <button
+                  type="button"
+                  className={styles.togglePassword}
+                  onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                >
+                  {showConfirmPassword ? <FaEyeSlash /> : <FaEye />}
+                </button>
+              </div>
+              {errors.confirmPassword && (
+                <div className={styles.fieldError}>
+                  {errors.confirmPassword.message}
+                </div>
+              )}
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className={styles.primaryButton}
+            >
+              {loading ? (
+                <>
+                  <div className={styles.loadingSpinner}></div>
+                  Creating Account...
+                </>
+              ) : (
+                <>
+                  <FaRocket />
+                  Create Account
+                </>
+              )}
+            </button>
+          </form>
+
+          <div className={styles.authFooter}>
+            <p>
+              Already have an account?{" "}
+              <Link href="/login" className={styles.authLink}>
+                Sign in here
+              </Link>
+            </p>
+          </div>
         </div>
       </div>
     </div>

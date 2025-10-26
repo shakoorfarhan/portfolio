@@ -1,6 +1,5 @@
 "use client";
 export const runtime = "nodejs";
-import { useEffect } from "react";
 import React, { useState } from "react";
 import {
   FaClock,
@@ -67,10 +66,14 @@ const JobCard = ({
   const [tailoredResume, setTailoredResume] = useState<string | null>(null);
   const [tailoredCoverLetter, setTailoredCoverLetter] = useState<string | null>(null);
 
-  useEffect(() => {
-    console.log("JobCard Rendered:", id, "with matchScore:", matchScore);
-  }, [id, matchScore]);
-  console.log("JobCard Rendered with matchScore:", matchScore);
+  const scoreBadgeClass =
+    typeof matchScore === "number"
+      ? matchScore >= 80
+        ? styles.matchStrong
+        : matchScore >= 60
+          ? styles.matchMedium
+          : styles.matchLow
+      : "";
   const getStatusColor = (status: string) => {
     switch (status) {
       case "applied": return "#3b82f6";
@@ -101,6 +104,14 @@ const JobCard = ({
   };
 
   const badgeText = getBadgeText(status);
+  const hexToRgba = (hex: string, alpha: number) => {
+    const sanitized = hex.replace("#", "");
+    const bigint = parseInt(sanitized, 16);
+    const r = (bigint >> 16) & 255;
+    const g = (bigint >> 8) & 255;
+    const b = bigint & 255;
+    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+  };
 
   const generateTailoredResume = async () => {
     if (!id) return;
@@ -211,100 +222,52 @@ const JobCard = ({
         ))}
       </div>
 
-      <div className={styles.jobActions}>
+      <div className={styles.jobFooter}>
         {!status ? (
-          <div className={styles.actionButtons}>
-            {url && (
+          <>
+            <div className={styles.jobActions}>
+              {url && (
+                <button
+                  onClick={() => window.open(url, "_blank")}
+                  className={styles.applyButton}
+                >
+                  Apply Now
+                </button>
+              )}
               <button
-                onClick={() => window.open(url, "_blank")}
+                onClick={() => setShowTailoredOptions(!showTailoredOptions)}
                 className={styles.applyButton}
               >
-                Apply Now
+                <FaMagic /> AI Tailor
               </button>
-            )}
-            <button
-              onClick={() => setShowTailoredOptions(!showTailoredOptions)}
-              className={styles.applyButton}
-            >
-              <FaMagic /> AI Tailor
-            </button>
+            </div>
+
             {typeof matchScore === "number" && (
-              <>
-                <span
-                  className={styles.matchScoreBadge}
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    gap: "4px",
-                    background:
-                      matchScore >= 80
-                        ? "rgba(40, 167, 69, 0.1)"
-                        : matchScore >= 60
-                          ? "rgba(255, 193, 7, 0.15)"
-                          : "rgba(220, 53, 69, 0.15)",
-                    color:
-                      matchScore >= 80
-                        ? "#28a745"
-                        : matchScore >= 60
-                          ? "#ffb400"
-                          : "#dc3545",
-                    fontWeight: 600,
-                    fontSize: "0.85rem",
-                    borderRadius: "20px",
-                    padding: "4px 10px",
-                    marginLeft: "8px",
-                    whiteSpace: "nowrap",
-                    boxShadow: "0 1px 2px rgba(0,0,0,0.05)",
-                  }}
-                >
+              <div className={styles.jobInsights}>
+                <span className={`${styles.matchScoreBadge} ${scoreBadgeClass}`}>
                   🎯 {matchScore}% Match
                 </span>
-
                 {improvementTips && (
                   <div className={styles.tooltipContainer}>
-                    <span
-                      style={{
-                        fontSize: "0.75rem",
-                        color: "#6c757d",
-                        fontStyle: "italic",
-                        whiteSpace: "nowrap",
-                        overflow: "hidden",
-                        textOverflow: "ellipsis",
-                        maxWidth: "180px",
-                        display: "inline-block",
-                        verticalAlign: "middle",
-                      }}
-                    >
+                    <span className={styles.improvementHint}>
                       💡 {improvementTips}
                     </span>
-
-                    <div className={styles.tooltipBox}>
-                      {improvementTips}
-                      <div
-                        style={{
-                          position: "absolute",
-                          top: "100%",
-                          left: "50%",
-                          marginLeft: "-5px",
-                          borderWidth: "5px",
-                          borderStyle: "solid",
-                          borderColor: "#333 transparent transparent transparent",
-                        }}
-                      ></div>
-                    </div>
+                    <div className={styles.tooltipBox}>{improvementTips}</div>
                   </div>
                 )}
-              </>
+              </div>
             )}
-          </div>
+          </>
         ) : (
-          <div className={styles.appliedStatus}>
-            {getStatusIcon(status || "applied")}{" "}
-            <span
-              className={styles.statusText}
-              style={{ color: getStatusColor(status || "applied"), marginLeft: "4px" }}
-            >
+          <div
+            className={styles.appliedStatus}
+            style={{
+              color: getStatusColor(status || "applied"),
+              backgroundColor: hexToRgba(getStatusColor(status || "applied"), 0.15),
+            }}
+          >
+            {getStatusIcon(status || "applied")}
+            <span className={styles.statusText}>
               {status === "applied" && "Applied"}
               {status === "interviewing" && "Interviewing"}
               {status === "accepted" && "Accepted"}
@@ -317,112 +280,119 @@ const JobCard = ({
 
       {/* Tailored Options Panel */}
       {showTailoredOptions && !status && (
-        <div className={styles.tailoredOptions}>
-          <div className={styles.tailoredHeader}>
-            <h6>🎯 AI-Powered Tailoring</h6>
+        <div className={styles.tailoredOverlay}>
+          <div className={styles.tailoredOverlayHeader}>
+            <h6>🎯 AI Tailoring Studio</h6>
             <button
               onClick={() => setShowTailoredOptions(false)}
-              className={styles.closeButton}
+              className={styles.tailoredClose}
+              aria-label="Close AI tailoring"
             >
-              ×
+              ✕
             </button>
           </div>
 
-          <div className={styles.regionSelector}>
-            <label>Target Region:</label>
-            <select
-              value={selectedRegion}
-              onChange={(e) => setSelectedRegion(e.target.value)}
-              className={styles.regionSelect}
-            >
-              <option value="US">United States</option>
-              <option value="Canada">Canada</option>
-              <option value="UK">United Kingdom</option>
-              <option value="Australia">Australia</option>
-              <option value="Germany">Germany</option>
-              <option value="Netherlands">Netherlands</option>
-            </select>
-          </div>
+          <div className={styles.tailoredOverlayBody}>
+            <p className={styles.tailoredIntro}>
+              Generate role-specific resumes and cover letters using your existing experience.
+            </p>
 
-          <div className={styles.tailoredActions}>
-            <button
-              onClick={generateTailoredResume}
-              disabled={isGeneratingResume}
-              className={styles.generateButton}
-            >
-              {isGeneratingResume ? (
-                <>
-                  <FaSpinner className={styles.spinning} /> Generating...
-                </>
-              ) : (
-                <>
-                  <FaFileAlt /> Generate Tailored Resume
-                </>
-              )}
-            </button>
-
-            <button
-              onClick={generateTailoredCoverLetter}
-              disabled={isGeneratingCoverLetter}
-              className={styles.generateButton}
-            >
-              {isGeneratingCoverLetter ? (
-                <>
-                  <FaSpinner className={styles.spinning} /> Generating...
-                </>
-              ) : (
-                <>
-                  <FaEnvelope /> Generate Cover Letter
-                </>
-              )}
-            </button>
-          </div>
-
-          {/* Generated Content Display */}
-          {tailoredResume && (
-            <div className={styles.generatedContent}>
-              <h6>📄 Tailored Resume Preview:</h6>
-              <div className={styles.contentPreview}>
-                {tailoredResume.substring(0, 300)}...
-              </div>
-              <button
-                className={styles.downloadButton}
-                onClick={() => downloadTextFile("Tailored_Resume.txt", tailoredResume!)}
+            <div className={styles.tailoredFieldGroup}>
+              <label htmlFor={`region-${id ?? title}`} className={styles.tailoredLabel}>
+                Target region
+              </label>
+              <select
+                id={`region-${id ?? title}`}
+                value={selectedRegion}
+                onChange={(e) => setSelectedRegion(e.target.value)}
+                className={styles.tailoredSelect}
               >
-                Download Resume
+                <option value="US">United States</option>
+                <option value="Canada">Canada</option>
+                <option value="UK">United Kingdom</option>
+                <option value="Australia">Australia</option>
+                <option value="Germany">Germany</option>
+                <option value="Netherlands">Netherlands</option>
+              </select>
+            </div>
+
+            <div className={styles.tailoredActions}>
+              <button
+                onClick={generateTailoredResume}
+                disabled={isGeneratingResume}
+                className={styles.generateButton}
+              >
+                {isGeneratingResume ? (
+                  <>
+                    <FaSpinner className={styles.spinning} /> Generating...
+                  </>
+                ) : (
+                  <>
+                    <FaFileAlt /> Tailored Resume
+                  </>
+                )}
+              </button>
+
+              <button
+                onClick={generateTailoredCoverLetter}
+                disabled={isGeneratingCoverLetter}
+                className={styles.generateButton}
+              >
+                {isGeneratingCoverLetter ? (
+                  <>
+                    <FaSpinner className={styles.spinning} /> Generating...
+                  </>
+                ) : (
+                  <>
+                    <FaEnvelope /> Cover Letter
+                  </>
+                )}
               </button>
             </div>
-          )}
 
-          {tailoredCoverLetter && (
-            <div className={styles.generatedContent}>
-              <h6>✉️ Tailored Cover Letter:</h6>
-              <div className={styles.contentPreview}>
-                {tailoredCoverLetter.substring(0, 300)}...
+            {(tailoredResume || tailoredCoverLetter) && (
+              <div className={styles.generatedContentStack}>
+                {tailoredResume && (
+                  <div className={styles.generatedContent}>
+                    <h6>📄 Resume Preview</h6>
+                    <div className={styles.contentPreview}>
+                      {tailoredResume.substring(0, 320)}...
+                    </div>
+                    <button
+                      className={styles.downloadButton}
+                      onClick={() => downloadTextFile("Tailored_Resume.txt", tailoredResume!)}
+                    >
+                      Download Resume
+                    </button>
+                  </div>
+                )}
+
+                {tailoredCoverLetter && (
+                  <div className={styles.generatedContent}>
+                    <h6>✉️ Cover Letter Preview</h6>
+                    <div className={styles.contentPreview}>
+                      {tailoredCoverLetter.substring(0, 320)}...
+                    </div>
+                    <button
+                      className={styles.downloadButton}
+                      onClick={() => downloadTextFile("Tailored_Cover_Letter.txt", tailoredCoverLetter!)}
+                    >
+                      Download Cover Letter
+                    </button>
+                  </div>
+                )}
               </div>
-              <button
-                className={styles.downloadButton}
-                onClick={() => downloadTextFile("Tailored_Cover_Letter.txt", tailoredCoverLetter!)}
-              >
-                Download Cover Letter
-              </button>
-            </div>
-          )}
+            )}
+          </div>
         </div>
       )}
-      {badgeText && (
+      {badgeText && status && (
         <span
           className={styles.jobBadge}
           style={{
-            backgroundColor: getStatusColor(status!),
+            backgroundColor: hexToRgba(getStatusColor(status), 0.85),
             color: "white",
-            padding: "4px 10px",
-            borderRadius: "6px",
-            fontSize: "0.75rem",
-            position: "absolute",
-            bottom: "12px",
-            right: "12px",
-            boxShadow: "0 2px 4px rgba(0,0,0,0.15)",
+            boxShadow: `0 12px 25px ${hexToRgba(getStatusColor(status), 0.35)}`,
           }}
         >
           {badgeText}

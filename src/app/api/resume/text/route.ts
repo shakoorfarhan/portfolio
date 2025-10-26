@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/session";
 import { db } from "@/lib/db";
+import { S3Client, GetObjectCommand } from "@aws-sdk/client-s3";
+import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { createRequire } from "module";
 const require = createRequire(import.meta.url);
 
@@ -18,6 +20,17 @@ try {
   throw err;
 }
 
+const s3 = new S3Client({
+  region: process.env.AWS_REGION ?? "us-east-1",
+  credentials:
+    process.env.AWS_ACCESS_KEY_ID && process.env.AWS_SECRET_ACCESS_KEY
+      ? {
+          accessKeyId: process.env.AWS_ACCESS_KEY_ID,
+          secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
+        }
+      : undefined,
+});
+
 export async function POST(request: Request) {
   try {
     const sess = await getSession();
@@ -25,7 +38,6 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const baseUrl = process.env.APP_URL || "http://localhost:3000";
     const { resumeId } = await request.json();
 
     // Fetch user and default resume
@@ -55,20 +67,22 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "No resume found for this user" }, { status: 404 });
     }
 
-    // Get signed URL from /api/resume/view
-    const presignedRes = await fetch(`${baseUrl}/api/resume/view`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ key: resumeKey }),
-    });
-
-    const presignedData = await presignedRes.json();
-    if (!presignedData?.url) {
-      return NextResponse.json({ error: "Failed to get signed URL" }, { status: 500 });
+    if (!process.env.AWS_BUCKET_NAME) {
+      return NextResponse.json({ error: "Storage bucket not configured" }, { status: 500 });
     }
 
+    const command = new GetObjectCommand({
+      Bucket: process.env.AWS_BUCKET_NAME,
+      Key: resumeKey,
+    });
+
+    const signedUrl = await getSignedUrl(s3, command, { expiresIn: 120 });
+
     // Download resume and extract text
-    const fileRes = await fetch(presignedData.url);
+    const fileRes = await fetch(signedUrl);
+    if (!fileRes.ok) {
+      throw new Error(`Failed to fetch resume from storage (status ${fileRes.status})`);
+    }
     const contentType = fileRes.headers.get("content-type");
     let resumeContent = "";
 

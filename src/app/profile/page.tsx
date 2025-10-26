@@ -9,6 +9,7 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
 import Skeleton from "@/components/Skeleton";
 import LocationAutocomplete from "@/components/LocationAutoComplete";
+import { FaMapMarkerAlt } from "react-icons/fa";
 // import PDFViewer from "@/components/PDFViewer";
 
 /** -----------------------------------
@@ -451,14 +452,64 @@ export default function ProfileFormPage() {
       </div>
     ) : null;
 
+  const skillsList = form.skills
+    ? form.skills.split(",").map((s) => s.trim()).filter(Boolean)
+    : [];
+  const profileSummary =
+    form.summary ||
+    "Share a concise overview of your craft, wins, and the kind of opportunities you want next.";
+  const profileMetrics = [
+    { label: "Skills added", value: skillsList.length },
+    { label: "Projects saved", value: projects.length },
+    { label: "Recommendations", value: recommendations.length },
+  ];
+  const resumeReady = Boolean(resumeKey || resumeFile);
+
   return (
     <div className={styles.authPage}>
       <div className={styles.profileContainer}>
-        <div className={styles.authHeader}>
-          <h1 className={styles.authTitle}>Complete Your Profile</h1>
-          <p className={styles.authSubtitle}>
-            Update your portfolio information to get started
-          </p>
+        <div className={styles.profileOverview}>
+          <div className={styles.profileOverviewMain}>
+            <img
+              src={form.avatarUrl || "/profile.png"}
+              alt="Profile preview"
+              className={styles.profileOverviewAvatar}
+            />
+            <div className={styles.profileOverviewInfo}>
+              <span className={styles.profileOverviewEyebrow}>
+                Profile workspace
+              </span>
+              <h1 className={styles.profileOverviewTitle}>
+                Craft your JobFlow presence
+              </h1>
+              <p className={styles.profileOverviewSubtitle}>
+                {profileSummary}
+              </p>
+              <div className={styles.profileOverviewMeta}>
+                {form.location && (
+                  <span className={styles.profileOverviewLocation}>
+                    <FaMapMarkerAlt /> {form.location}
+                  </span>
+                )}
+                <span className={styles.profileOverviewBadge}>
+                  {resumeReady ? "Resume attached" : "Add your resume"}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div className={styles.profileOverviewStats}>
+            {profileMetrics.map((metric) => (
+              <div key={metric.label} className={styles.profileOverviewStat}>
+                <span className={styles.profileOverviewStatValue}>
+                  {metric.value}
+                </span>
+                <span className={styles.profileOverviewStatLabel}>
+                  {metric.label}
+                </span>
+              </div>
+            ))}
+          </div>
         </div>
 
         <form onSubmit={handleSubmit} className={styles.profileForm}>
@@ -903,7 +954,12 @@ export default function ProfileFormPage() {
 
       {/* Resume preview modal (unchanged) */}
       {showResumeModal && (localResumeUrl || resumeUrl) && (
-        <Modal title="Resume Preview" onClose={() => setShowResumeModal(false)} hideActions>
+        <Modal
+          title="Resume Preview"
+          onClose={() => setShowResumeModal(false)}
+          hideActions
+          variant="wide"
+        >
           {/* <iframe
             src={localResumeUrl ?? resumeUrl ?? undefined}
             style={{ width: "100%", height: "500px", border: "none" }}

@@ -11,6 +11,7 @@ import {
 } from "react-icons/fa";
 import styles from "../styles/Portfolio.module.css";
 import JobCard from "./JobCard";
+import Modal from "./Modal";
 
 interface JobPosting {
   id: string;
@@ -509,15 +510,24 @@ const UnifiedApplicationTracker = ({
 
       </div>
       {showExternalModal && activeExternalJob && (
-        <div className={styles.modalBackdrop} onClick={() => setShowExternalModal(false)}>
-          <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
-            <h3>Update External Job Status</h3>
-            <p>
-              <strong>{activeExternalJob.jobTitle}</strong><br />
-              {activeExternalJob.company}
-            </p>
+        <Modal
+          title="Update External Job"
+          onClose={() => {
+            setShowExternalModal(false);
+            setActiveExternalJob(null);
+          }}
+          hideActions
+          variant="narrow"
+        >
+          <div className={styles.modalStack}>
+            <div className={styles.modalSummaryBox}>
+              <h4>{activeExternalJob.jobTitle}</h4>
+              <p>{activeExternalJob.company}</p>
+            </div>
 
-            <label htmlFor="statusSelect">Status:</label>
+            <label htmlFor="statusSelect" className={styles.modalLabel}>
+              Status
+            </label>
             <select
               id="statusSelect"
               value={activeExternalJob.status || "apply_clicked"}
@@ -527,7 +537,7 @@ const UnifiedApplicationTracker = ({
                   status: e.target.value,
                 })
               }
-              className={styles.searchSelect}
+              className={styles.modalSelect}
             >
               <option value="applied">Applied</option>
               <option value="interviewing">Interviewing</option>
@@ -535,38 +545,43 @@ const UnifiedApplicationTracker = ({
               <option value="rejected">Rejected</option>
             </select>
 
-            <div className={styles.modalActions}>
+            <div className={styles.modalActionRow}>
               <button
-                className={styles.saveButton}
+                className={styles.secondaryButton}
+                type="button"
+                onClick={() => {
+                  setShowExternalModal(false);
+                  setActiveExternalJob(null);
+                }}
+              >
+                Cancel
+              </button>
+              <button
+                className={styles.primaryButton}
+                type="button"
                 onClick={async () => {
                   try {
                     await fetch("/api/job-status/update", {
                       method: "POST",
                       headers: { "Content-Type": "application/json" },
                       body: JSON.stringify({
-                        jobId: activeExternalJob.id,       // backend expects this
-                        status: activeExternalJob.status,  // and this
+                        jobId: activeExternalJob.id,
+                        status: activeExternalJob.status,
                       }),
                     });
                     setShowExternalModal(false);
                     setActiveExternalJob(null);
-                    setTimeout(loadApplications, 3000);
+                    setTimeout(loadApplications, 1500);
                   } catch (err) {
                     console.error("Failed to update external job:", err);
                   }
                 }}
               >
-                Save
-              </button>
-              <button
-                className={styles.cancelButton}
-                onClick={() => setShowExternalModal(false)}
-              >
-                Cancel
+                Save Status
               </button>
             </div>
           </div>
-        </div>
+        </Modal>
       )}
     </section>
   );

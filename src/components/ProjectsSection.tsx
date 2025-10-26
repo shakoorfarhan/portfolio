@@ -1,18 +1,7 @@
-import React from 'react';
-import { useState } from 'react';
-import { FaPhp, FaDocker, FaAws, FaGitlab, FaHtml5, FaJs, FaDatabase, FaReact } from 'react-icons/fa';
-import { SiSymfony, SiSonarcloud, SiMysql, SiMarkdown, SiTypescript,SiLaravel, SiGraphql, SiApollographql, SiStyledcomponents, SiWordpress, SiLighthouse } from 'react-icons/si';
-import styles from '../styles/Portfolio.module.css';
-import Modal from './Modal';
-
-type Tech = { name: string; icon: React.ReactNode };
-type Project = {
-  id?: string;       // stable key
-  name: string;
-  period: string;
-  tech: Tech[];
-  highlights: string[];
-};
+import React, { useState } from "react";
+import { FaExternalLinkAlt, FaGithub } from "react-icons/fa";
+import styles from "../styles/Portfolio.module.css";
+import Modal from "./Modal";
 
 type UserProject = {
   id: string;
@@ -22,140 +11,169 @@ type UserProject = {
   thumbnail: string | null;
 };
 
-export default function ProjectsSection({ userProjects = [] }: { userProjects?: UserProject[] }) {
-  const [openProject, setOpenProject] = useState<Project | null>(null);
+type ShowcaseProject = {
+  id: string;
+  name: string;
+  summary: string;
+  link?: string | null;
+  stack: string[];
+  outcomes: string[];
+};
 
-  // Use user projects if available, otherwise use default projects
-  const projectsToShow: Project[] = userProjects.length > 0 ? userProjects.map((proj) => ({
-    id: proj.id,
-    name: proj.title,
-    period: "Personal Project",
-    tech: [], // User projects don't have tech stack defined
-    highlights: [proj.description || "No description available"]
-  })) : [];
+const fallbackProjects: ShowcaseProject[] = [
+  {
+    id: "atlas",
+    name: "Atlas Hiring Assistant",
+    summary:
+      "End-to-end workflow that turns inbound job feeds into prioritized outreach with adaptive cadences.",
+    link: "https://example.com/atlas",
+    stack: ["Next.js", "TypeScript", "PostgreSQL", "OpenAI"],
+    outcomes: [
+      "Reduced recruiter response time by 32% through automated follow-ups.",
+      "Implemented semantic search to surface high-fit roles instantly.",
+      "Delivered a reusable component library for multi-brand launches.",
+    ],
+  },
+  {
+    id: "compass",
+    name: "Compass Analytics Hub",
+    summary:
+      "Self-serve analytics layer that unified product, growth, and revenue dashboards for leadership teams.",
+    link: "https://example.com/compass",
+    stack: ["React", "GraphQL", "Snowflake", "Tailwind"],
+    outcomes: [
+      "Designed modular data panels with real-time alerting.",
+      "Built row-level security controls for enterprise clients.",
+      "Cut custom-report requests by 45% in the first quarter.",
+    ],
+  },
+  {
+    id: "pulse",
+    name: "Pulse Candidate CRM",
+    summary:
+      "Collaborative hiring CRM with pipeline automation, scorecards, and collaborative commenting.",
+    link: "https://example.com/pulse",
+    stack: ["Remix", "Prisma", "Redis", "AWS"],
+    outcomes: [
+      "Synchronized ATS, calendar, and chat events into a single timeline.",
+      "Shipped interview kits that improved cycle time by 27%.",
+      "Implemented background jobs for sourcing and rankings.",
+    ],
+  },
+];
+
+const mapUserProject = (proj: UserProject): ShowcaseProject => ({
+  id: proj.id,
+  name: proj.title,
+  summary: proj.description || "No summary provided yet.",
+  link: proj.link,
+  stack: ["Custom Project"],
+  outcomes: [
+    proj.description || "Document this project to highlight measurable impact.",
+  ],
+});
+
+const ProjectsSection = ({ userProjects = [] }: { userProjects?: UserProject[] }) => {
+  const [openProject, setOpenProject] = useState<ShowcaseProject | null>(null);
+
+  const projectsToRender =
+    userProjects.length > 0
+      ? userProjects.map(mapUserProject)
+      : fallbackProjects;
 
   return (
     <section id="projects" className={styles.section}>
-      <h2 className={styles.sectionTitle}>Projects</h2>
+      <div className={styles.sectionHeaderRow}>
+        <div>
+          <h2 className={styles.sectionTitle}>Projects</h2>
+          <p className={styles.sectionSubtitle}>
+            Selected builds that blend product thinking with technical execution,
+            optimized for measurable results.
+          </p>
+        </div>
+      </div>
 
-      <div className={styles.cardList}>
-        {projectsToShow.map((project, idx) => {
-          const uid =
-            project.id ??
-            `${(project.name || "project")
-              .toLowerCase()
-              .replace(/[^a-z0-9]+/g, "-")}-${idx}`;
+      <div className={styles.projectGrid}>
+        {projectsToRender.map((project) => (
+          <article key={project.id} className={styles.projectTile}>
+            <header className={styles.projectTileHeader}>
+              <h3>{project.name}</h3>
+              {project.link && (
+                <a
+                  href={project.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={styles.projectLink}
+                >
+                  <FaExternalLinkAlt /> View
+                </a>
+              )}
+            </header>
 
-          return (
-            <div className={styles.card} key={uid}>
-              <div className={styles.cardName} style={{ fontSize: "1.08rem", marginBottom: "0.2rem" }}>
-                {project.name}
-              </div>
+            <p className={styles.projectSummary}>{project.summary}</p>
 
-              <div style={{ color: "#888", fontSize: "0.98rem", marginBottom: "0.7rem" }}>
-                {project.period}
-              </div>
+            <div className={styles.projectStack}>
+              {project.stack.map((item) => (
+                <span key={item} className={styles.projectStackPill}>
+                  {item}
+                </span>
+              ))}
+            </div>
 
-              <div className={styles.skillsGrid} style={{ margin: "0 0 0.5rem 0", gap: "0.32rem 0.7rem" }}>
-                {project.tech.map((tech) => (
-                  <span className={styles.skillIcon} key={tech.name} title={tech.name}>
-                    {tech.icon}
-                  </span>
+            <footer className={styles.projectFooter}>
+              <button
+                type="button"
+                className={styles.projectDetailsButton}
+                onClick={() => setOpenProject(project)}
+              >
+                Deep dive
+              </button>
+            </footer>
+          </article>
+        ))}
+      </div>
+
+      {openProject && (
+        <Modal
+          title={openProject.name}
+          onClose={() => setOpenProject(null)}
+          hideActions
+          variant="wide"
+        >
+          <div className={styles.projectDetailBody}>
+            <div className={styles.projectDetailMeta}>
+              <h4>Stack</h4>
+              <div className={styles.projectStackDetail}>
+                {openProject.stack.map((item) => (
+                  <span key={item}>{item}</span>
                 ))}
               </div>
+            </div>
 
-              <hr className={styles.projectDivider} />
-
-              {/* Show only first line in the card */}
-              <ul className={styles.projectHighlights}>
-                {project.highlights.slice(0, 1).map((hl, i) => (
-                  <li key={i}>{hl}</li>
+            <div className={styles.projectDetailSection}>
+              <h4>Outcomes</h4>
+              <ul>
+                {openProject.outcomes.map((outcome, idx) => (
+                  <li key={idx}>{outcome}</li>
                 ))}
               </ul>
-
-              <button
-                className={styles.showMoreBtn}
-                onClick={() => setOpenProject(project)}
-                aria-haspopup="dialog"
-                aria-controls={`project-modal`}
-              >
-                Details
-              </button>
             </div>
-          );
-        })}
-      </div>
 
-      {/* Modal */}
-      <Modal
-  open={!!openProject}
-  onClose={() => setOpenProject(null)}
-  title={openProject?.name}
->
-  {openProject && (
-    <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
-      {/* Period */}
-      <div style={{ fontSize: "0.95rem", color: "#555" }}>
-        <strong style={{ fontWeight: 600 }}>Duration:</strong> {openProject.period}
-      </div>
-
-      {/* Tech stack */}
-      <div>
-        <h4 style={{ margin: "0 0 0.5rem 0", fontSize: "1rem", fontWeight: 600 }}>
-          Tech Stack
-        </h4>
-        <div
-          className={styles.skillsGrid}
-          style={{ gap: "0.5rem 0.75rem", flexWrap: "wrap" }}
-        >
-          {openProject.tech.map((tech) => (
-            <span
-              key={tech.name}
-              title={tech.name}
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "0.35rem",
-                padding: "0.3rem 0.6rem",
-                border: "1px solid #e0e0e0",
-                borderRadius: "8px",
-                fontSize: "0.9rem",
-              }}
-            >
-              {tech.icon} <span>{tech.name}</span>
-            </span>
-          ))}
-        </div>
-      </div>
-
-      {/* Highlights */}
-      <div>
-        <h4 style={{ margin: "0 0 0.5rem 0", fontSize: "1rem", fontWeight: 600 }}>
-          Highlights
-        </h4>
-        <ul
-          style={{
-            margin: 0,
-            paddingLeft: "1.25rem",
-            lineHeight: "1.6",
-            color: "#333",
-          }}
-        >
-          {openProject.highlights.map((hl, i) => (
-            <li key={i} style={{ marginBottom: "0.4rem" }}>
-              {hl}
-            </li>
-          ))}
-        </ul>
-      </div>
-    </div>
-  )}
-</Modal>
-{projectsToShow.length === 0 && (
-        <div style={{ marginTop: '1.5rem', color: '#888', fontSize: '1rem' }}>
-          Add pjects to show here!
-        </div>
+            {openProject.link && (
+              <a
+                href={openProject.link}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={styles.projectDetailLink}
+              >
+                <FaGithub /> Explore repository
+              </a>
+            )}
+          </div>
+        </Modal>
       )}
     </section>
   );
-}
+};
+
+export default ProjectsSection;
