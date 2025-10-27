@@ -229,6 +229,14 @@ export async function GET() {
       }
     }
 
+    const [applicationsTracked, workflowsInMotion, resumesStored] = await Promise.all([
+      db.application.count({ where: { userId: user.id } }),
+      db.jobApplicationWizard.count({ where: { userId: user.id } }),
+      db.resume.count({ where: { userId: user.id } }),
+    ]);
+
+    const skillsSynced = user.profile?.skills?.length ?? 0;
+
     const payload = {
       user: {
         id: user.id,
@@ -240,6 +248,12 @@ export async function GET() {
         applications: user.Application,
         wizards: user.jobApplicationsWizard,
         trackedJobs: user.trackedJobs, // 👈 add this
+      },
+      metrics: {
+        applicationsTracked,
+        workflowsInMotion,
+        skillsSynced,
+        resumesStored,
       },
     };
 

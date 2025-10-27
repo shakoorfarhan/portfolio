@@ -7,6 +7,7 @@ import styles from "../styles/Auth.module.css";
 
 // Import all the original portfolio sections
 import Navbar from "@/components/Navbar";
+import AnalyticsSection from "./AnalyticsSection";
 import SkillsSection from "./SkillsSection";
 import ResumeSection from "./ResumeSection";
 import ProjectsSection from "./ProjectsSection";
@@ -89,6 +90,22 @@ interface Resume {
   updatedAt: string;
 }
 
+interface TrackedJob {
+  id: string;
+  jobTitle: string;
+  company: string;
+  jobUrl: string;
+  status: string;
+  createdAt: string;
+}
+
+interface DashboardMetrics {
+  applicationsTracked: number;
+  workflowsInMotion: number;
+  skillsSynced: number;
+  resumesStored: number;
+}
+
 interface DashboardData {
   user: {
     id: string;
@@ -99,7 +116,9 @@ interface DashboardData {
     resumes: Resume[];
     applications: Application[];
     wizards: Wizard[];
+    trackedJobs?: TrackedJob[];
   };
+  metrics?: DashboardMetrics;
 }
 
 export default function UserDashboard() {
@@ -208,12 +227,29 @@ export default function UserDashboard() {
     "JobFlow tracks every application, automates follow ups, and keeps your AI documents polished so you stay focused on the conversations that matter.";
   const location = profile?.location;
   const avatar = profile?.avatarUrl || "/profile.png";
-  const skillsCount = profile?.skills?.length ?? 0;
-  const resumesCount = user.resumes.length;
-  const activeWizards = user.wizards.filter(
+  const fallbackActiveWizards = user.wizards.filter(
     (wizard) => (wizard.status || "").toLowerCase() !== "completed"
   ).length;
-  const applicationsCount = user.applications.length;
+
+  const applicationsCount = data.metrics?.applicationsTracked ?? user.applications.length;
+  const activeWizards = data.metrics?.workflowsInMotion ?? fallbackActiveWizards;
+  const skillsCount = data.metrics?.skillsSynced ?? (profile?.skills?.length ?? 0);
+  const resumesCount = data.metrics?.resumesStored ?? user.resumes.length;
+
+  const defaultAnalyticsRegions = [
+    "Pakistan",
+    "Germany",
+    "Canada",
+    "United States",
+    "United Arab Emirates",
+    "Saudi Arabia",
+    "United Kingdom",
+    "Singapore",
+    "Australia",
+    "Netherlands",
+  ];
+
+  const analyticsRegions = defaultAnalyticsRegions;
 
   const metrics = [
     {
@@ -295,6 +331,13 @@ export default function UserDashboard() {
         </section>
 
         <div className={styles.dashboardSectionsStack}>
+          <section id="analytics" className={styles.dashboardSection}>
+            <AnalyticsSection
+              skills={profile?.skills || []}
+              regions={analyticsRegions.length > 0 ? analyticsRegions : ["Remote"]}
+            />
+          </section>
+
           <div className={styles.dashboardSplit}>
             <section className={styles.dashboardSection}>
               <SkillsSection userSkills={profile?.skills || []} />

@@ -33,6 +33,7 @@ const Navbar = () => {
           <a href="#skills" className={styles.navLink}>Skills</a>
           <a href="#projects" className={styles.navLink}>Projects</a>
           <a href="#application-tracker" className={styles.navLink}>Jobs</a>
+          <a href="#analytics" className={styles.navLink}>Analytics</a>
           <a href="#recommendations" className={styles.navLink}>Recommendations</a>
           <a href="#blog" className={styles.navLink}>Blog & Articles</a>
           <a href="#contact" className={styles.navLink}>Contact</a>
@@ -47,6 +48,13 @@ const Navbar = () => {
             }}
           >
             Dashboard
+          </a>
+          <a
+            href="#analytics"
+            className={styles.navLink}
+            onClick={() => setIsMenuOpen(false)}
+          >
+            Analytics
           </a>
           
           <div className={styles.navButtons}>
