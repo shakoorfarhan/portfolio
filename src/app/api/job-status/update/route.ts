@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getSession } from "@/lib/session";
 import { withCORS } from "@/lib/cors";
+import { invalidateUserSnapshots } from "@/lib/cache";
 
 export async function POST(req: Request) {
   try {
@@ -19,6 +20,8 @@ export async function POST(req: Request) {
       where: { id: jobId },
       data: { status },
     });
+
+    await invalidateUserSnapshots(sess.userId);
 
     return withCORS(NextResponse.json({ success: true, updatedJob }));
   } catch (err: any) {

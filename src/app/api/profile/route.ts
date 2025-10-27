@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { getSession } from "@/lib/session";
 import { withCORS } from "@/lib/cors";
 import { createErrorResponse, parseRequestBody } from "@/lib/api-response";
+import { invalidateUserSnapshots } from "@/lib/cache";
 
 const phoneRegex =
   /^(\+?\d{1,3})?[-.\s]?\(?\d{1,4}\)?[-.\s]?\d{2,5}[-.\s]?\d{2,6}$/;
@@ -221,6 +222,8 @@ export async function POST(req: Request) {
       });
     }
 
+    await invalidateUserSnapshots(sess.userId);
+
     return withCORS(
       NextResponse.json({
         success: true,
@@ -228,6 +231,7 @@ export async function POST(req: Request) {
         redirect: "/dashboard",
       })
     );
+    
   } catch (err: any) {
     console.error("PROFILE_ERROR:", err);
     return withCORS(

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   FaCheckCircle,
   FaTimesCircle,
@@ -63,6 +63,11 @@ interface UnifiedApplicationTrackerProps {
   resumeKey?: string | null;
 }
 
+interface JobCacheEntry {
+  jobs: JobPosting[];
+  expiresAt: number;
+}
+
 const UnifiedApplicationTracker = ({
   userSkills,
   resumeKey
@@ -110,6 +115,8 @@ const UnifiedApplicationTracker = ({
     Record<string, { score: number; improvement?: string }>
   >({});
   const [resumeText, setResumeText] = useState<string | null>(null);
+  const jobsCacheRef = useRef<Record<string, JobCacheEntry>>({});
+  const JOB_CACHE_TTL_MS = 1000 * 60 * 5;
 
   useEffect(() => {
     async function fetchResumeText() {
@@ -163,22 +170,45 @@ const UnifiedApplicationTracker = ({
   };
 
   const searchJobs = async () => {
+    const params = new URLSearchParams({
+      q: searchQuery,
+      time: timeFilter,
+      location,
+      type: jobType,
+    });
+    if (timeFilter === "custom") {
+      if (startDate) params.append("startDate", startDate);
+      if (endDate) params.append("endDate", endDate);
+    }
+    params.append("page", searchPage.toString());
+
+    // prune expired cache entries
+    const now = Date.now();
+    Object.entries(jobsCacheRef.current).forEach(([key, entry]) => {
+      if (entry.expiresAt <= now) {
+        delete jobsCacheRef.current[key];
+      }
+    });
+
+    const cacheKey = params.toString();
+    const cached = jobsCacheRef.current[cacheKey];
+    if (cached && cached.expiresAt > now) {
+      setJobs(cached.jobs);
+      setLoading(false);
+      return;
+    }
+
     setLoading(true);
     try {
-      const params = new URLSearchParams({
-        q: searchQuery,
-        time: timeFilter,
-        location,
-        type: jobType,
-      });
-      if (timeFilter === "custom") {
-        if (startDate) params.append("startDate", startDate);
-        if (endDate) params.append("endDate", endDate);
-      }
       const res = await fetch(`/api/search?${params}`);
       if (res.ok) {
         const data = await res.json();
-        setJobs(data.jobs || []);
+        const jobResults = data.jobs || [];
+        setJobs(jobResults);
+        jobsCacheRef.current[cacheKey] = {
+          jobs: jobResults,
+          expiresAt: Date.now() + JOB_CACHE_TTL_MS,
+        };
       }
     } catch (err) {
       console.error("Job search failed:", err);

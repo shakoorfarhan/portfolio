@@ -1,12 +1,19 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getSession } from "@/lib/session";
+import { CacheKeys, CacheTTL, getCachedJSON, setCachedJSON } from "@/lib/cache";
 
 export async function GET() {
   try {
     const sess = await getSession();
     if (!sess?.userId) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const cacheKey = CacheKeys.dashboard(sess.userId);
+    const cached = await getCachedJSON<any>(cacheKey);
+    if (cached) {
+      return NextResponse.json(cached);
     }
 
     // Fetch user with profile, resumes, applications, etc.
@@ -222,7 +229,7 @@ export async function GET() {
       }
     }
 
-    return NextResponse.json({
+    const payload = {
       user: {
         id: user.id,
         email: user.email,
@@ -234,7 +241,10 @@ export async function GET() {
         wizards: user.jobApplicationsWizard,
         trackedJobs: user.trackedJobs, // 👈 add this
       },
-    });
+    };
+
+    await setCachedJSON(cacheKey, payload, CacheTTL.userSnapshot);
+    return NextResponse.json(payload);
   } catch (err: any) {
     console.error("DASHBOARD_ERROR:", err);
     return NextResponse.json(

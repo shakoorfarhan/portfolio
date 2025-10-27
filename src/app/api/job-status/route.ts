@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { withCORS } from "@/lib/cors";
+import { invalidateUserSnapshots } from "@/lib/cache";
 
 export async function OPTIONS() {
   return withCORS(new Response(null, { status: 204 }));
@@ -18,6 +19,8 @@ export async function POST(req: Request) {
   const trackedJob = await db.trackedJob.create({
     data: { userId: apiToken.userId, jobTitle, company, jobUrl, status },
   });
+
+  await invalidateUserSnapshots(apiToken.userId);
 
   return withCORS(NextResponse.json({ success: true, trackedJob }));
 }
