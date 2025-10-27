@@ -16,6 +16,7 @@ import styles from "../../styles/Auth.module.css";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
+import FormErrorSummary from "@/components/FormErrorSummary";
 
 // Validation schema
 const registerSchema = yup.object({
@@ -37,12 +38,20 @@ const registerSchema = yup.object({
     .required("Please confirm your password"),
 });
 
+type RegisterFormValues = {
+  name: string;
+  email: string;
+  password: string;
+  confirmPassword: string;
+};
+
 export default function RegisterPage() {
   const router = useRouter();
-  const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [formErrorMessage, setFormErrorMessage] = useState<string | null>(null);
+  const [formErrorItems, setFormErrorItems] = useState<string[]>([]);
 
   const stats = [
     { value: "5 min", label: "Average setup time" },
@@ -66,21 +75,20 @@ export default function RegisterPage() {
   const {
     register,
     handleSubmit,
+    setError,
+    clearErrors,
     formState: { errors },
-  } = useForm({
+  } = useForm<RegisterFormValues>({
     resolver: yupResolver(registerSchema),
     mode: "onChange",
   });
 
   // ✅ Submit handler (logic unchanged)
-  const onSubmit = async (form: {
-    name: string;
-    email: string;
-    password: string;
-    confirmPassword: string;
-  }) => {
+  const onSubmit = async (form: RegisterFormValues) => {
     setLoading(true);
-    setError("");
+    setFormErrorMessage(null);
+    setFormErrorItems([]);
+    clearErrors();
 
     try {
       const response = await fetch("/api/auth/register", {
@@ -93,14 +101,33 @@ export default function RegisterPage() {
         }),
       });
 
+      const data = await response.json().catch(() => null);
+
       if (response.ok) {
-        router.push("/profile");
-      } else {
-        const data = await response.json();
-        setError(data.error || "Registration failed");
+        const redirect = data?.redirect ?? "/profile";
+        router.push(redirect);
+        return;
       }
-    } catch {
-      setError("An error occurred. Please try again.");
+
+      if (data?.details?.fieldErrors) {
+        Object.entries<string[]>(data.details.fieldErrors).forEach(([field, messages]) => {
+          if (!messages || messages.length === 0) return;
+          const message = messages.filter(Boolean).join(" ");
+          if (!message) return;
+          setError(field as keyof RegisterFormValues, { type: "server", message });
+        });
+      }
+
+      const formErrors = Array.isArray(data?.details?.formErrors)
+        ? data.details.formErrors.filter(Boolean)
+        : [];
+
+      setFormErrorMessage(data?.error || "Registration failed. Please review the highlighted fields.");
+      setFormErrorItems(formErrors);
+    } catch (err) {
+      console.error("REGISTER_SUBMIT_ERROR", err);
+      setFormErrorMessage("An unexpected error occurred. Please try again.");
+      setFormErrorItems([]);
     } finally {
       setLoading(false);
     }
@@ -174,7 +201,7 @@ export default function RegisterPage() {
           </div>
 
           <form onSubmit={handleSubmit(onSubmit)} className={styles.authForm}>
-            {error && <div className={styles.errorMessage}>{error}</div>}
+            <FormErrorSummary message={formErrorMessage} errors={formErrorItems} />
 
             <div className={styles.formGroup}>
               <label htmlFor="name" className={styles.formLabel}>

@@ -8,6 +8,7 @@ import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
 import Skeleton from "@/components/Skeleton";
+import FormErrorSummary from "@/components/FormErrorSummary";
 import LocationAutocomplete from "@/components/LocationAutoComplete";
 import { FaMapMarkerAlt } from "react-icons/fa";
 // import PDFViewer from "@/components/PDFViewer";
@@ -112,6 +113,21 @@ const profileSchema = yup.object({
     .required(),
 });
 
+type ProfileFormValues = {
+  avatarUrl: string;
+  headline: string;
+  summary: string;
+  location: string;
+  skills: string;
+  email: string;
+  phone: string;
+  linkedinUrl: string;
+  githubUrl: string;
+  portfolioUrl: string;
+  resumeFileMime: string | null;
+  resumePresence: boolean;
+};
+
 /** -----------------------------------
  * Component
  * ----------------------------------- */
@@ -121,12 +137,13 @@ export default function ProfileFormPage() {
   // React Hook Form (we'll keep your local state too and sync it)
   const {
     register,
-    handleSubmit: rhfHandleSubmit,
     setValue,
     trigger,
+    setError: setFieldError,
+    clearErrors,
     formState: { errors },
     reset,
-  } = useForm({
+  } = useForm<ProfileFormValues>({
     resolver: yupResolver(profileSchema),
     mode: "onChange",
     reValidateMode: "onChange",
@@ -149,7 +166,9 @@ export default function ProfileFormPage() {
   // Existing local state (kept as-is)
   const [loading, setLoading] = useState(false);
   const [dataLoading, setDataLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [submitErrorMessage, setSubmitErrorMessage] = useState<string | null>(null);
+  const [submitErrorItems, setSubmitErrorItems] = useState<string[]>([]);
 
   const [form, setForm] = useState({
     avatarUrl: "",
@@ -196,6 +215,26 @@ export default function ProfileFormPage() {
   const [resumeUrl, setResumeUrl] = useState<string | null>(null);
   const [showResumeModal, setShowResumeModal] = useState(false);
   const [localResumeUrl, setLocalResumeUrl] = useState<string | null>(null);
+
+  const knownServerFields = new Set<keyof ProfileFormValues>([
+    "avatarUrl",
+    "headline",
+    "summary",
+    "location",
+    "skills",
+    "email",
+    "phone",
+    "linkedinUrl",
+    "githubUrl",
+    "portfolioUrl",
+    "resumeFileMime",
+    "resumePresence",
+  ]);
+
+  const clearSubmitErrors = () => {
+    setSubmitErrorMessage(null);
+    setSubmitErrorItems([]);
+  };
 
   /** Load existing profile data (unchanged) */
   useEffect(() => {
@@ -250,7 +289,7 @@ export default function ProfileFormPage() {
         });
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load profile data");
+      setLoadError(err instanceof Error ? err.message : "Failed to load profile data");
     } finally {
       setDataLoading(false);
     }
@@ -263,11 +302,13 @@ export default function ProfileFormPage() {
     const { name, value } = e.target;
     setForm((prev) => ({ ...prev, [name]: value }));
     setValue(name as any, value, { shouldValidate: true });
+    clearSubmitErrors();
   };
 
   /** -------- Projects (unchanged) -------- */
   const saveProject = () => {
     if (!currentProject.title) return alert("Project title is required");
+    clearSubmitErrors();
     const updated = [...projects];
     if (editingProjectIndex !== null) updated[editingProjectIndex] = currentProject;
     else updated.push(currentProject);
@@ -278,6 +319,7 @@ export default function ProfileFormPage() {
   };
 
   const deleteProject = (idx: number) => {
+    clearSubmitErrors();
     const updated = [...projects];
     updated.splice(idx, 1);
     setProjects(updated);
@@ -286,6 +328,7 @@ export default function ProfileFormPage() {
   /** -------- Blogs (unchanged) -------- */
   const saveBlog = () => {
     if (!currentBlog) return alert("Blog link is required");
+    clearSubmitErrors();
     const updated = [...blogs];
     if (editingBlogIndex !== null) updated[editingBlogIndex] = { url: currentBlog };
     else updated.push({ url: currentBlog });
@@ -296,6 +339,7 @@ export default function ProfileFormPage() {
   };
 
   const deleteBlog = (idx: number) => {
+    clearSubmitErrors();
     const updated = [...blogs];
     updated.splice(idx, 1);
     setBlogs(updated);
@@ -305,6 +349,7 @@ export default function ProfileFormPage() {
   const saveRec = () => {
     if (!currentRec.authorName || !currentRec.content)
       return alert("Name and content required");
+    clearSubmitErrors();
     const updated = [...recommendations];
     if (editingRecIndex !== null) updated[editingRecIndex] = currentRec;
     else updated.push(currentRec);
@@ -320,6 +365,7 @@ export default function ProfileFormPage() {
   };
 
   const deleteRec = (idx: number) => {
+    clearSubmitErrors();
     const updated = [...recommendations];
     updated.splice(idx, 1);
     setRecommendations(updated);
@@ -328,63 +374,103 @@ export default function ProfileFormPage() {
   /** -------- Submit (logic unchanged, validation added) -------- */
   const onValidSubmit = async () => {
     setLoading(true);
+    setSubmitErrorMessage(null);
+    setSubmitErrorItems([]);
+    clearErrors();
 
     let uploadedResumeKey: string | null = resumeKey;
 
-    // Upload new file if selected
-    if (resumeFile) {
-      const presignRes = await fetch("/api/upload/resume", {
+    try {
+      if (resumeFile) {
+        const presignRes = await fetch("/api/upload/resume", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name: resumeFile.name, type: resumeFile.type }),
+        });
+
+        if (!presignRes.ok) {
+          const presignError = await presignRes.json().catch(() => null);
+          const formErrors = Array.isArray(presignError?.details?.formErrors)
+            ? presignError.details.formErrors.filter(Boolean)
+            : [];
+          setSubmitErrorMessage(
+            presignError?.error || "We couldn't prepare the resume upload. Please try again."
+          );
+          setSubmitErrorItems(formErrors);
+          return;
+        }
+
+        const { uploadUrl, key } = await presignRes.json();
+        await fetch(uploadUrl, { method: "PUT", body: resumeFile });
+        uploadedResumeKey = key;
+        setResumeKey(key);
+
+        const viewRes = await fetch("/api/resume/view", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ key }),
+        });
+        if (viewRes.ok) {
+          const { url } = await viewRes.json();
+          setResumeUrl(url);
+        }
+      }
+
+      const payload = {
+        ...form,
+        skills: form.skills.split(",").map((s) => s.trim()),
+        projects,
+        blogs,
+        recommendations,
+        resumeKey: uploadedResumeKey,
+      };
+
+      const res = await fetch("/api/profile", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: resumeFile.name, type: resumeFile.type }),
+        body: JSON.stringify(payload),
       });
 
-      if (!presignRes.ok) {
-        alert("Failed to get upload URL");
-        setLoading(false);
+      const data = await res.json().catch(() => null);
+
+      if (res.ok) {
+        router.push((data && data.redirect) || "/dashboard");
         return;
       }
 
-      const { uploadUrl, key } = await presignRes.json();
-      await fetch(uploadUrl, { method: "PUT", body: resumeFile });
-      uploadedResumeKey = key;
-      setResumeKey(key);
+      let unhandledFieldErrors: string[] = [];
+      if (data?.details?.fieldErrors) {
+        Object.entries<string[]>(data.details.fieldErrors).forEach(([field, messages]) => {
+          if (!messages || messages.length === 0) return;
+          const messageText = messages.filter(Boolean).join(" ");
+          if (!messageText) return;
 
-      // Optionally open preview modal via presigned view URL
-      const viewRes = await fetch("/api/resume/view", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ key }),
-      });
-      if (viewRes.ok) {
-        const { url } = await viewRes.json();
-        setResumeUrl(url);
-        // setShowResumeModal(true);
+          if (knownServerFields.has(field as keyof ProfileFormValues)) {
+            setFieldError(field as keyof ProfileFormValues, {
+              type: "server",
+              message: messageText,
+            });
+          } else {
+            unhandledFieldErrors.push(messageText);
+          }
+        });
       }
+
+      const formErrors = Array.isArray(data?.details?.formErrors)
+        ? data.details.formErrors.filter(Boolean)
+        : [];
+
+      setSubmitErrorMessage(
+        data?.error || "We couldn't save your profile. Please review the highlighted fields."
+      );
+      setSubmitErrorItems([...formErrors, ...unhandledFieldErrors]);
+    } catch (err) {
+      console.error("PROFILE_SUBMIT_ERROR", err);
+      setSubmitErrorMessage("We couldn't save your profile. Please try again.");
+      setSubmitErrorItems([]);
+    } finally {
+      setLoading(false);
     }
-
-    const payload = {
-      ...form,
-      skills: form.skills.split(",").map((s) => s.trim()),
-      projects,
-      blogs,
-      recommendations,
-      resumeKey: uploadedResumeKey, // include key if uploaded/existing
-    };
-
-    const res = await fetch("/api/profile", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-
-    const data = await res.json();
-    if (res.ok) {
-      router.push(data.redirect || "/dashboard");
-    } else {
-      alert("Failed to save profile");
-    }
-    setLoading(false);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -434,10 +520,10 @@ export default function ProfileFormPage() {
     );
   }
 
-  if (error) {
+  if (loadError) {
     return (
       <div className={styles.dashboardContainer}>
-        <div className={styles.error}>Error: {error}</div>
+        <div className={styles.errorMessage}>Error: {loadError}</div>
         <button onClick={fetchProfileData} className={styles.primaryButton}>
           Try Again
         </button>
@@ -513,6 +599,10 @@ export default function ProfileFormPage() {
         </div>
 
         <form onSubmit={handleSubmit} className={styles.profileForm}>
+          <FormErrorSummary
+            message={submitErrorMessage}
+            errors={submitErrorItems}
+          />
           {/* Basic Info */}
           <div className={styles.formSection}>
             <h3>Basic Information</h3>
@@ -668,6 +758,7 @@ export default function ProfileFormPage() {
         accept="application/pdf"
         style={{ display: "none" }}
         onChange={(e) => {
+          clearSubmitErrors();
           const file = e.target.files?.[0] || null;
           if (!file) {
             setResumeFile(null);

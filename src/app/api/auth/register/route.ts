@@ -4,6 +4,7 @@ import { z } from "zod";
 import { hash } from "bcryptjs";
 import { db } from "@/lib/db";
 import { createSessionValue } from "@/lib/session";
+import { createErrorResponse, parseRequestBody } from "@/lib/api-response";
 
 const registerSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 chars"),
@@ -13,32 +14,22 @@ const registerSchema = z.object({
 
 export async function POST(req: Request) {
   try {
-    const ct = req.headers.get("content-type") || "";
-    let body: unknown;
+    const result = await parseRequestBody(req, registerSchema);
+    if (!result.success) return result.response;
 
-    if (ct.includes("application/json")) {
-      body = await req.json();
-    } else if (ct.includes("application/x-www-form-urlencoded")) {
-      const fd = await req.formData();
-      body = Object.fromEntries(fd.entries());
-    } else {
-      return NextResponse.json({ error: `Unsupported content-type: ${ct}` }, { status: 415 });
-    }
-
-    const parsed = registerSchema.safeParse(body);
-    if (!parsed.success) {
-      return NextResponse.json(
-        { error: "Validation failed", details: parsed.error.flatten() },
-        { status: 400 }
-      );
-    }
-
-    const { name, email, password } = parsed.data;
+    const { name, email, password } = result.data;
 
     // Check existing user
     const exists = await db.user.findUnique({ where: { email }, select: { id: true } });
     if (exists) {
-      return NextResponse.json({ error: "User already exists" }, { status: 409 });
+      return createErrorResponse(409, "User already exists", {
+        code: "user_exists",
+        details: {
+          fieldErrors: {
+            email: ["An account with this email already exists"],
+          },
+        },
+      });
     }
 
     // Hash + create user
@@ -68,9 +59,9 @@ export async function POST(req: Request) {
     return res;
   } catch (e: any) {
     console.error("REGISTER_ERROR:", e);
-    return NextResponse.json(
-      { error: "Unexpected error", message: String(e?.message ?? e) },
-      { status: 500 }
-    );
+    return createErrorResponse(500, "Unexpected error", {
+      code: "server_error",
+      details: { message: String(e?.message ?? e) },
+    });
   }
 }

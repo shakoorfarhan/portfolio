@@ -8,6 +8,7 @@ import styles from "../../styles/Auth.module.css";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
+import FormErrorSummary from "@/components/FormErrorSummary";
 
 // --- Validation schema ---
 const loginSchema = yup.object({
@@ -15,11 +16,17 @@ const loginSchema = yup.object({
   password: yup.string().min(6, "Password must be at least 6 characters").required("Password is required"),
 });
 
+type LoginFormValues = {
+  email: string;
+  password: string;
+};
+
 export default function LoginPage() {
   const router = useRouter();
-  const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [formErrorMessage, setFormErrorMessage] = useState<string | null>(null);
+  const [formErrorItems, setFormErrorItems] = useState<string[]>([]);
 
   const stats = [
     { value: "12k+", label: "Applications tracked" },
@@ -43,15 +50,19 @@ export default function LoginPage() {
   const {
     register,
     handleSubmit,
+    setError,
+    clearErrors,
     formState: { errors },
-  } = useForm({
+  } = useForm<LoginFormValues>({
     resolver: yupResolver(loginSchema),
     mode: "onChange",
   });
 
-  const onSubmit = async (form: { email: string; password: string }) => {
+  const onSubmit = async (form: LoginFormValues) => {
     setLoading(true);
-    setError("");
+    setFormErrorMessage(null);
+    setFormErrorItems([]);
+    clearErrors();
 
     try {
       const response = await fetch("/api/auth/login", {
@@ -60,14 +71,33 @@ export default function LoginPage() {
         body: JSON.stringify(form),
       });
 
+      const data = await response.json().catch(() => null);
+
       if (response.ok) {
-        router.push("/dashboard");
-      } else {
-        const data = await response.json();
-        setError(data.error || "Login failed");
+        const redirect = data?.redirect ?? "/dashboard";
+        router.push(redirect);
+        return;
       }
-    } catch {
-      setError("An error occurred. Please try again.");
+
+      if (data?.details?.fieldErrors) {
+        Object.entries<string[]>(data.details.fieldErrors).forEach(([field, messages]) => {
+          if (!messages || messages.length === 0) return;
+          const message = messages.filter(Boolean).join(" ");
+          if (!message) return;
+          setError(field as keyof LoginFormValues, { type: "server", message });
+        });
+      }
+
+      const formErrors = Array.isArray(data?.details?.formErrors)
+        ? data.details.formErrors.filter(Boolean)
+        : [];
+
+      setFormErrorMessage(data?.error || "We couldn't sign you in. Please try again.");
+      setFormErrorItems(formErrors);
+    } catch (err) {
+      console.error("LOGIN_SUBMIT_ERROR", err);
+      setFormErrorMessage("An unexpected error occurred. Please try again.");
+      setFormErrorItems([]);
     } finally {
       setLoading(false);
     }
@@ -141,7 +171,7 @@ export default function LoginPage() {
           </div>
 
           <form onSubmit={handleSubmit(onSubmit)} className={styles.authForm}>
-            {error && <div className={styles.errorMessage}>{error}</div>}
+            <FormErrorSummary message={formErrorMessage} errors={formErrorItems} />
 
             <div className={styles.formGroup}>
               <label htmlFor="email" className={styles.formLabel}>

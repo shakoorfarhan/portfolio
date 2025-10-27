@@ -618,6 +618,21 @@
   margin-bottom: 1rem;
 }
 
+.errorMessage p {
+  margin: 0;
+}
+
+.errorList {
+  margin: 0.5rem 0 0 1.25rem;
+  padding: 0;
+  list-style: disc;
+}
+
+.errorList li {
+  margin: 0.25rem 0;
+  line-height: 1.3;
+}
+
 .successMessage {
   background: rgba(16, 185, 129, 0.12);
   color: #047857;
