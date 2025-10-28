@@ -53,7 +53,7 @@ const Navbar = () => {
             className={styles.previewBtn}
           >
             <FaEye style={{ marginRight: "0.5rem" }} />
-            Preview
+            Portfolio
           </button>
           <button
             onClick={() => router.push("/profile")}
@@ -83,7 +83,7 @@ const Navbar = () => {
             className={styles.navLink}
             onClick={() => setIsMenuOpen(false)}
           >
-            Preview
+            Preview Portfolio
           </a>
           {anchorLinks.map(({ href, label }) => (
             <a
@@ -105,7 +105,7 @@ const Navbar = () => {
               className={styles.previewBtn}
             >
               <FaEye style={{ marginRight: "0.5rem" }} />
-              Preview
+              Preview Portfolio
             </button>
             <button
               onClick={() => router.push("/profile")}

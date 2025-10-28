@@ -275,8 +275,6 @@ export default function PortfolioPreview() {
 
         {exportSuccess && (
           <div className={styles.previewExportMessage}>
-            <span>Exported file:</span>
-            <code>{exportSuccess.key}</code>
             {(exportSuccess.shareUrl || exportSuccess.sharePath) && (
               <div className={styles.previewShareRow}>
                 <a

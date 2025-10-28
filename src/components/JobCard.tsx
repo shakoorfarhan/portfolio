@@ -320,7 +320,7 @@ const JobCard = ({
             jobTitle: title,
             jobCompany: company,
             jobUrl: url,
-            format: "markdown",
+            format: "text",
             fileName: `${docType}-${slugify(title || "document")}`,
             source: "ai",
           }),
@@ -336,9 +336,8 @@ const JobCard = ({
           );
         }
 
-        const savedFileName =
-          data?.document?.fileName ||
-          `${docType}-${slugify(title || "document")}.md`;
+        const fallbackFileName = `${docType}-${slugify(title || "document")}.txt`;
+        const savedFileName = data?.document?.fileName || fallbackFileName;
 
         const notifyHub = () => {
           window.dispatchEvent(new Event("document:created"));
@@ -358,7 +357,7 @@ const JobCard = ({
         if (data.inline) {
           triggerDownload(
             new Blob([content], {
-              type: "text/markdown; charset=utf-8",
+              type: "text/plain; charset=utf-8",
             })
           );
           notifyHub();
@@ -382,7 +381,7 @@ const JobCard = ({
             if (viewData.inline && typeof viewData.content === "string") {
               triggerDownload(
                 new Blob([viewData.content], {
-                  type: viewData.contentType || "text/markdown; charset=utf-8",
+                  type: viewData.contentType || "text/plain; charset=utf-8",
                 })
               );
               notifyHub();

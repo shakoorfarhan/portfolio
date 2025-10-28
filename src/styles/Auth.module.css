@@ -895,7 +895,7 @@
   background: rgba(226, 232, 240, 0.35);
   border: 1px solid rgba(148, 163, 184, 0.3);
   border-radius: 16px;
-  padding: 1rem 1.25rem;
+  padding: 1rem 0.25rem;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 1rem;

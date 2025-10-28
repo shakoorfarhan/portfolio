@@ -13,7 +13,7 @@ interface ChatMessage {
 const INITIAL_MESSAGE: ChatMessage = {
   role: "assistant",
   content:
-    "Hi there! I'm your JobFlow copilot. Ask anything about the dashboard, job workflows, or how to get the most out of the extension.",
+    "Hi there! I'm your JobFlow copilot. Ask anything.",
 };
 
 export default function GroqChatWidget() {
@@ -120,7 +120,7 @@ export default function GroqChatWidget() {
             <textarea
               value={input}
               onChange={(event) => setInput(event.target.value)}
-              placeholder="Ask how to optimise your applications or use the extension…"
+              placeholder="Type anything…"
               className={styles.chatWidgetInput}
               rows={2}
               disabled={loading}

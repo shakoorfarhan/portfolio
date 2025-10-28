@@ -139,12 +139,12 @@ export default function DocumentsHubSection() {
 
       if (data.inline && typeof data.content === "string") {
         const blob = new Blob([data.content], {
-          type: data.contentType || "text/markdown; charset=utf-8",
+          type: data.contentType || "text/plain; charset=utf-8",
         });
         const url = URL.createObjectURL(blob);
         const link = document.createElement("a");
         link.href = url;
-        link.download = data.fileName || "document.md";
+        link.download = data.fileName || "document.txt";
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
