@@ -10,6 +10,7 @@ import Navbar from "@/components/Navbar";
 import AnalyticsSection from "./AnalyticsSection";
 import SkillsSection from "./SkillsSection";
 import ResumeSection from "./ResumeSection";
+import DocumentsHubSection from "./DocumentsHubSection";
 import ProjectsSection from "./ProjectsSection";
 import UnifiedApplicationTracker from "./UnifiedApplicationTracker";
 import RecommendationsSection from "./RecommendationsSection";
@@ -390,6 +391,7 @@ export default function UserDashboard() {
                   (user.resumes.length > 0 ? user.resumes[0].s3Key : null)
                 }
               />
+              <DocumentsHubSection />
             </section>
           </div>
 

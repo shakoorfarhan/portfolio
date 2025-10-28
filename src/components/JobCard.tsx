@@ -1,6 +1,6 @@
 "use client";
 export const runtime = "nodejs";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   FaClock,
   FaMapMarkerAlt,
@@ -16,17 +16,11 @@ import {
   FaSpinner
 } from "react-icons/fa";
 import styles from "../styles/Portfolio.module.css";
-function downloadTextFile(filename: string, content: string) {
-  const blob = new Blob([content], { type: "text/plain" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = filename;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  URL.revokeObjectURL(url);
-}
+const slugify = (value: string) =>
+  value
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
 const REGION_OPTIONS = [
   "Remote",
   "United States",
@@ -218,6 +212,8 @@ const JobCard = ({
   const [showTailoredOptions, setShowTailoredOptions] = useState(false);
   const [isGeneratingResume, setIsGeneratingResume] = useState(false);
   const [isGeneratingCoverLetter, setIsGeneratingCoverLetter] = useState(false);
+  const [isSavingResume, setIsSavingResume] = useState(false);
+  const [isSavingCoverLetter, setIsSavingCoverLetter] = useState(false);
   const derivedRegion = useMemo(
     () => normaliseRegion(initialRegion || location),
     [initialRegion, location]
@@ -301,9 +297,124 @@ const JobCard = ({
     return `rgba(${r}, ${g}, ${b}, ${alpha})`;
   };
 
-  const generateTailoredResume = async () => {
-    if (!id) return;
+  const jobIdentifier = useMemo(
+    () => id || url || `${title}-${company}`,
+    [id, url, title, company]
+  );
 
+  const persistDocument = useCallback(
+    async (docType: "resume" | "cover_letter", content: string) => {
+      if (!content) return;
+      const setSaving =
+        docType === "resume" ? setIsSavingResume : setIsSavingCoverLetter;
+      setSaving(true);
+
+      try {
+        const response = await fetch("/api/documents", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            type: docType,
+            content,
+            jobId: jobIdentifier || undefined,
+            jobTitle: title,
+            jobCompany: company,
+            jobUrl: url,
+            format: "markdown",
+            fileName: `${docType}-${slugify(title || "document")}`,
+            source: "ai",
+          }),
+        });
+
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+          throw new Error(
+            data?.details ||
+              data?.error ||
+              `Failed to save ${docType === "resume" ? "resume" : "cover letter"}`
+          );
+        }
+
+        const savedFileName =
+          data?.document?.fileName ||
+          `${docType}-${slugify(title || "document")}.md`;
+
+        const notifyHub = () => {
+          window.dispatchEvent(new Event("document:created"));
+        };
+
+        const triggerDownload = (blob: Blob) => {
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement("a");
+          link.href = url;
+          link.download = savedFileName;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          URL.revokeObjectURL(url);
+        };
+
+        if (data.inline) {
+          triggerDownload(
+            new Blob([content], {
+              type: "text/markdown; charset=utf-8",
+            })
+          );
+          notifyHub();
+          return;
+        }
+
+        if (data.downloadUrl) {
+          window.open(data.downloadUrl, "_blank");
+          notifyHub();
+          return;
+        }
+
+        if (data.document?.id) {
+          const viewRes = await fetch("/api/documents/view", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ id: data.document.id }),
+          });
+          const viewData = await viewRes.json().catch(() => ({}));
+          if (viewRes.ok) {
+            if (viewData.inline && typeof viewData.content === "string") {
+              triggerDownload(
+                new Blob([viewData.content], {
+                  type: viewData.contentType || "text/markdown; charset=utf-8",
+                })
+              );
+              notifyHub();
+              return;
+            }
+            if (viewData.url) {
+              window.open(viewData.url, "_blank");
+              notifyHub();
+              return;
+            }
+          }
+        }
+
+        alert(
+          "Document saved, but we couldn't fetch a download link. Please check the Documents hub."
+        );
+        notifyHub();
+      } catch (err: any) {
+        console.error("DOCUMENT_SAVE_ERROR:", err);
+        alert(
+          err instanceof Error
+            ? err.message
+            : "We couldn't save the document. Please try again."
+        );
+      } finally {
+        setSaving(false);
+      }
+    },
+    [company, jobIdentifier, title, url]
+  );
+
+  const generateTailoredResume = async () => {
     setIsGeneratingResume(true);
     try {
       const response = await fetch('/api/ai/generate-tailored-resume', {
@@ -311,7 +422,7 @@ const JobCard = ({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           jobPosting: {
-            id,
+            id: id ?? jobIdentifier,
             title,
             company,
             location,
@@ -337,8 +448,6 @@ const JobCard = ({
   };
 
   const generateTailoredCoverLetter = async () => {
-    if (!id) return;
-
     setIsGeneratingCoverLetter(true);
     try {
       const response = await fetch('/api/ai/generate-tailored-cover-letter', {
@@ -346,7 +455,7 @@ const JobCard = ({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           jobPosting: {
-            id,
+            id: id ?? jobIdentifier,
             title,
             company,
             location,
@@ -565,9 +674,16 @@ const JobCard = ({
                     </div>
                     <button
                       className={styles.downloadButton}
-                      onClick={() => downloadTextFile("Tailored_Resume.txt", tailoredResume!)}
+                      onClick={() => persistDocument("resume", tailoredResume!)}
+                      disabled={isSavingResume}
                     >
-                      Download Resume
+                      {isSavingResume ? (
+                        <>
+                          <FaSpinner className={styles.spinning} /> Saving…
+                        </>
+                      ) : (
+                        "Save & Download"
+                      )}
                     </button>
                   </div>
                 )}
@@ -580,9 +696,16 @@ const JobCard = ({
                     </div>
                     <button
                       className={styles.downloadButton}
-                      onClick={() => downloadTextFile("Tailored_Cover_Letter.txt", tailoredCoverLetter!)}
+                      onClick={() => persistDocument("cover_letter", tailoredCoverLetter!)}
+                      disabled={isSavingCoverLetter}
                     >
-                      Download Cover Letter
+                      {isSavingCoverLetter ? (
+                        <>
+                          <FaSpinner className={styles.spinning} /> Saving…
+                        </>
+                      ) : (
+                        "Save & Download"
+                      )}
                     </button>
                   </div>
                 )}
