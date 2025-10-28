@@ -93,14 +93,14 @@ export async function GET() {
       {
         authorName: "Lena Carter",
         authorTitle: "Director of Product, Forward",
-        authorImage: "/recommendation.jpeg",
+        authorImage: null,
         content:
           "We shipped three releases ahead of schedule thanks to the clarity Alex brought to our roadmap.",
       },
       {
         authorName: "David Morales",
         authorTitle: "Head of Engineering, Pulse",
-        authorImage: "/recommendation.jpeg",
+        authorImage: null,
         content:
           "They balance empathy for users with ruthless prioritisation — and always ship with polish.",
       },
@@ -229,12 +229,12 @@ export async function GET() {
       }
     }
 
-    const [applicationsTracked, workflowsInMotion, resumesStored] = await Promise.all([
-      db.application.count({ where: { userId: user.id } }),
+    const [workflowsInMotion, resumesStored] = await Promise.all([
       db.jobApplicationWizard.count({ where: { userId: user.id } }),
       db.resume.count({ where: { userId: user.id } }),
     ]);
 
+    const applicationsTracked = user.trackedJobs.length;
     const skillsSynced = user.profile?.skills?.length ?? 0;
 
     const payload = {

@@ -1,6 +1,6 @@
 "use client";
 export const runtime = "nodejs";
-import React, { useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   FaClock,
   FaMapMarkerAlt,
@@ -27,6 +27,160 @@ function downloadTextFile(filename: string, content: string) {
   document.body.removeChild(link);
   URL.revokeObjectURL(url);
 }
+const REGION_OPTIONS = [
+  "Remote",
+  "United States",
+  "Canada",
+  "United Kingdom",
+  "Germany",
+  "Netherlands",
+  "France",
+  "Spain",
+  "Australia",
+  "Singapore",
+  "India",
+  "Pakistan",
+  "United Arab Emirates",
+  "Saudi Arabia",
+  "Brazil",
+  "Mexico",
+  "South Africa",
+  "Japan",
+];
+
+const REGION_KEYWORDS: Array<[string, string]> = [
+  ["united states", "United States"],
+  ["usa", "United States"],
+  ["u.s.", "United States"],
+  ["canada", "Canada"],
+  ["ontario", "Canada"],
+  ["toronto", "Canada"],
+  ["united kingdom", "United Kingdom"],
+  ["london", "United Kingdom"],
+  ["uk", "United Kingdom"],
+  ["germany", "Germany"],
+  ["berlin", "Germany"],
+  ["netherlands", "Netherlands"],
+  ["amsterdam", "Netherlands"],
+  ["france", "France"],
+  ["paris", "France"],
+  ["spain", "Spain"],
+  ["madrid", "Spain"],
+  ["australia", "Australia"],
+  ["sydney", "Australia"],
+  ["singapore", "Singapore"],
+  ["india", "India"],
+  ["bangalore", "India"],
+  ["pakistan", "Pakistan"],
+  ["karachi", "Pakistan"],
+  ["united arab emirates", "United Arab Emirates"],
+  ["dubai", "United Arab Emirates"],
+  ["saudi", "Saudi Arabia"],
+  ["riyadh", "Saudi Arabia"],
+  ["brazil", "Brazil"],
+  ["mexico", "Mexico"],
+  ["south africa", "South Africa"],
+  ["japan", "Japan"],
+  ["tokyo", "Japan"],
+];
+
+const normaliseRegion = (value?: string): string => {
+  if (!value) return "United States";
+  const lower = value.toLowerCase();
+  if (lower.includes("remote")) {
+    // fall back to detected country if present, otherwise explicit remote
+    for (const [keyword, region] of REGION_KEYWORDS) {
+      if (lower.includes(keyword)) {
+        return region;
+      }
+    }
+    return REGION_OPTIONS[0];
+  }
+  for (const [keyword, region] of REGION_KEYWORDS) {
+    if (lower.includes(keyword)) {
+      return region;
+    }
+  }
+  return REGION_OPTIONS[0];
+};
+
+const STATUS_LABELS: Record<string, string> = {
+  applied: "Applied",
+  interviewing: "Interviewing",
+  accepted: "Offer received",
+  rejected: "Closed",
+  apply_clicked: "Ready to apply",
+};
+
+const STATUS_COPY: Record<string, { title: string; note?: string }> = {
+  applied: {
+    title: "Application submitted",
+    note: "We're monitoring this thread so you know when a recruiter replies.",
+  },
+  interviewing: {
+    title: "Interviews underway",
+    note: "Log your interview notes to keep each stage actionable.",
+  },
+  accepted: {
+    title: "Offer received",
+    note: "Congratulations! Update the status once you sign or decline the offer.",
+  },
+  rejected: {
+    title: "Conversation closed",
+    note: "Archive the record when you're ready to tidy the pipeline.",
+  },
+  apply_clicked: {
+    title: "Queued to apply",
+    note: "Open the card after you submit so we can move it into the Applied column.",
+  },
+};
+
+const toTitleCase = (value: string) =>
+  value
+    .split("_")
+    .map((part) => (part ? part[0].toUpperCase() + part.slice(1) : part))
+    .join(" ");
+
+const formatRelativeTime = (date: Date) => {
+  const now = Date.now();
+  const diffMs = now - date.getTime();
+  if (!Number.isFinite(diffMs) || diffMs <= 0) return "just now";
+  const minute = 60 * 1000;
+  const hour = minute * 60;
+  const day = hour * 24;
+  const week = day * 7;
+  const month = day * 30;
+  const year = day * 365;
+
+  if (diffMs < hour) {
+    const minutes = Math.floor(diffMs / minute);
+    return `${minutes} minute${minutes === 1 ? "" : "s"} ago`;
+  }
+
+  if (diffMs < day) {
+    const hours = Math.floor(diffMs / hour);
+    return `${hours} hour${hours === 1 ? "" : "s"} ago`;
+  }
+
+  if (diffMs < week) {
+    const days = Math.floor(diffMs / day);
+    return `${days} day${days === 1 ? "" : "s"} ago`;
+  }
+
+  if (diffMs < month) {
+    const weeks = Math.floor(diffMs / week);
+    return `${weeks} week${weeks === 1 ? "" : "s"} ago`;
+  }
+
+  if (diffMs < year) {
+    const months = Math.floor(diffMs / month);
+    return `${months} month${months === 1 ? "" : "s"} ago`;
+  }
+
+  const years = Math.floor(diffMs / year);
+  return `${years} year${years === 1 ? "" : "s"} ago`;
+};
+
 interface JobCardProps {
   title: string;
   company: string;
@@ -42,6 +196,7 @@ interface JobCardProps {
   id?: string; // Add job ID for tailored generation
   matchScore?: number;
   improvementTips?: string;
+  initialRegion?: string;
 }
 
 const JobCard = ({
@@ -57,14 +212,23 @@ const JobCard = ({
   url,
   id,
   matchScore,
-  improvementTips
+  improvementTips,
+  initialRegion,
 }: JobCardProps) => {
   const [showTailoredOptions, setShowTailoredOptions] = useState(false);
   const [isGeneratingResume, setIsGeneratingResume] = useState(false);
   const [isGeneratingCoverLetter, setIsGeneratingCoverLetter] = useState(false);
-  const [selectedRegion, setSelectedRegion] = useState("US");
+  const derivedRegion = useMemo(
+    () => normaliseRegion(initialRegion || location),
+    [initialRegion, location]
+  );
+  const [selectedRegion, setSelectedRegion] = useState(derivedRegion);
   const [tailoredResume, setTailoredResume] = useState<string | null>(null);
   const [tailoredCoverLetter, setTailoredCoverLetter] = useState<string | null>(null);
+
+  useEffect(() => {
+    setSelectedRegion(derivedRegion);
+  }, [derivedRegion]);
 
   const scoreBadgeClass =
     typeof matchScore === "number"
@@ -104,6 +268,30 @@ const JobCard = ({
   };
 
   const badgeText = getBadgeText(status);
+  const fallbackStatusLabel = status ? toTitleCase(status) : "";
+  const statusReadable = status ? STATUS_LABELS[status] ?? fallbackStatusLabel : "";
+  const statusInfo = status
+    ? {
+        title: STATUS_COPY[status]?.title ?? `Status: ${statusReadable}`,
+        note: STATUS_COPY[status]?.note,
+      }
+    : null;
+  const statusDescriptor = status && description ? description : null;
+  const createdAtDate = new Date(createdAt);
+  const createdAtValid = !Number.isNaN(createdAtDate.getTime());
+  const relativeCreated = createdAtValid ? formatRelativeTime(createdAtDate) : null;
+  const absoluteCreated = createdAtValid
+    ? createdAtDate.toLocaleDateString(undefined, {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      })
+    : null;
+  const timelineCopy = createdAtValid
+    ? relativeCreated
+      ? `Logged ${relativeCreated}${absoluteCreated ? ` • ${absoluteCreated}` : ""}`
+      : `Logged ${absoluteCreated}`
+    : null;
   const hexToRgba = (hex: string, alpha: number) => {
     const sanitized = hex.replace("#", "");
     const bigint = parseInt(sanitized, 16);
@@ -210,11 +398,33 @@ const JobCard = ({
         </div>
       </div>
 
-      <div className={styles.jobDescription}>
-        {description
-          ? description.substring(0, 200) + "..."
-          : "No description available."}
-      </div>
+      {status ? (
+        <div className={styles.jobStatusSummary}>
+          <div className={styles.jobStatusHeading}>
+            <span className={styles.jobStatusIcon}>{getStatusIcon(status)}</span>
+            <div className={styles.jobStatusHeadingText}>
+              <p className={styles.jobStatusTitle}>{statusInfo?.title}</p>
+              {statusReadable && <span className={styles.jobStatusLabel}>{statusReadable}</span>}
+            </div>
+          </div>
+          <div className={styles.jobStatusMeta}>
+            {timelineCopy && <span>{timelineCopy}</span>}
+            {statusDescriptor && (
+              <span className={styles.jobStatusDescriptor}>{statusDescriptor}</span>
+            )}
+            {status === "apply_clicked" && (
+              <span className={styles.jobStatusHint}>Tap to update once you've submitted.</span>
+            )}
+          </div>
+          {statusInfo?.note && <p className={styles.jobStatusNote}>{statusInfo.note}</p>}
+        </div>
+      ) : (
+        <div className={styles.jobDescription}>
+          {description
+            ? `${description.substring(0, 200)}${description.length > 200 ? "…" : ""}`
+            : "No description available."}
+        </div>
+      )}
 
       <div className={styles.jobRequirements}>
         {(requirements || []).slice(0, 3).map((req, idx) => (
@@ -268,11 +478,7 @@ const JobCard = ({
           >
             {getStatusIcon(status || "applied")}
             <span className={styles.statusText}>
-              {status === "applied" && "Applied"}
-              {status === "interviewing" && "Interviewing"}
-              {status === "accepted" && "Accepted"}
-              {status === "rejected" && "Rejected"}
-              {status === "apply_clicked" && "External Job"}
+              Stage · {statusReadable || fallbackStatusLabel || "Applied"}
             </span>
           </div>
         )}
@@ -307,12 +513,11 @@ const JobCard = ({
                 onChange={(e) => setSelectedRegion(e.target.value)}
                 className={styles.tailoredSelect}
               >
-                <option value="US">United States</option>
-                <option value="Canada">Canada</option>
-                <option value="UK">United Kingdom</option>
-                <option value="Australia">Australia</option>
-                <option value="Germany">Germany</option>
-                <option value="Netherlands">Netherlands</option>
+                {REGION_OPTIONS.map((region) => (
+                  <option key={region} value={region}>
+                    {region}
+                  </option>
+                ))}
               </select>
             </div>
 

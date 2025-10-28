@@ -834,21 +834,22 @@
   margin-top: 2rem;
 }
 .apiTokenCard {
-  background: rgba(248, 250, 252, 0.92);
-  border-radius: 22px;
-  padding: 2rem;
-  box-shadow: 0 22px 55px rgba(15, 23, 42, 0.1);
-  border: 1px solid rgba(148, 163, 184, 0.22);
+  width: 100%;
+  background: transparent;
+  border-radius: 18px;
+  padding: 0;
+  box-shadow: none;
+  border: none;
   display: flex;
   flex-direction: column;
   gap: 1.4rem;
-  align-items: flex-start;
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  align-items: stretch;
+  transition: none;
 }
 
 .apiTokenCard:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 32px 70px rgba(15, 23, 42, 0.15);
+  transform: none;
+  box-shadow: none;
 }
 
 .apiTokenCard h3 {
@@ -863,17 +864,42 @@
   margin: 0;
 }
 
+.apiTokenHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.apiTokenBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  background: rgba(37, 99, 235, 0.12);
+  color: #2563eb;
+  font-size: 0.8rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+.tokenHelper {
+  font-size: 0.85rem;
+  color: rgba(15, 23, 42, 0.55);
+  margin: 0.35rem 0 0;
+}
+
 .tokenBox {
   width: 100%;
   background: rgba(226, 232, 240, 0.35);
   border: 1px solid rgba(148, 163, 184, 0.3);
   border-radius: 16px;
   padding: 1rem 1.25rem;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: 1rem;
-  flex-wrap: wrap;
+  align-items: center;
   min-height: 64px;
 }
 
@@ -884,12 +910,37 @@
   background: rgba(255, 255, 255, 0.8);
   padding: 0.35rem 0.6rem;
   border-radius: 8px;
+  word-break: break-all;
+  overflow-wrap: anywhere;
 }
 
 .tokenActions {
   display: flex;
   gap: 0.75rem;
   flex-wrap: wrap;
+  justify-content: flex-end;
+  justify-self: end;
+}
+
+.tokenFeedback {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #047857;
+  background: rgba(16, 185, 129, 0.16);
+  border-radius: 12px;
+  padding: 0.55rem 0.9rem;
+  margin-top: 0.35rem;
+  align-self: flex-start;
+  box-shadow: inset 0 0 0 1px rgba(16, 185, 129, 0.2);
+}
+
+.tokenFeedbackError {
+  color: #b91c1c;
+  background: rgba(254, 226, 226, 0.75);
+  box-shadow: inset 0 0 0 1px rgba(239, 68, 68, 0.22);
 }
 
 .copyButton {
@@ -909,7 +960,7 @@
 }
 
 .regenerateButton {
-  background: linear-gradient(135deg, var(--auth-primary) 0%, var(--auth-primary-dark) 100%);
+  background: linear-gradient(135deg, var(--auth-primary, #2563eb) 0%, var(--auth-primary-dark, #1d4ed8) 100%);
   color: white;
   border: none;
   border-radius: 12px;
@@ -922,6 +973,41 @@
 .regenerateButton:hover {
   transform: translateY(-1px);
   box-shadow: 0 18px 40px rgba(37, 99, 235, 0.28);
+}
+
+@media (max-width: 768px) {
+  .apiTokenCard {
+    padding: 0;
+  }
+
+  .tokenBox {
+    grid-template-columns: 1fr;
+    justify-items: stretch;
+    align-items: stretch;
+  }
+
+  .tokenActions {
+    width: 100%;
+    justify-content: flex-start;
+    justify-self: stretch;
+  }
+
+  .tokenActions button {
+    flex: 1 1 140px;
+    min-width: 140px;
+  }
+}
+
+@media (max-width: 480px) {
+  .tokenActions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .tokenActions button {
+    width: 100%;
+    min-width: 0;
+  }
 }
 .fieldError {
   color: #ef4444;
@@ -1053,6 +1139,14 @@
 
 /* Dashboard Styles */
 .dashboardContainer {
+  --auth-primary: #2563eb;
+  --auth-primary-dark: #1d4ed8;
+  --auth-secondary: #0ea5e9;
+  --auth-accent: #10b981;
+  --auth-surface: rgba(255, 255, 255, 0.92);
+  --auth-border: rgba(148, 163, 184, 0.25);
+  --auth-shadow: rgba(15, 23, 42, 0.14);
+
   min-height: 100vh;
   padding: 6rem 1.5rem 3.5rem;
   background: linear-gradient(180deg, #f8fafc 0%, #eef2ff 45%, #dbeafe 100%);
@@ -1261,6 +1355,27 @@
 .dashboardMetricLabel {
   font-size: 0.85rem;
   color: rgba(226, 232, 240, 0.78);
+}
+
+.dashboardMetricLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.55rem 0.95rem;
+  border-radius: 999px;
+  border: 1px solid rgba(226, 232, 240, 0.4);
+  color: #e0e7ff;
+  font-weight: 600;
+  font-size: 0.85rem;
+  text-decoration: none;
+  background: rgba(15, 23, 42, 0.25);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.dashboardMetricLink:hover {
+  transform: translateY(-1px);
+  background: rgba(15, 23, 42, 0.32);
+  box-shadow: 0 12px 24px rgba(15, 23, 42, 0.25);
 }
 
 .dashboardSectionsStack {
@@ -1620,6 +1735,109 @@
   }
 }
 
+@media (max-width: 640px) {
+  .dashboardContainer {
+    padding-top: 5.5rem;
+  }
+
+  .dashboardHero {
+    padding: 1.9rem;
+    gap: 1.6rem;
+  }
+
+  .dashboardHeroTitle {
+    font-size: 2rem;
+    line-height: 1.15;
+  }
+
+  .dashboardHeroSubtitle {
+    font-size: 0.95rem;
+  }
+
+  .dashboardHeroActions {
+    gap: 0.65rem;
+  }
+
+  .dashboardSection {
+    padding: 1.6rem 1.2rem;
+    border-radius: 22px;
+  }
+
+  .dashboardSectionTitle {
+    font-size: 1.2rem;
+  }
+
+  .dashboardSectionsStack {
+    gap: 1.4rem;
+  }
+
+  .dashboardSplit {
+    grid-template-columns: 1fr;
+  }
+
+  .analyticsGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .analyticsSkillCard {
+    gap: 0.8rem;
+  }
+
+  .analyticsSkillHeader {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.4rem;
+  }
+
+  .analyticsTrendSummary {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .analyticsTrendline {
+    gap: 0.5rem;
+  }
+
+  .analyticsSparkline {
+    height: 100px;
+  }
+
+  .analyticsAggregateTotal {
+    font-size: 0.8rem;
+  }
+
+  .analyticsAggregateTotal strong {
+    font-size: 0.9rem;
+  }
+
+  .analyticsLeaderboardRow {
+    grid-template-columns: 40px minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    gap: 0.45rem 0.5rem;
+  }
+
+  .analyticsBarTrack {
+    grid-column: 1 / -1;
+  }
+
+  .analyticsRegionTotal {
+    grid-column: 2;
+    justify-self: end;
+  }
+
+  .analyticsRankChip {
+    width: 36px;
+  }
+
+  .dashboardMetrics {
+    grid-template-columns: 1fr;
+  }
+
+  .profileOverviewStats {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 480px) {
   .authPage {
     padding: 1.5rem 1rem;
@@ -1662,6 +1880,18 @@
   .profileOverviewAvatar {
     width: 60px;
     height: 60px;
+  }
+
+  .analyticsTrendSummary {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.35rem;
+  }
+
+  .analyticsAggregateTotal {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.2rem;
   }
 }
 /* ----------------------------------------------

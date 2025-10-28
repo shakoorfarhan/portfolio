@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { FaArrowRight, FaMapMarkerAlt, FaRocket } from "react-icons/fa";
 import styles from "../styles/Auth.module.css";
@@ -106,6 +106,13 @@ interface DashboardMetrics {
   resumesStored: number;
 }
 
+interface DashboardMetricDisplay {
+  label: string;
+  value?: number;
+  actionLabel?: string;
+  href?: string;
+}
+
 interface DashboardData {
   user: {
     id: string;
@@ -126,6 +133,8 @@ export default function UserDashboard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [token, setToken] = useState<string | null>(null);
+  const [copyFeedback, setCopyFeedback] = useState<{ message: string; tone: "success" | "error" } | null>(null);
+  const copyFeedbackTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     fetchDashboardData();
@@ -146,11 +155,32 @@ export default function UserDashboard() {
     fetchOrCreateToken();
   }, []);
 
-  const copyToken = () => {
-    if (token) {
-      navigator.clipboard.writeText(token);
-      alert("Token copied to clipboard!");
+  useEffect(() => {
+    return () => {
+      if (copyFeedbackTimeout.current) {
+        clearTimeout(copyFeedbackTimeout.current);
+      }
+    };
+  }, []);
+
+  const copyToken = async () => {
+    if (!token) return;
+
+    try {
+      await navigator.clipboard.writeText(token);
+      setCopyFeedback({ message: "API token copied to clipboard.", tone: "success" });
+    } catch (err) {
+      console.error("Failed to copy token:", err);
+      setCopyFeedback({
+        message: "We couldn't copy automatically. Please copy the token manually.",
+        tone: "error",
+      });
     }
+
+    if (copyFeedbackTimeout.current) {
+      clearTimeout(copyFeedbackTimeout.current);
+    }
+    copyFeedbackTimeout.current = setTimeout(() => setCopyFeedback(null), 2600);
   };
 
   function DashboardSkeleton() {
@@ -231,11 +261,10 @@ export default function UserDashboard() {
     (wizard) => (wizard.status || "").toLowerCase() !== "completed"
   ).length;
 
-  const applicationsCount = data.metrics?.applicationsTracked ?? user.applications.length;
+  const trackedJobsCount = user.trackedJobs?.length ?? 0;
+  const applicationsCount = data.metrics?.applicationsTracked ?? trackedJobsCount;
   const activeWizards = data.metrics?.workflowsInMotion ?? fallbackActiveWizards;
   const skillsCount = data.metrics?.skillsSynced ?? (profile?.skills?.length ?? 0);
-  const resumesCount = data.metrics?.resumesStored ?? user.resumes.length;
-
   const defaultAnalyticsRegions = [
     "Pakistan",
     "Germany",
@@ -247,11 +276,15 @@ export default function UserDashboard() {
     "Singapore",
     "Australia",
     "Netherlands",
+    "France",
+    "Spain",
+    "India",
+    "Brazil",
   ];
 
   const analyticsRegions = defaultAnalyticsRegions;
 
-  const metrics = [
+  const metrics: DashboardMetricDisplay[] = [
     {
       label: "Applications tracked",
       value: applicationsCount,
@@ -265,8 +298,9 @@ export default function UserDashboard() {
       value: skillsCount,
     },
     {
-      label: "Resumes stored",
-      value: resumesCount,
+      label: "Documents hub",
+      actionLabel: "Open",
+      href: "#documents",
     },
   ];
 
@@ -318,9 +352,15 @@ export default function UserDashboard() {
             <div className={styles.dashboardMetrics}>
               {metrics.map((metric) => (
                 <div key={metric.label} className={styles.dashboardMetric}>
-                  <span className={styles.dashboardMetricValue}>
-                    {metric.value.toLocaleString()}
-                  </span>
+                  {typeof metric.value === "number" ? (
+                    <span className={styles.dashboardMetricValue}>
+                      {metric.value.toLocaleString()}
+                    </span>
+                  ) : metric.href ? (
+                    <a href={metric.href} className={styles.dashboardMetricLink}>
+                      {metric.actionLabel ?? "Open"}
+                    </a>
+                  ) : null}
                   <span className={styles.dashboardMetricLabel}>
                     {metric.label}
                   </span>
@@ -342,7 +382,7 @@ export default function UserDashboard() {
             <section className={styles.dashboardSection}>
               <SkillsSection userSkills={profile?.skills || []} />
             </section>
-            <section className={styles.dashboardSection}>
+            <section id="documents" className={styles.dashboardSection}>
               <ResumeSection
                 resumeKey={
                   profile?.defaultResume?.s3Key ||
@@ -381,48 +421,69 @@ export default function UserDashboard() {
             <ContactSection userProfile={profile} userEmail={user.email} />
           </section>
 
-          <div className={styles.apiTokenCard}>
-            <h3>API token for your Chrome extension</h3>
-            <p>
-              Keep your JobFlow Easy Apply extension in sync. Regenerate
-              whenever you need to rotate credentials.
-            </p>
+          <section id="api-token" className={styles.dashboardSection}>
+            <div className={styles.apiTokenCard}>
+              <div className={styles.apiTokenHeader}>
+                <span className={styles.apiTokenBadge}>Chrome extension</span>
+                <h3>API token for your JobFlow Easy Apply</h3>
+                <p>
+                  Authenticate the extension on each browser. Copy the token below, open the JobFlow Easy
+                  Apply Chrome extension, and paste it into the settings so tracking stays synced. Rotate
+                  the token whenever you install on a new device or want to invalidate old sessions.
+                </p>
+              </div>
 
-            {token ? (
-              <div className={styles.tokenBox}>
-                <code>
-                  {token.slice(0, 6)}••••••••••{token.slice(-4)}
-                </code>
-                <div className={styles.tokenActions}>
-                  <button onClick={copyToken} className={styles.copyButton}>
-                    Copy token
-                  </button>
-                  <button
-                    onClick={async () => {
-                      const res = await fetch("/api/token", { method: "POST" });
-                      const data = await res.json();
-                      setToken(data.token);
-                    }}
-                    className={styles.regenerateButton}
-                  >
-                    Refresh token
-                  </button>
+              {token ? (
+                <div className={styles.tokenBox}>
+                  <code>
+                    {token.slice(0, 6)}••••••••••{token.slice(-4)}
+                  </code>
+                  <div className={styles.tokenActions}>
+                    <button onClick={copyToken} className={styles.copyButton}>
+                      Copy token
+                    </button>
+                    <button
+                      onClick={async () => {
+                        const res = await fetch("/api/token", { method: "POST" });
+                        const data = await res.json();
+                        setToken(data.token);
+                      }}
+                      className={styles.regenerateButton}
+                    >
+                      Refresh token
+                    </button>
+                  </div>
                 </div>
-              </div>
-            ) : (
-              <div className={styles.tokenBox}>
-                <span>Generating your secure token…</span>
-              </div>
-            )}
-          </div>
+              ) : (
+                <div className={styles.tokenBox}>
+                  <span>Generating your secure token…</span>
+                </div>
+              )}
 
-          <div className={styles.dashboardSection}>
+              {copyFeedback && (
+                <div
+                  className={`${styles.tokenFeedback} ${
+                    copyFeedback.tone === "error" ? styles.tokenFeedbackError : ""
+                  }`}
+                >
+                  {copyFeedback.tone === "success" ? "✅" : "⚠️"} {copyFeedback.message}
+                </div>
+              )}
+
+              <p className={styles.tokenHelper}>
+                Tip: paste the token into the extension settings, then use refresh here whenever you want to
+                revoke access or generate a new token for another browser.
+              </p>
+            </div>
+          </section>
+
+          <section className={styles.dashboardSection}>
             <ConnectLinksFooter
               linkedinUrl={profile?.linkedinUrl}
               githubUrl={profile?.githubUrl}
               portfolioUrl={profile?.portfolioUrl}
             />
-          </div>
+          </section>
         </div>
       </div>
       <style jsx global>{`

@@ -22,6 +22,7 @@ type SkillInsight = {
 };
 
 const MAX_SKILLS = 6;
+const MAX_REGIONS = 7;
 
 const REGION_ALIASES: Record<string, string> = {
   usa: "United States",
@@ -35,6 +36,12 @@ const REGION_ALIASES: Record<string, string> = {
   uk: "United Kingdom",
   "u.k": "United Kingdom",
   "united kingdom": "United Kingdom",
+  fr: "France",
+  france: "France",
+  es: "Spain",
+  spain: "Spain",
+  india: "India",
+  brazil: "Brazil",
 };
 
 const DEFAULT_REGIONS: RegionInsight[] = [
@@ -48,6 +55,10 @@ const DEFAULT_REGIONS: RegionInsight[] = [
   { label: "Singapore", query: "Singapore" },
   { label: "Australia", query: "Australia" },
   { label: "Netherlands", query: "Netherlands" },
+  { label: "France", query: "France" },
+  { label: "Spain", query: "Spain" },
+  { label: "India", query: "India" },
+  { label: "Brazil", query: "Brazil" },
 ];
 
 const normalizeRegionLabel = (value: string) => {
@@ -96,7 +107,7 @@ export default function AnalyticsSection({ skills, regions }: Props) {
         }
       });
 
-    return Array.from(regionMap.values());
+    return Array.from(regionMap.values()).slice(0, MAX_REGIONS);
   }, [regions]);
 
   useEffect(() => {
@@ -112,50 +123,24 @@ export default function AnalyticsSection({ skills, regions }: Props) {
       setError(null);
 
       try {
-        const skillResults: SkillInsight[] = [];
+        const res = await fetch("/api/analytics", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            skills: normalizedSkills,
+            regions: normalizedRegions,
+          }),
+          signal: controller.signal,
+        });
 
-        for (const skill of normalizedSkills) {
-          if (controller.signal.aborted) break;
-
-          const regionResults = await Promise.all(
-            normalizedRegions.map(async ({ label, query }) => {
-              try {
-                const params = new URLSearchParams({ q: skill, location: query });
-                const res = await fetch(`/api/search?${params.toString()}`, {
-                  signal: controller.signal,
-                });
-
-                if (!res.ok) {
-                  throw new Error(`Search failed for ${skill} in ${label}`);
-                }
-
-                const payload = await res.json();
-                const total =
-                  typeof payload.total === "number"
-                    ? payload.total
-                    : Array.isArray(payload.jobs)
-                    ? payload.jobs.length
-                    : 0;
-
-                return { label, total };
-              } catch (err: any) {
-                if (err?.name === "AbortError") {
-                  return { label, total: 0 };
-                }
-                console.warn("Analytics search error:", err);
-                return { label, total: 0 };
-              }
-            })
-          );
-
-          skillResults.push({
-            skill,
-            regions: regionResults,
-          });
+        if (!res.ok) {
+          throw new Error("Analytics request failed");
         }
 
+        const payload = await res.json();
         if (!controller.signal.aborted) {
-          setInsights(skillResults);
+          const result = Array.isArray(payload?.insights) ? payload.insights : [];
+          setInsights(result);
         }
       } catch (err: any) {
         if (err?.name === "AbortError") {

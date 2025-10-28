@@ -13,19 +13,14 @@
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
 
   display: flex;
-  /* flex container */
   justify-content: center;
-  /* center child horizontally */
   align-items: center;
-  /* vertically align */
 }
 
 .navLinks {
   display: flex;
   gap: 1.5rem;
-  /* adjust spacing here */
   justify-content: center;
-  /* centers them horizontally */
   align-items: center;
 }
 
@@ -1022,6 +1017,7 @@
   justify-content: space-between;
   /* left - right layout */
   align-items: center;
+  gap: 1.5rem;
 }
 
 .logo {
@@ -1030,6 +1026,7 @@
   font-size: 1.25rem;
   font-weight: 700;
   color: #0070f3;
+  flex-shrink: 0;
 }
 
 .logoIcon {
@@ -1039,7 +1036,7 @@
 }
 
 .navMenu {
-  display: flex;
+  display: none;
   align-items: center;
   gap: 2rem;
 }
@@ -1048,6 +1045,10 @@
   display: flex;
   align-items: center;
   gap: 1rem;
+}
+
+.navButtonsDesktop {
+  display: flex;
 }
 
 .loginBtn,
@@ -1089,6 +1090,10 @@
 
 /* Mobile responsive */
 @media (max-width: 768px) {
+  .navLinks {
+    display: none;
+  }
+
   .navMenu {
     display: none;
     flex-direction: column;
@@ -1109,9 +1114,21 @@
   .mobileMenuBtn {
     display: block;
   }
+
+  .navButtonsDesktop {
+    display: none;
+  }
 }
 
 @media (max-width: 480px) {
+  .navbar {
+    padding: 0.85rem 0;
+  }
+
+  .navContainer {
+    padding: 0 1rem;
+  }
+
   .skillHighlights {
     grid-template-columns: 1fr;
   }
@@ -1136,6 +1153,108 @@
   min-height: unset;
   max-width: 860px;
   margin: 0 auto;
+}
+
+@media (max-width: 1024px) {
+  .sectionHeaderRow {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .projectTile {
+    padding: 1.45rem;
+  }
+
+  .projectGrid {
+    gap: 1.25rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .section {
+    padding: 1.8rem 0 1rem 0;
+  }
+
+  .sectionSubtitle {
+    font-size: 0.9rem;
+  }
+
+  .projectTile {
+    gap: 0.9rem;
+    border-radius: 18px;
+  }
+
+  .projectTileHeader {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  .projectLink {
+    padding: 0.3rem 0.55rem;
+    font-size: 0.8rem;
+  }
+
+  .projectSummary {
+    font-size: 0.9rem;
+  }
+
+  .navButtons {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+  }
+
+  .loginBtn,
+  .signupBtn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .applicationsHeader {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .jobList {
+    gap: 1.1rem;
+  }
+
+  .dateRange {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.4rem;
+  }
+
+  .dateRange span {
+    width: 100%;
+    text-align: center;
+    order: 0;
+  }
+}
+
+@media (max-width: 420px) {
+  .navContainer {
+    padding: 0 0.75rem;
+  }
+
+  .logo {
+    font-size: 1.1rem;
+  }
+
+  .logoIcon {
+    font-size: 1.3rem;
+  }
+
+  .projectCard,
+  .blogCard {
+    font-size: 0.85rem;
+  }
+
+  .modalContent input,
+  .modalContent textarea {
+    font-size: 0.9rem;
+  }
 }
 
 .sectionTitle {
@@ -4494,9 +4613,17 @@ div:hover > .tooltip-box {
   display: flex;
   align-items: center;
   gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.dateRange span {
+  font-size: 0.85rem;
+  color: rgba(15, 23, 42, 0.6);
 }
 
 .dateInput {
+  flex: 1 1 160px;
+  min-width: 0;
   padding: 0.75rem 0.85rem;
   border: 1.5px solid rgba(148, 163, 184, 0.45);
   border-radius: 12px;
@@ -4676,6 +4803,89 @@ div:hover > .tooltip-box {
   font-size: 0.95rem;
 }
 
+.jobStatusSummary {
+  background: rgba(99, 102, 241, 0.08);
+  border: 1px solid rgba(99, 102, 241, 0.24);
+  border-radius: 18px;
+  padding: 1.15rem 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.jobStatusHeading {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
+}
+
+.jobStatusIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  background: rgba(37, 99, 235, 0.14);
+  color: #2563eb;
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+
+.jobStatusHeadingText {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.jobStatusTitle {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.jobStatusLabel {
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(15, 23, 42, 0.55);
+}
+
+.jobStatusMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+  font-size: 0.85rem;
+  color: rgba(15, 23, 42, 0.7);
+}
+
+.jobStatusDescriptor {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  background: rgba(226, 232, 240, 0.6);
+  font-weight: 600;
+  color: rgba(15, 23, 42, 0.65);
+  letter-spacing: 0.02em;
+}
+
+.jobStatusHint {
+  color: rgba(79, 70, 229, 0.9);
+  font-weight: 600;
+}
+
+.jobStatusNote {
+  margin: 0;
+  font-size: 0.85rem;
+  color: rgba(37, 99, 235, 0.85);
+  line-height: 1.5;
+}
+
 .jobRequirements {
   display: flex;
   flex-wrap: wrap;
@@ -4828,6 +5038,15 @@ div:hover > .tooltip-box {
   .filterBar select,
   .filterBar input[type="date"] {
     width: 100%;
+  }
+
+  .dateRange {
+    width: 100%;
+    gap: 0.5rem;
+  }
+
+  .dateRange span {
+    order: 2;
   }
 
   .jobFooter {

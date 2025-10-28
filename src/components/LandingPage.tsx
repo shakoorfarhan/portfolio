@@ -33,46 +33,125 @@ const LandingPage = () => {
 
   const features = [
     {
-      icon: <FaRocket className={styles.featureIcon} />,
-      title: "AI-Powered Job Matching",
-      description: "Our AI analyzes job postings and matches them with your skills, increasing your chances of landing interviews by 300%.",
+      icon: <FaChartLine className={styles.featureIcon} />,
+      title: "Unified Application Tracker",
+      description:
+        "Import every opportunity, sync statuses in real time, and see analytics for interviews, offers, and follow-ups without leaving the dashboard.",
       color: "#2563EB",
     },
     {
       icon: <FaSearch className={styles.featureIcon} />,
-      title: "Real-Time Job Search",
-      description: "Search jobs from LinkedIn, Glassdoor, Indeed, and more. Get instant notifications for new opportunities.",
+      title: "Skill Demand Analytics",
+      description:
+        "JobFlow pings the market for each of your skills and regions, surfacing hot roles and hiring velocity so you know where to focus next.",
       color: "#0EA5E9",
     },
     {
-      icon: <FaChartLine className={styles.featureIcon} />,
-      title: "Smart Application Tracking",
-      description: "Track all your applications with intelligent insights, ATS scores, and automated follow-ups.",
-      color: "#1D4ED8",
-    },
-    {
       icon: <FaEnvelope className={styles.featureIcon} />,
-      title: "Automated Email System",
-      description: "Never miss a follow-up. Our system sends personalized emails and tracks responses automatically.",
-      color: "#10B981",
-    },
-    {
-      icon: <FaBriefcase className={styles.featureIcon} />,
-      title: "Portfolio Generator",
-      description: "Create stunning portfolios that showcase your work and attract top employers in minutes.",
-      color: "#1E40AF",
+      title: "AI Document Studio",
+      description:
+        "Generate tailored resumes and cover letters that stay version-controlled, so every application goes out with the right story and tone.",
+      color: "#7C3AED",
     },
     {
       icon: <FaUsers className={styles.featureIcon} />,
-      title: "Network Integration",
-      description: "Connect with industry professionals and get referrals through our smart networking features.",
-      color: "#38BDF8",
+      title: "Workflow Automations",
+      description:
+        "Use wizards to capture job details, queue tasks, and trigger nudges that keep hiring teams warm while you prep for interviews.",
+      color: "#F97316",
+    },
+    {
+      icon: <FaLinkedin className={styles.featureIcon} />,
+      title: "Extension & API Tokens",
+      description:
+        "Pair JobFlow with the Chrome extension to clip roles from any board, authenticate with rotating tokens, and keep your data in sync.",
+      color: "#1D4ED8",
+    },
+    {
+      icon: <FaShieldAlt className={styles.featureIcon} />,
+      title: "Secure Document Vault",
+      description:
+        "Store generated resumes, cover letters, and recruiter notes securely with granular control over what gets shared externally.",
+      color: "#10B981",
     },
   ];
+
+  const quickStartSteps = [
+    {
+      icon: <FaUsers className={styles.quickStartIcon} />,
+      title: "Create your profile",
+      description:
+        "Start with the defaults we provide or import from LinkedIn. Add your headline, target regions, and the roles you care about in under five minutes.",
+    },
+    {
+      icon: <FaEnvelope className={styles.quickStartIcon} />,
+      title: "Sync documents & skills",
+      description:
+        "Upload a resume, tag the skills you want to lead with, and let JobFlow extract the text so our AI studio can tailor documents instantly.",
+    },
+    {
+      icon: <FaChartLine className={styles.quickStartIcon} />,
+      title: "Track every application",
+      description:
+        "Clip new roles with the extension or add them manually. We keep statuses, analytics, and reminders aligned so nothing slips through.",
+    },
+  ];
+
+  const upcomingFeatures = [
+    {
+      icon: <FaUsers className={styles.roadmapIcon} />,
+      title: "Warm intro network graph",
+      eta: "Design finalising",
+      description:
+        "Surface alumni, former colleagues, and second-degree connections who can champion your application with one-click outreach templates.",
+    },
+    {
+      icon: <FaSearch className={styles.roadmapIcon} />,
+      title: "Omni-source tracking",
+      eta: "In development",
+      description:
+        "Automatically ingest applications from Greenhouse, Lever, and Workday email receipts so your JobFlow pipeline mirrors reality.",
+    },
+    {
+      icon: <FaEnvelope className={styles.roadmapIcon} />,
+      title: "Career growth library",
+      eta: "Research sprint",
+      description:
+        "Curated playbooks, resume teardowns, and interview prep powered by aggregated success data from top-performing candidates.",
+    },
+  ];
+
+  const bobStory = {
+    name: "Bob",
+    goal: "Land an international product role",
+    synopsis:
+      "Bob wanted to relocate to Europe but was juggling 20+ spreadsheets, region-specific resumes, and inconsistent follow-ups. JobFlow became his operating system.",
+    journey: [
+      {
+        title: "Overwhelmed by scattered applications",
+        detail:
+          "Bob had roles saved across LinkedIn, email, and Slack. Within minutes he imported everything into JobFlow and tagged his priority markets (Germany, Netherlands, Canada).",
+      },
+      {
+        title: "Tailored documents for each region",
+        detail:
+          "Using the AI document studio, Bob generated EU-friendly resumes and a motivation letter targeted at Berlin fintechs—each stored in his Documents hub with match scores.",
+      },
+      {
+        title: "Confident follow-ups and a signed offer",
+        detail:
+          "Automated nudges and analytics kept Bob on track. He secured interviews with three companies and accepted an offer in Amsterdam eight weeks later.",
+      },
+    ],
+    quote:
+      "“JobFlow gave me real confidence. I knew which regions were heating up and never sent the wrong resume again.”",
+  };
 
   const navLinks = [
     { label: "Process", href: "#process" },
     { label: "Features", href: "#features" },
+    { label: "Roadmap", href: "#roadmap" },
+    { label: "Story", href: "#story" },
     { label: "Why Us", href: "#comparison" },
     { label: "Reviews", href: "#testimonials" },
     { label: "FAQ", href: "#faq" },
@@ -459,6 +538,54 @@ const LandingPage = () => {
         </div>
       </section>
 
+      {/* QuickStart Section */}
+      <section id="quickstart" className={styles.quickStart}>
+        <div className={styles.container}>
+          <div className={styles.quickStartLayout}>
+            <div className={styles.quickStartContent}>
+              <span className={styles.quickStartBadge}>Launch in minutes</span>
+              <h2 className={styles.quickStartTitle}>Get JobFlow working for you before your next application</h2>
+              <p className={styles.quickStartDescription}>
+                Follow the guided setup to centralise your search, tailor documents, and start tracking every role without spreadsheets.
+              </p>
+              <ul className={styles.quickStartList}>
+                {quickStartSteps.map((step) => (
+                  <li key={step.title} className={styles.quickStartItem}>
+                    <div className={styles.quickStartIconWrapper}>{step.icon}</div>
+                    <div className={styles.quickStartCopy}>
+                      <h3>{step.title}</h3>
+                      <p>{step.description}</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+              <Link href="/register" className={styles.quickStartCta}>
+                Create your free workspace
+                <FaArrowRight className={styles.quickStartCtaIcon} />
+              </Link>
+            </div>
+            <div className={styles.quickStartDemo}>
+              <div className={styles.demoVideoCard}>
+                <div className={styles.demoVideoFrame}>
+                  <div className={styles.demoVideoOverlay}></div>
+                  <div className={styles.demoVideoContent}>
+                    <span className={styles.demoVideoLabel}>90-second overview</span>
+                    <button
+                      type="button"
+                      className={styles.demoVideoButton}
+                      aria-label="Play a short JobFlow overview"
+                    >
+                      <FaPlay />
+                    </button>
+                    <p>See how JobFlow imports roles, tailors resumes, and tracks interviews.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Process Section */}
       <section id="process" className={styles.process}>
         <div className={styles.processBackdrop}></div>
@@ -546,6 +673,58 @@ const LandingPage = () => {
                 </div>
               );
             })}
+          </div>
+        </div>
+      </section>
+
+      {/* Roadmap Section */}
+      <section id="roadmap" className={styles.roadmap}>
+        <div className={styles.container}>
+          <div className={styles.sectionHeader}>
+            <h2 className={styles.sectionTitle}>What&apos;s coming next</h2>
+            <p className={styles.sectionDescription}>
+              We ship improvements every sprint. Here&apos;s what the team is focused on to amplify your search.
+            </p>
+          </div>
+          <div className={styles.roadmapGrid}>
+            {upcomingFeatures.map((item) => (
+              <article key={item.title} className={styles.roadmapCard}>
+                <div className={styles.roadmapIconWrapper}>{item.icon}</div>
+                <div className={styles.roadmapHeader}>
+                  <h3>{item.title}</h3>
+                  <span>{item.eta}</span>
+                </div>
+                <p>{item.description}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Case Study Section */}
+      <section id="story" className={styles.caseStudy}>
+        <div className={styles.container}>
+          <div className={styles.caseStudyLayout}>
+            <div className={styles.caseStudyIntro}>
+              <span className={styles.caseStudyBadge}>Real candidate, real move</span>
+              <h2 className={styles.caseStudyTitle}>How {bobStory.name} tracked an international job search without burning out</h2>
+              <p className={styles.caseStudyDescription}>{bobStory.synopsis}</p>
+              <div className={styles.caseStudyQuote}>
+                <p>{bobStory.quote}</p>
+              </div>
+            </div>
+            <div className={styles.caseStudyTimeline}>
+              {bobStory.journey.map((milestone) => (
+                <div key={milestone.title} className={styles.caseStudyStep}>
+                  <h3>{milestone.title}</h3>
+                  <p>{milestone.detail}</p>
+                </div>
+              ))}
+              <Link href="/register" className={styles.caseStudyCta}>
+                Start your JobFlow story
+                <FaArrowRight className={styles.caseStudyCtaIcon} />
+              </Link>
+            </div>
           </div>
         </div>
       </section>

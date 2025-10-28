@@ -56,6 +56,9 @@ interface TrackedJob {
   jobUrl: string;
   status: string; // e.g. "applied", "apply_clicked", "interviewing"
   createdAt: string;
+  jobPosting?: {
+    location?: string;
+  };
 }
 
 interface UnifiedApplicationTrackerProps {
@@ -366,17 +369,15 @@ const UnifiedApplicationTracker = ({
 
             {jobs.length > 0 && (
               <div className={styles.jobsGrid}>
-                {jobs.map(job => {
-                  console.log("Rendering job", job.id, "with score", matchScores[job.id]);
-                  return (
-                    <JobCard
-                      key={job.id || job.title}  // fallback for safety
-                      {...job}
-                      matchScore={matchScores[job.id]?.score}
-                      improvementTips={matchScores[job.id]?.improvement}
-                    />
-                  );
-                })}
+            {jobs.map((job) => (
+              <JobCard
+                key={job.id || job.title} // fallback for safety
+                {...job}
+                initialRegion={location}
+                matchScore={matchScores[job.id]?.score}
+                improvementTips={matchScores[job.id]?.improvement}
+              />
+            ))}
 
                 <div className={styles.paginationControls}>
                   <button
@@ -414,7 +415,12 @@ const UnifiedApplicationTracker = ({
 
             {/* Header row */}
             <div className={styles.applicationsHeader}>
-              <h3>Your Applications ({trackedJobs.length})</h3>
+              <h3>
+                Your Applications ({filteredTrackedJobs.length}
+                {trackedJobs.length !== filteredTrackedJobs.length
+                  ? ` of ${trackedJobs.length}`
+                  : ""})
+              </h3>
               <button onClick={loadApplications} className={styles.refreshButton}>
                 Refresh
               </button>
@@ -489,6 +495,7 @@ const UnifiedApplicationTracker = ({
                       <JobCard
                         title={job.jobTitle}
                         company={job.company}
+                        location={job.jobPosting?.location}
                         createdAt={job.createdAt}
                         url={job.jobUrl}
                         status={job.status}
@@ -501,6 +508,7 @@ const UnifiedApplicationTracker = ({
                                 ? "In Interview Process"
                                 : ""
                         }
+                        initialRegion={job.jobPosting?.location}
                       />
                     </div>
                   ))
