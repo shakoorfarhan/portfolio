@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import { FaRocket, FaUser, FaSignOutAlt, FaBars, FaTimes } from "react-icons/fa";
+import { FaRocket, FaUser, FaSignOutAlt, FaBars, FaTimes, FaEye } from "react-icons/fa";
 import styles from "../styles/Portfolio.module.css";
 
 const Navbar = () => {
@@ -49,6 +49,13 @@ const Navbar = () => {
         </div>
         <div className={`${styles.navButtonsDesktop} ${styles.navButtons}`}>
           <button
+            onClick={() => router.push("/portfolio/preview")}
+            className={styles.previewBtn}
+          >
+            <FaEye style={{ marginRight: "0.5rem" }} />
+            Preview
+          </button>
+          <button
             onClick={() => router.push("/profile")}
             className={styles.loginBtn}
           >
@@ -71,6 +78,13 @@ const Navbar = () => {
           >
             Dashboard
           </a>
+          <a
+            href="/portfolio/preview"
+            className={styles.navLink}
+            onClick={() => setIsMenuOpen(false)}
+          >
+            Preview
+          </a>
           {anchorLinks.map(({ href, label }) => (
             <a
               key={href}
@@ -83,6 +97,16 @@ const Navbar = () => {
           ))}
 
           <div className={styles.navButtons}>
+            <button
+              onClick={() => {
+                router.push("/portfolio/preview");
+                setIsMenuOpen(false);
+              }}
+              className={styles.previewBtn}
+            >
+              <FaEye style={{ marginRight: "0.5rem" }} />
+              Preview
+            </button>
             <button
               onClick={() => router.push("/profile")}
               className={styles.loginBtn}

@@ -49,7 +49,7 @@ const ResumeSection = ({ resumeKey }: { resumeKey: string | null }) => {
         <div>
           <h3 className={styles.resumeTitle}>Resume</h3>
           <p className={styles.resumeDescription}>
-            ATS-optimised PDF ready for quick sharing with recruiters and applications.
+            The same resume you uploaded—ready to download or preview before sharing.
           </p>
         </div>
       </div>
@@ -57,9 +57,9 @@ const ResumeSection = ({ resumeKey }: { resumeKey: string | null }) => {
       {resumeKey ? (
         <>
           <div className={styles.resumeMeta}>
-            <span className={styles.resumeBadge}>PDF · Updated automatically</span>
+            <span className={styles.resumeBadge}>PDF · Uploaded by you</span>
             {!resumeUrl && (
-              <span className={styles.resumeBadgeMuted}>Generating secure link…</span>
+              <span className={styles.resumeBadgeMuted}>Preparing secure link…</span>
             )}
           </div>
 
