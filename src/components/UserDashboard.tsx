@@ -16,6 +16,7 @@ import RecommendationsSection from "./RecommendationsSection";
 import BlogSection from "./BlogSection";
 import ContactSection from "./ContactSection";
 import ConnectLinksFooter from "./ConnectLinksFooter";
+import GroqChatWidget from "./GroqChatWidget";
 
 interface Project {
   id: string;
@@ -491,6 +492,7 @@ export default function UserDashboard() {
           scroll-behavior: smooth;
         }
       `}</style>
+      <GroqChatWidget />
     </main>
   );
 }

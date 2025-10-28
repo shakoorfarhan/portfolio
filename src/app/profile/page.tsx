@@ -183,6 +183,39 @@ export default function ProfileFormPage() {
     phone: "", // frontend-only
   });
 
+  const sanitizeProjectDraft = (proj: any) => ({
+    title: (proj?.title ?? "").trim(),
+    description: typeof proj?.description === "string" ? proj.description.trim() : "",
+    link: typeof proj?.link === "string" ? proj.link.trim() : "",
+    thumbnail: typeof proj?.thumbnail === "string" ? proj.thumbnail.trim() : "",
+  });
+
+  const serializeProjects = (items: any[]) =>
+    items
+      .map((proj) => ({
+        title: (proj?.title ?? "").trim(),
+        description: (() => {
+          const value = proj?.description;
+          if (typeof value !== "string") return undefined;
+          const trimmed = value.trim();
+          return trimmed.length ? trimmed : undefined;
+        })(),
+        link: (() => {
+          const value = proj?.link;
+          if (typeof value !== "string") return undefined;
+          const trimmed = value.trim();
+          return trimmed.length ? trimmed : undefined;
+        })(),
+        thumbnail: (() => {
+          const value = proj?.thumbnail;
+          if (typeof value !== "string") return undefined;
+          const trimmed = value.trim();
+          return trimmed.length ? trimmed : undefined;
+        })(),
+      }))
+      .filter((proj) => proj.title.length > 0)
+      .slice(0, 5);
+
   const [projects, setProjects] = useState<any[]>([]);
   const [blogs, setBlogs] = useState<any[]>([]);
   const [recommendations, setRecommendations] = useState<any[]>([]);
@@ -264,7 +297,7 @@ export default function ProfileFormPage() {
           phone: result.user.phone || ""
         };
         setForm(next);
-        setProjects(profile.projects || []);
+        setProjects((profile.projects || []).map(sanitizeProjectDraft));
         setBlogs(profile.blogs || []);
         setRecommendations(profile.recommendations || []);
 
@@ -310,8 +343,9 @@ export default function ProfileFormPage() {
     if (!currentProject.title) return alert("Project title is required");
     clearSubmitErrors();
     const updated = [...projects];
-    if (editingProjectIndex !== null) updated[editingProjectIndex] = currentProject;
-    else updated.push(currentProject);
+    const draft = sanitizeProjectDraft(currentProject);
+    if (editingProjectIndex !== null) updated[editingProjectIndex] = draft;
+    else updated.push(draft);
     setProjects(updated.slice(0, 5));
     setShowProjectModal(false);
     setEditingProjectIndex(null);
@@ -418,10 +452,31 @@ export default function ProfileFormPage() {
 
       const payload = {
         ...form,
-        skills: form.skills.split(",").map((s) => s.trim()),
-        projects,
-        blogs,
-        recommendations,
+        skills: form.skills
+          .split(",")
+          .map((s) => s.trim())
+          .filter((s) => s.length > 0),
+        projects: serializeProjects(projects),
+        blogs: blogs
+          .map((blog) => {
+            const url = typeof blog?.url === "string" ? blog.url.trim() : "";
+            return url ? { url } : null;
+          })
+          .filter((blog): blog is { url: string } => blog !== null),
+        recommendations: recommendations
+          .map((rec) => ({
+            authorName: (rec?.authorName ?? "").trim(),
+            authorTitle:
+              typeof rec?.authorTitle === "string" && rec.authorTitle.trim().length > 0
+                ? rec.authorTitle.trim()
+                : undefined,
+            authorImage:
+              typeof rec?.authorImage === "string" && rec.authorImage.trim().length > 0
+                ? rec.authorImage.trim()
+                : undefined,
+            content: (rec?.content ?? "").trim(),
+          }))
+          .filter((rec) => rec.authorName.length > 0 && rec.content.length > 0),
         resumeKey: uploadedResumeKey,
       };
 
@@ -823,7 +878,7 @@ export default function ProfileFormPage() {
                   className={styles.indicatorItem}
                   onClick={() => {
                     setEditingProjectIndex(idx);
-                    setCurrentProject(proj);
+                    setCurrentProject(sanitizeProjectDraft(proj));
                     setShowProjectModal(true);
                   }}
                 >
