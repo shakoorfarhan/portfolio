@@ -259,13 +259,8 @@ export default function UserDashboard() {
     "JobFlow tracks every application, automates follow ups, and keeps your AI documents polished so you stay focused on the conversations that matter.";
   const location = profile?.location;
   const avatar = profile?.avatarUrl || "/profile.png";
-  const fallbackActiveWizards = user.wizards.filter(
-    (wizard) => (wizard.status || "").toLowerCase() !== "completed"
-  ).length;
-
   const trackedJobsCount = user.trackedJobs?.length ?? 0;
   const applicationsCount = data.metrics?.applicationsTracked ?? trackedJobsCount;
-  const activeWizards = data.metrics?.workflowsInMotion ?? fallbackActiveWizards;
   const skillsCount = data.metrics?.skillsSynced ?? (profile?.skills?.length ?? 0);
   const defaultAnalyticsRegions = [
     "Pakistan",
@@ -290,10 +285,6 @@ export default function UserDashboard() {
     {
       label: "Applications tracked",
       value: applicationsCount,
-    },
-    {
-      label: "Workflows in motion",
-      value: activeWizards,
     },
     {
       label: "Skills synced",

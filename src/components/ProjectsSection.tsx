@@ -158,17 +158,6 @@ const ProjectsSection = ({ userProjects = [] }: { userProjects?: UserProject[] }
                 ))}
               </ul>
             </div>
-
-            {openProject.link && (
-              <a
-                href={openProject.link}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={styles.projectDetailLink}
-              >
-                <FaGithub /> Explore repository
-              </a>
-            )}
           </div>
         </Modal>
       )}
