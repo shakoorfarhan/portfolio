@@ -9,18 +9,18 @@ interface BlogEntry {
 
 const fallbackArticles: { title: string; summary: string; link: string; date: string }[] = [
   {
-    title: "Designing Feedback Loops for Hiring Products",
+    title: "Share your published writing",
     summary:
-      "How we used real-time analytics and qualitative insights to shorten the candidate decision cycle.",
-    link: "https://example.com/hiring-feedback",
-    date: "Jan 2025",
+      "Link to posts, talks, or newsletters that show how you think about product, engineering, or the job market. Replace this placeholder with your content.",
+    link: "#",
+    date: "Pending",
   },
   {
-    title: "Scaling Feature Flags in Remote Teams",
+    title: "Add another article or resource",
     summary:
-      "Lessons from migrating to a multi-tenant toggle architecture with zero downtime deployments.",
-    link: "https://example.com/feature-flags",
-    date: "Nov 2024",
+      "Use this slot to surface tutorials, conference talks, or case studies you've authored. Remove this example once you add real links.",
+    link: "#",
+    date: "Pending",
   },
 ];
 

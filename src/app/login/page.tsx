@@ -41,11 +41,24 @@ export default function LoginPage() {
     "Real-time alerts when dream roles match your profile.",
   ];
 
-  const avatarUrls = [
-    "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop&crop=face",
-    "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=100&h=100&fit=crop&crop=face",
-    "https://images.unsplash.com/photo-1488426862026-3ee34a7d66df?w=100&h=100&fit=crop&crop=face",
-  ];
+  const createShowcaseAvatar = (label: string, color: string) => {
+    const initials = label
+      .split(" ")
+      .filter(Boolean)
+      .map((part) => part[0])
+      .join("")
+      .slice(0, 2)
+      .toUpperCase();
+    const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'><rect width='128' height='128' rx='36' fill='${color}'/><text x='50%' y='54%' dominant-baseline='middle' text-anchor='middle' font-size='48' font-weight='600' fill='%23ffffff' font-family='Inter, sans-serif'>${initials}</text></svg>`;
+    return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+  };
+
+  const avatarPalette = ["#2563EB", "#7C3AED", "#0EA5E9"];
+  const avatarDescriptors = ["Product Lead", "Design Partner", "Hiring Ally"];
+  const avatarPlaceholders = avatarDescriptors.map((label, idx) => ({
+    label,
+    src: createShowcaseAvatar(label, avatarPalette[idx % avatarPalette.length]),
+  }));
 
   const {
     register,
@@ -143,11 +156,11 @@ export default function LoginPage() {
 
           <div className={styles.authShowcaseFooter}>
             <div className={styles.authShowcaseAvatarGroup}>
-              {avatarUrls.map((url) => (
+              {avatarPlaceholders.map((avatar) => (
                 <img
-                  key={url}
-                  src={url}
-                  alt="JobFlow member"
+                  key={avatar.label}
+                  src={avatar.src}
+                  alt={`${avatar.label} placeholder`}
                   className={styles.authShowcaseAvatar}
                 />
               ))}

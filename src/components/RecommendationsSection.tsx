@@ -25,18 +25,18 @@ const createInitialsAvatar = (name: string, background: string) => {
 
 const fallbackRecommendations: Recommendation[] = [
   {
-    authorName: "Lena Carter",
-    authorTitle: "Director of Product, Forward",
+    authorName: "Product Mentor",
+    authorTitle: "Sample testimonial placeholder",
     authorImage: null,
     content:
-      "We shipped three releases ahead of schedule thanks to the clarity Alex brought to our roadmap. Their ability to translate complex requirements into actionable increments is unmatched.",
+      "Add a real recommendation here once you collect feedback. Until then, this placeholder shows how testimonials will appear to employers.",
   },
   {
-    authorName: "David Morales",
-    authorTitle: "Head of Engineering, Pulse",
+    authorName: "Hiring Partner",
+    authorTitle: "Sample testimonial placeholder",
     authorImage: null,
     content:
-      "Every collaboration feels like a co-founders sprint. They balance empathy for users with ruthless prioritisation — and always ship with polish.",
+      "Share short quotes that highlight your collaboration style, project outcomes, or interview strengths. Replace this example with your own story.",
   },
 ];
 

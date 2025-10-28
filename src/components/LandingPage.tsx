@@ -104,22 +104,25 @@ const LandingPage = () => {
     },
   ];
 
+  const createPlaceholderAvatar = (initials: string, color: string) => {
+    const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'><rect width='128' height='128' rx='36' fill='${color}'/><text x='50%' y='54%' dominant-baseline='middle' text-anchor='middle' font-size='48' font-weight='600' fill='%23ffffff' font-family='Inter, sans-serif'>${initials}</text></svg>`;
+    return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+  };
+
   const testimonials = [
     {
-      name: "Sarah Chen",
-      role: "Senior Frontend Engineer",
+      name: "Product Coach",
+      role: "Pilot program participant",
       content:
-        "I went from six different trackers to one view. JobFlow kept my follow-ups timely and the outreach templates sounded like me.",
-      avatar:
-        "https://images.unsplash.com/photo-1494790108755-2616b612b786?w=150&h=150&fit=crop&crop=face",
+        "Sample feedback: JobFlow keeps the search organised and makes it easier to prepare thoughtful outreach in minutes.",
+      avatar: createPlaceholderAvatar("PC", "#2563EB"),
     },
     {
-      name: "Marcus Johnson",
-      role: "Product Manager at a Series B fintech",
+      name: "Hiring Partner",
+      role: "Early beta cohort",
       content:
-        "The extension pulls roles in seconds and the dashboard keeps priorities obvious. I spend prep time on interviews instead of admin.",
-      avatar:
-        "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face",
+        "Sample feedback: The workspace provides a clear view of every conversation, so nothing slips through while interviewing.",
+      avatar: createPlaceholderAvatar("HP", "#7C3AED"),
     },
   ];
 

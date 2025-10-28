@@ -70,48 +70,48 @@ export async function GET() {
 
     const defaultProjects = [
       {
-        title: "Atlas Hiring Assistant",
+        title: "Sample Portfolio Case Study",
         description:
-          "Automated workflow that prioritises inbound roles, triggers personalised outreach, and schedules follow-ups.",
-        link: "https://example.com/atlas",
+          "Describe a recent project here. Focus on the problem, the solution you shipped, and the impact it delivered.",
+        link: null,
       },
       {
-        title: "Compass Analytics Hub",
+        title: "Automation Workflow Highlight",
         description:
-          "Self-serve analytics with role-based dashboards that join product, growth, and revenue signals in real time.",
-        link: "https://example.com/compass",
+          "Use this placeholder to explain how you automated a process or improved a workflow. Replace it with your own example.",
+        link: null,
       },
       {
-        title: "Pulse Candidate CRM",
+        title: "Collaboration Story",
         description:
-          "Collaborative hiring CRM featuring ATS sync, scorecards, and playbooks that compress cycle time.",
-        link: "https://example.com/pulse",
+          "Share a brief summary of a cross-team initiative. Mention your role, the partners involved, and the outcome.",
+        link: null,
       },
     ];
 
     const defaultRecommendations = [
       {
-        authorName: "Lena Carter",
-        authorTitle: "Director of Product, Forward",
+        authorName: "Product Mentor",
+        authorTitle: "Sample testimonial placeholder",
         authorImage: null,
         content:
-          "We shipped three releases ahead of schedule thanks to the clarity Alex brought to our roadmap.",
+          "Add a real recommendation from a colleague or manager to replace this example and build credibility.",
       },
       {
-        authorName: "David Morales",
-        authorTitle: "Head of Engineering, Pulse",
+        authorName: "Hiring Partner",
+        authorTitle: "Sample testimonial placeholder",
         authorImage: null,
         content:
-          "They balance empathy for users with ruthless prioritisation — and always ship with polish.",
+          "Once you gather testimonials, they will surface here automatically for employers to review.",
       },
     ];
 
     const defaultBlogs = [
       {
-        url: "https://example.com/hiring-feedback",
+        url: "https://example.com/your-article-link",
       },
       {
-        url: "https://example.com/feature-flags",
+        url: "https://example.com/another-article-link",
       },
     ];
 
