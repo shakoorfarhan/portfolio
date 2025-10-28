@@ -23,11 +23,48 @@ export function SkillsInput({
   value: string[];
   onChange: (skills: string[]) => void;
 }) {
+  const FALLBACK_SKILLS = [
+    "JavaScript",
+    "TypeScript",
+    "React",
+    "Next.js",
+    "Node.js",
+    "HTML",
+    "CSS",
+    "Tailwind CSS",
+    "GraphQL",
+    "REST APIs",
+    "SQL",
+    "PostgreSQL",
+    "MongoDB",
+    "Python",
+    "Java",
+    "Go",
+    "AWS",
+    "Docker",
+    "Kubernetes",
+    "CI/CD",
+    "Testing",
+    "Jest",
+    "Cypress",
+  ];
+
   const loadOptions = async (input: string) => {
-    if (!input) return [];
-    const res = await fetch(`/api/skills?query=${encodeURIComponent(input)}`);
-    const data = await res.json();
-    return data.map((s: string) => ({ label: s, value: s }));
+    const query = input || "";
+    try {
+      const res = await fetch(`/api/skills?query=${encodeURIComponent(query)}`);
+      if (!res.ok) {
+        throw new Error(`Skills request failed: ${res.status}`);
+      }
+      const data = await res.json();
+      return data.map((s: string) => ({ label: s, value: s }));
+    } catch (err) {
+      const lowered = query.toLowerCase();
+      const fallback = FALLBACK_SKILLS.filter((skill) =>
+        lowered ? skill.toLowerCase().includes(lowered) : true
+      );
+      return fallback.slice(0, 20).map((s) => ({ label: s, value: s }));
+    }
   };
 
   return (

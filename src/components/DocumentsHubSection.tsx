@@ -242,71 +242,79 @@ export default function DocumentsHubSection() {
         </div>
       )}
 
-      <div className={styles.documentsList}>
-        {loading ? (
-          Array.from({ length: Math.min(PAGE_SIZE, 3) }).map((_, idx) => (
-            <div key={idx} className={styles.documentCardSkeleton} />
-          ))
-        ) : documents.length === 0 ? (
-          <div className={styles.documentsEmptyState}>
-            <h4>No documents yet</h4>
-            <p>
-              Generate a tailored resume or cover letter with the AI studio, or upload
-              assets from your profile to see them here.
-            </p>
-          </div>
-        ) : (
-          documents.map((doc) => {
-            const icon = ICONS[doc.type] ?? <FaFileAlt />;
-            const label = LABELS[doc.type] ?? "Document";
-            const createdAt = new Date(doc.createdAt);
-            const createdText = createdAt.toLocaleString(undefined, {
-              month: "short",
-              day: "numeric",
-              hour: "2-digit",
-              minute: "2-digit",
-            });
+      <div className={styles.documentsListWrapper}>
+        <div className={styles.documentsList}>
+          {loading && documents.length === 0 ? (
+            Array.from({ length: Math.min(PAGE_SIZE, 2) }).map((_, idx) => (
+              <div key={idx} className={styles.documentCardSkeleton} />
+            ))
+          ) : documents.length === 0 ? (
+            <div className={styles.documentsEmptyState}>
+              <h4>No documents yet</h4>
+              <p>
+                Generate a tailored resume or cover letter with the AI studio, or upload
+                assets from your profile to see them here.
+              </p>
+            </div>
+          ) : (
+            documents.map((doc) => {
+              const icon = ICONS[doc.type] ?? <FaFileAlt />;
+              const label = LABELS[doc.type] ?? "Document";
+              const createdAt = new Date(doc.createdAt);
+              const createdText = createdAt.toLocaleString(undefined, {
+                month: "short",
+                day: "numeric",
+                hour: "2-digit",
+                minute: "2-digit",
+              });
 
-            return (
-              <article key={doc.id} className={styles.documentCard}>
-                <div className={styles.documentCardHeader}>
-                  <span className={styles.documentTypeBadge}>
-                    {icon} {label}
-                  </span>
-                  <span className={styles.documentTimestamp}>{createdText}</span>
-                </div>
-                <div className={styles.documentCardBody}>
-                  <h4>{doc.fileName}</h4>
-                  {(doc.jobTitle || doc.jobCompany) && (
-                    <p>
-                      {doc.jobTitle && <strong>{doc.jobTitle}</strong>}
-                      {doc.jobTitle && doc.jobCompany && " · "}
-                      {doc.jobCompany}
-                    </p>
-                  )}
-                  {doc.jobUrl && (
+              return (
+                <article key={doc.id} className={styles.documentCard}>
+                  <div className={styles.documentCardHeader}>
+                    <span className={styles.documentTypeBadge}>
+                      {icon} {label}
+                    </span>
+                    <span className={styles.documentTimestamp}>{createdText}</span>
+                  </div>
+                  <div className={styles.documentCardBody}>
+                    <h4>{doc.fileName}</h4>
+                    {(doc.jobTitle || doc.jobCompany) && (
+                      <p>
+                        {doc.jobTitle && <strong>{doc.jobTitle}</strong>}
+                        {doc.jobTitle && doc.jobCompany && " · "}
+                        {doc.jobCompany}
+                      </p>
+                    )}
+                    {doc.jobUrl && (
+                      <button
+                        type="button"
+                        className={styles.documentJobLink}
+                        onClick={() => window.open(doc.jobUrl!, "_blank")}
+                      >
+                        View job posting <FaExternalLinkAlt />
+                      </button>
+                    )}
+                  </div>
+                  <div className={styles.documentCardActions}>
                     <button
                       type="button"
-                      className={styles.documentJobLink}
-                      onClick={() => window.open(doc.jobUrl!, "_blank")}
+                      className={styles.documentViewButton}
+                      onClick={() => handleView(doc.id)}
                     >
-                      View job posting <FaExternalLinkAlt />
+                      Open document
                     </button>
-                  )}
-                </div>
-                <div className={styles.documentCardActions}>
-                  <button
-                    type="button"
-                    className={styles.documentViewButton}
-                    onClick={() => handleView(doc.id)}
-                  >
-                    Open document
-                  </button>
-                  <span className={styles.documentMeta}>{doc.source}</span>
-                </div>
-              </article>
-            );
-          })
+                    <span className={styles.documentMeta}>{doc.source}</span>
+                  </div>
+                </article>
+              );
+            })
+          )}
+        </div>
+        {loading && documents.length > 0 && (
+          <div className={styles.documentsLoadingOverlay}>
+            <span className={styles.documentsLoadingSpinner} />
+            Refreshing…
+          </div>
         )}
       </div>
 
