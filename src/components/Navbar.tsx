@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import { FaRocket, FaUser, FaSignOutAlt, FaBars, FaTimes } from "react-icons/fa";
+import { FaRocket, FaUser, FaSignOutAlt, FaBars, FaTimes, FaEye } from "react-icons/fa";
 import styles from "../styles/Portfolio.module.css";
 
 const Navbar = () => {
@@ -18,6 +18,17 @@ const Navbar = () => {
     }
   };
 
+  const anchorLinks = [
+    { label: "Skills", href: "#skills" },
+    { label: "Projects", href: "#projects" },
+    { label: "Jobs", href: "#application-tracker" },
+    { label: "Analytics", href: "#analytics" },
+    { label: "API Token", href: "#api-token" },
+    { label: "Recommendations", href: "#recommendations" },
+    { label: "Blog & Articles", href: "#blog" },
+    { label: "Contact", href: "#contact" },
+  ];
+
   return (
     <nav className={styles.navbar} style={{ position: 'fixed', top: 0, left: 0, right: 0, zIndex: 1000 }}>
       <div className={styles.navContainer}>
@@ -30,12 +41,31 @@ const Navbar = () => {
           JobFlow
         </div>
         <div className={styles.navLinks}>
-          <a href="#skills" className={styles.navLink}>Skills</a>
-          <a href="#projects" className={styles.navLink}>Projects</a>
-          <a href="#application-tracker" className={styles.navLink}>Jobs</a>
-          <a href="#recommendations" className={styles.navLink}>Recommendations</a>
-          <a href="#blog" className={styles.navLink}>Blog & Articles</a>
-          <a href="#contact" className={styles.navLink}>Contact</a>
+          {anchorLinks.map(({ href, label }) => (
+            <a key={href} href={href} className={styles.navLink}>
+              {label}
+            </a>
+          ))}
+        </div>
+        <div className={`${styles.navButtonsDesktop} ${styles.navButtons}`}>
+          <button
+            onClick={() => router.push("/portfolio/preview")}
+            className={styles.previewBtn}
+          >
+            <FaEye style={{ marginRight: "0.5rem" }} />
+            Portfolio
+          </button>
+          <button
+            onClick={() => router.push("/profile")}
+            className={styles.loginBtn}
+          >
+            <FaUser style={{ marginRight: "0.5rem" }} />
+            Profile
+          </button>
+          <button onClick={handleLogout} className={styles.signupBtn}>
+            <FaSignOutAlt style={{ marginRight: "0.5rem" }} />
+            Logout
+          </button>
         </div>
         <div className={`${styles.navMenu} ${isMenuOpen ? styles.navMenuOpen : ''}`}>
           <a
@@ -48,8 +78,35 @@ const Navbar = () => {
           >
             Dashboard
           </a>
-          
+          <a
+            href="/portfolio/preview"
+            className={styles.navLink}
+            onClick={() => setIsMenuOpen(false)}
+          >
+            Preview Portfolio
+          </a>
+          {anchorLinks.map(({ href, label }) => (
+            <a
+              key={href}
+              href={href}
+              className={styles.navLink}
+              onClick={() => setIsMenuOpen(false)}
+            >
+              {label}
+            </a>
+          ))}
+
           <div className={styles.navButtons}>
+            <button
+              onClick={() => {
+                router.push("/portfolio/preview");
+                setIsMenuOpen(false);
+              }}
+              className={styles.previewBtn}
+            >
+              <FaEye style={{ marginRight: "0.5rem" }} />
+              Preview Portfolio
+            </button>
             <button
               onClick={() => router.push("/profile")}
               className={styles.loginBtn}

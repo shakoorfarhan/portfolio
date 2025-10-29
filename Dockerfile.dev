@@ -1,0 +1,24 @@
+FROM node:20-alpine
+WORKDIR /app
+
+# install system deps
+RUN apk add --no-cache openssl
+
+# install deps
+COPY package*.json ./
+
+# prevent puppeteer from downloading Chrome during build
+ENV PUPPETEER_SKIP_DOWNLOAD=true
+
+RUN npm install
+
+# copy code (rest will be mounted anyway)
+COPY prisma ./prisma
+ENV DEBUG="*"
+RUN npx prisma generate --schema=./prisma/schema.prisma
+
+# expose dev port
+EXPOSE 3000
+
+# default command
+CMD ["npm", "run", "dev"]

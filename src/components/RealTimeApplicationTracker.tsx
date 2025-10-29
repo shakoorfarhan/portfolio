@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { FaSearch, FaClock, FaMapMarkerAlt, FaBuilding, FaCalendarAlt, FaEnvelope, FaCheckCircle, FaTimesCircle, FaHourglassHalf, FaEye, FaEdit, FaTrash } from 'react-icons/fa';
 import styles from '../styles/Portfolio.module.css';
+import Modal from './Modal';
 
 interface JobPosting {
   id: string;
@@ -385,104 +386,111 @@ const RealTimeApplicationTracker = () => {
 
       {/* Application Modal */}
       {showApplicationModal && selectedJob && (
-        <div className={styles.modalOverlay}>
-          <div className={styles.modal}>
-            <div className={styles.modalHeader}>
-              <h3>Apply to {selectedJob.title}</h3>
-              <button onClick={() => setShowApplicationModal(false)} className={styles.closeButton}>
-                ×
-              </button>
+        <Modal
+          onClose={() => setShowApplicationModal(false)}
+          title={`Apply to ${selectedJob.title}`}
+          hideActions
+          variant="wide"
+        >
+          <div className={styles.modalStack}>
+            <div className={styles.modalSummaryBox}>
+              <h4>{selectedJob.company}</h4>
+              <p>{selectedJob.location} · {selectedJob.type}</p>
             </div>
-            <div className={styles.modalBody}>
-              <div className={styles.jobInfo}>
-                <p><strong>Company:</strong> {selectedJob.company}</p>
-                <p><strong>Location:</strong> {selectedJob.location}</p>
-                <p><strong>Type:</strong> {selectedJob.type}</p>
-              </div>
-              <div className={styles.formGroup}>
-                <label>Cover Letter (Optional)</label>
-                <textarea
-                  value={coverLetter}
-                  onChange={(e) => setCoverLetter(e.target.value)}
-                  placeholder="Write a cover letter..."
-                  className={styles.textarea}
-                  rows={4}
-                />
-              </div>
-              <div className={styles.formGroup}>
-                <label>Notes (Optional)</label>
-                <textarea
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
-                  placeholder="Add any notes..."
-                  className={styles.textarea}
-                  rows={2}
-                />
-              </div>
+
+            <div className={styles.formGroup}>
+              <label>Cover Letter (optional)</label>
+              <textarea
+                value={coverLetter}
+                onChange={(e) => setCoverLetter(e.target.value)}
+                placeholder="Write a cover letter..."
+                className={styles.textarea}
+                rows={4}
+              />
             </div>
-            <div className={styles.modalFooter}>
-              <button onClick={() => setShowApplicationModal(false)} className={styles.cancelButton}>
+
+            <div className={styles.formGroup}>
+              <label>Notes (optional)</label>
+              <textarea
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                placeholder="Add any notes..."
+                className={styles.textarea}
+                rows={3}
+              />
+            </div>
+
+            <div className={styles.modalActionRow}>
+              <button
+                onClick={() => setShowApplicationModal(false)}
+                className={styles.secondaryButton}
+                type="button"
+              >
                 Cancel
               </button>
               <button
                 onClick={() => applyToJob(selectedJob)}
                 disabled={applying === selectedJob.id}
-                className={styles.submitButton}
+                className={styles.primaryButton}
+                type="button"
               >
                 {applying === selectedJob.id ? 'Applying...' : 'Apply Now'}
               </button>
             </div>
           </div>
-        </div>
+        </Modal>
       )}
 
       {/* Edit Application Modal */}
       {showEditModal && editingApplication && (
-        <div className={styles.modalOverlay}>
-          <div className={styles.modal}>
-            <div className={styles.modalHeader}>
-              <h3>Update Application Status</h3>
-              <button onClick={() => setShowEditModal(false)} className={styles.closeButton}>
-                ×
-              </button>
+        <Modal
+          onClose={() => setShowEditModal(false)}
+          title="Update Application Status"
+          hideActions
+        >
+          <div className={styles.modalStack}>
+            <div className={styles.modalSummaryBox}>
+              <h4>{editingApplication.jobPosting.title}</h4>
+              <p>{editingApplication.jobPosting.company}</p>
             </div>
-            <div className={styles.modalBody}>
-              <div className={styles.jobInfo}>
-                <p><strong>Job:</strong> {editingApplication.jobPosting.title}</p>
-                <p><strong>Company:</strong> {editingApplication.jobPosting.company}</p>
-              </div>
-              <div className={styles.formGroup}>
-                <label>Status</label>
-                <select
-                  value={editingApplication.status}
-                  onChange={(e) => setEditingApplication({
-                    ...editingApplication,
-                    status: e.target.value
-                  })}
-                  className={styles.searchSelect}
-                >
-                  <option value="applied">Applied</option>
-                  <option value="interviewing">Interviewing</option>
-                  <option value="accepted">Accepted</option>
-                  <option value="rejected">Rejected</option>
-                </select>
-              </div>
-              <div className={styles.formGroup}>
-                <label>Notes</label>
-                <textarea
-                  value={editingApplication.notes || ''}
-                  onChange={(e) => setEditingApplication({
-                    ...editingApplication,
-                    notes: e.target.value
-                  })}
-                  placeholder="Add any notes about this application..."
-                  className={styles.textarea}
-                  rows={3}
-                />
-              </div>
+
+            <div className={styles.formGroup}>
+              <label>Status</label>
+              <select
+                value={editingApplication.status}
+                onChange={(e) => setEditingApplication({
+                  ...editingApplication,
+                  status: e.target.value,
+                })}
+                className={styles.modalSelect}
+              >
+                <option value="applied">Applied</option>
+                <option value="interviewing">Interviewing</option>
+                <option value="accepted">Accepted</option>
+                <option value="rejected">Rejected</option>
+              </select>
             </div>
-            <div className={styles.modalFooter}>
-              <button onClick={() => setShowEditModal(false)} className={styles.cancelButton}>
+
+            <div className={styles.formGroup}>
+              <label>Notes</label>
+              <textarea
+                value={editingApplication.notes || ''}
+                onChange={(e) => setEditingApplication({
+                  ...editingApplication,
+                  notes: e.target.value,
+                })}
+                placeholder="Add any notes about this application..."
+                className={styles.textarea}
+                rows={3}
+              />
+            </div>
+
+            <div className={styles.modalActionRow}>
+              <button
+                onClick={() => setShowEditModal(false)}
+                className={styles.secondaryButton}
+                type="button"
+              >
                 Cancel
               </button>
               <button
@@ -491,13 +499,14 @@ const RealTimeApplicationTracker = () => {
                   editingApplication.status,
                   editingApplication.notes
                 )}
-                className={styles.submitButton}
+                className={styles.primaryButton}
+                type="button"
               >
                 Update Status
               </button>
             </div>
           </div>
-        </div>
+        </Modal>
       )}
     </section>
   );

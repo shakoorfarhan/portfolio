@@ -32,7 +32,7 @@ services:
   web:
     build:
       context: .
-      dockerfile: Dockerfile
+      dockerfile: Dockerfile # use dev file
     container_name: portfolio_web
     depends_on:
       db:
@@ -45,8 +45,14 @@ services:
       REDIS_URL: redis://redis:6379
     ports:
       - "3000:3000"
+    # volumes:
+    #   - .:/app                # mount local code
+    #   - /app/node_modules     # preserve container deps
+    # command: npm run dev      # hot reload
     restart: unless-stopped
 
 volumes:
   postgres_data:
-  redis_data:
+  # redis_data:
+
+

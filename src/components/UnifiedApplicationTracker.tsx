@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   FaCheckCircle,
   FaTimesCircle,
@@ -11,6 +11,7 @@ import {
 } from "react-icons/fa";
 import styles from "../styles/Portfolio.module.css";
 import JobCard from "./JobCard";
+import Modal from "./Modal";
 
 interface JobPosting {
   id: string;
@@ -55,9 +56,25 @@ interface TrackedJob {
   jobUrl: string;
   status: string; // e.g. "applied", "apply_clicked", "interviewing"
   createdAt: string;
+  jobPosting?: {
+    location?: string;
+  };
 }
 
-const UnifiedApplicationTracker = () => {
+interface UnifiedApplicationTrackerProps {
+  userSkills: string[];
+  resumeKey?: string | null;
+}
+
+interface JobCacheEntry {
+  jobs: JobPosting[];
+  expiresAt: number;
+}
+
+const UnifiedApplicationTracker = ({
+  userSkills,
+  resumeKey
+}: UnifiedApplicationTrackerProps) => {
   // Search states
   const [searchQuery, setSearchQuery] = useState("");
   const [timeFilter, setTimeFilter] = useState("all");
@@ -97,6 +114,31 @@ const UnifiedApplicationTracker = () => {
   const [filterStartDate, setFilterStartDate] = useState("");
   const [filterEndDate, setFilterEndDate] = useState("");
 
+  const [matchScores, setMatchScores] = useState<
+    Record<string, { score: number; improvement?: string }>
+  >({});
+  const [resumeText, setResumeText] = useState<string | null>(null);
+  const jobsCacheRef = useRef<Record<string, JobCacheEntry>>({});
+  const JOB_CACHE_TTL_MS = 1000 * 60 * 5;
+
+  useEffect(() => {
+    async function fetchResumeText() {
+      if (!resumeKey) return;
+      try {
+        const res = await fetch("/api/resume/text", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ key: resumeKey }),
+        });
+        const data = await res.json();
+        if (data.text) setResumeText(data.text);
+      } catch (err) {
+        console.error("Failed to extract resume text:", err);
+      }
+    }
+    fetchResumeText();
+  }, [resumeKey]);
+
   // Reset pagination on filter change
   useEffect(() => {
     setAppPage(1);
@@ -131,22 +173,45 @@ const UnifiedApplicationTracker = () => {
   };
 
   const searchJobs = async () => {
+    const params = new URLSearchParams({
+      q: searchQuery,
+      time: timeFilter,
+      location,
+      type: jobType,
+    });
+    if (timeFilter === "custom") {
+      if (startDate) params.append("startDate", startDate);
+      if (endDate) params.append("endDate", endDate);
+    }
+    params.append("page", searchPage.toString());
+
+    // prune expired cache entries
+    const now = Date.now();
+    Object.entries(jobsCacheRef.current).forEach(([key, entry]) => {
+      if (entry.expiresAt <= now) {
+        delete jobsCacheRef.current[key];
+      }
+    });
+
+    const cacheKey = params.toString();
+    const cached = jobsCacheRef.current[cacheKey];
+    if (cached && cached.expiresAt > now) {
+      setJobs(cached.jobs);
+      setLoading(false);
+      return;
+    }
+
     setLoading(true);
     try {
-      const params = new URLSearchParams({
-        q: searchQuery,
-        time: timeFilter,
-        location,
-        type: jobType,
-      });
-      if (timeFilter === "custom") {
-        if (startDate) params.append("startDate", startDate);
-        if (endDate) params.append("endDate", endDate);
-      }
       const res = await fetch(`/api/search?${params}`);
       if (res.ok) {
         const data = await res.json();
-        setJobs(data.jobs || []);
+        const jobResults = data.jobs || [];
+        setJobs(jobResults);
+        jobsCacheRef.current[cacheKey] = {
+          jobs: jobResults,
+          expiresAt: Date.now() + JOB_CACHE_TTL_MS,
+        };
       }
     } catch (err) {
       console.error("Job search failed:", err);
@@ -154,6 +219,53 @@ const UnifiedApplicationTracker = () => {
       setLoading(false);
     }
   };
+
+  /** -----------------------------
+   * Compute Match Scores in Parallel
+   * ----------------------------- */
+  useEffect(() => {
+    async function computeMatchScores() {
+      if (!resumeText || !userSkills.length || jobs.length === 0) return;
+
+      const newScores: Record<string, { score: number; improvement?: string }> = {};
+      let res: Response | null = null;
+      await Promise.all(
+        jobs.map(async (job) => {
+          try {
+            for (let attempt = 0; attempt < 3; attempt++) {
+
+              res = await fetch("/api/match-score", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                jobDescription: job.description,
+                jobSkills: job.requirements,
+                userSkills,
+                resumeText,
+              }),
+            });
+             if (res.status === 429) await new Promise(r => setTimeout(r, 2 ** attempt * 5000));
+  else break;
+}
+            const data = await res?.json();
+            if (typeof data.matchScore === "number") {
+              newScores[job.id] = {
+                score: data.matchScore,
+                improvement: data.improvementTips || "",
+              };
+            }
+          } catch (err) {
+            console.error("Failed to calculate match score:", err);
+          }
+        })
+      );
+
+      setMatchScores(newScores);
+    }
+
+    computeMatchScores();
+  }, [jobs, resumeText, userSkills]);
+
 
   // ---- FILTERED JOBS ----
   const filteredTrackedJobs = [...trackedJobs]
@@ -215,7 +327,7 @@ const UnifiedApplicationTracker = () => {
                 className={styles.searchInput}
               />
 
-              {/* ✅ restored time filter */}
+              {/* restored time filter */}
               <select
                 value={timeFilter}
                 onChange={(e) => setTimeFilter(e.target.value)}
@@ -257,11 +369,15 @@ const UnifiedApplicationTracker = () => {
 
             {jobs.length > 0 && (
               <div className={styles.jobsGrid}>
-                {jobs
-                  .slice((searchPage - 1) * itemsPerPage, searchPage * itemsPerPage)
-                  .map((job) => (
-                    <JobCard key={job.id} {...job} status={job.applicationStatus} />
-                  ))}
+            {jobs.map((job) => (
+              <JobCard
+                key={job.id || job.title} // fallback for safety
+                {...job}
+                initialRegion={location}
+                matchScore={matchScores[job.id]?.score}
+                improvementTips={matchScores[job.id]?.improvement}
+              />
+            ))}
 
                 <div className={styles.paginationControls}>
                   <button
@@ -299,7 +415,12 @@ const UnifiedApplicationTracker = () => {
 
             {/* Header row */}
             <div className={styles.applicationsHeader}>
-              <h3>Your Applications ({trackedJobs.length})</h3>
+              <h3>
+                Your Applications ({filteredTrackedJobs.length}
+                {trackedJobs.length !== filteredTrackedJobs.length
+                  ? ` of ${trackedJobs.length}`
+                  : ""})
+              </h3>
               <button onClick={loadApplications} className={styles.refreshButton}>
                 Refresh
               </button>
@@ -374,6 +495,7 @@ const UnifiedApplicationTracker = () => {
                       <JobCard
                         title={job.jobTitle}
                         company={job.company}
+                        location={job.jobPosting?.location}
                         createdAt={job.createdAt}
                         url={job.jobUrl}
                         status={job.status}
@@ -386,6 +508,7 @@ const UnifiedApplicationTracker = () => {
                                 ? "In Interview Process"
                                 : ""
                         }
+                        initialRegion={job.jobPosting?.location}
                       />
                     </div>
                   ))
@@ -425,15 +548,24 @@ const UnifiedApplicationTracker = () => {
 
       </div>
       {showExternalModal && activeExternalJob && (
-        <div className={styles.modalBackdrop} onClick={() => setShowExternalModal(false)}>
-          <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
-            <h3>Update External Job Status</h3>
-            <p>
-              <strong>{activeExternalJob.jobTitle}</strong><br />
-              {activeExternalJob.company}
-            </p>
+        <Modal
+          title="Update External Job"
+          onClose={() => {
+            setShowExternalModal(false);
+            setActiveExternalJob(null);
+          }}
+          hideActions
+          variant="narrow"
+        >
+          <div className={styles.modalStack}>
+            <div className={styles.modalSummaryBox}>
+              <h4>{activeExternalJob.jobTitle}</h4>
+              <p>{activeExternalJob.company}</p>
+            </div>
 
-            <label htmlFor="statusSelect">Status:</label>
+            <label htmlFor="statusSelect" className={styles.modalLabel}>
+              Status
+            </label>
             <select
               id="statusSelect"
               value={activeExternalJob.status || "apply_clicked"}
@@ -443,7 +575,7 @@ const UnifiedApplicationTracker = () => {
                   status: e.target.value,
                 })
               }
-              className={styles.searchSelect}
+              className={styles.modalSelect}
             >
               <option value="applied">Applied</option>
               <option value="interviewing">Interviewing</option>
@@ -451,38 +583,43 @@ const UnifiedApplicationTracker = () => {
               <option value="rejected">Rejected</option>
             </select>
 
-            <div className={styles.modalActions}>
+            <div className={styles.modalActionRow}>
               <button
-                className={styles.saveButton}
+                className={styles.secondaryButton}
+                type="button"
+                onClick={() => {
+                  setShowExternalModal(false);
+                  setActiveExternalJob(null);
+                }}
+              >
+                Cancel
+              </button>
+              <button
+                className={styles.primaryButton}
+                type="button"
                 onClick={async () => {
                   try {
                     await fetch("/api/job-status/update", {
                       method: "POST",
                       headers: { "Content-Type": "application/json" },
                       body: JSON.stringify({
-                        jobId: activeExternalJob.id,       // backend expects this
-                        status: activeExternalJob.status,  // and this
+                        jobId: activeExternalJob.id,
+                        status: activeExternalJob.status,
                       }),
                     });
                     setShowExternalModal(false);
                     setActiveExternalJob(null);
-                    setTimeout(loadApplications, 3000);
+                    setTimeout(loadApplications, 1500);
                   } catch (err) {
                     console.error("Failed to update external job:", err);
                   }
                 }}
               >
-                Save
-              </button>
-              <button
-                className={styles.cancelButton}
-                onClick={() => setShowExternalModal(false)}
-              >
-                Cancel
+                Save Status
               </button>
             </div>
           </div>
-        </div>
+        </Modal>
       )}
     </section>
   );

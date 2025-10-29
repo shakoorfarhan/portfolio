@@ -1,15 +1,16 @@
 "use client";
 
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useEffect } from "react";
+import Link from "next/link";
 import { FaDownload, FaEye } from "react-icons/fa";
 import styles from "../styles/Portfolio.module.css";
 import { FaFilePdf } from "react-icons/fa";
+import Modal from "./Modal";
 
 const ResumeSection = ({ resumeKey }: { resumeKey: string | null }) => {
   const [showModal, setShowModal] = useState(false);
   const [resumeUrl, setResumeUrl] = useState<string | null>(null);
-  const modalRef = useRef<HTMLDivElement>(null);
-  const bustedUrl = `${resumeUrl}${resumeUrl?.includes("?") ? "&" : "?"}`;
+
   // Fetch signed URL whenever resumeKey changes
   useEffect(() => {
     async function fetchUrl() {
@@ -26,6 +27,7 @@ const ResumeSection = ({ resumeKey }: { resumeKey: string | null }) => {
   }, [resumeKey]);
 
   const handlePreview = async () => {
+    if (!resumeKey) return;
     const res = await fetch("/api/resume/view", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -38,74 +40,75 @@ const ResumeSection = ({ resumeKey }: { resumeKey: string | null }) => {
     }
   };
 
-  // Close modal when clicking outside
-  useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (modalRef.current && !modalRef.current.contains(event.target as Node)) {
-        setShowModal(false);
-      }
-    }
-    if (showModal) {
-      document.addEventListener("mousedown", handleClickOutside);
-    }
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, [showModal]);
-
-  if (!resumeKey) {
-    return <p>No resume uploaded yet.</p>;
-  }
-
   return (
-    <section id="resume" className={styles.section}>
-      <h2 className={styles.sectionTitle}>Resume</h2>
-      <p>My professional resume with ATS-optimized formatting and modern design.</p>
-
-      {resumeUrl && (
-        <div style={{ display: "flex", alignItems: "center", gap: "2rem", marginTop: "1.5rem" }}>
-          {/* Preview Thumbnail */}
-          <a href={resumeUrl} download className={styles.iconLink}>
-            <FaDownload size={20} style={{ marginRight: "0.5rem" }} /> Download Resume
-          </a>
-
-          {/* Preview Button */}
-          <div
-            style={{
-              width: 80,
-              height: 100,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              border: "1px solid #eee",
-              borderRadius: 8,
-              boxShadow: "0 2px 8px rgba(0,0,0,0.07)",
-              cursor: "pointer",
-            }}
-            onClick={handlePreview}
-          >
-            <FaFilePdf size={36} color="red" />
-          </div>
+    <div className={styles.resumeCard}>
+      <div className={styles.resumeHeader}>
+        <span className={styles.resumeIcon}>
+          <FaFilePdf />
+        </span>
+        <div>
+          <h3 className={styles.resumeTitle}>Resume</h3>
+          <p className={styles.resumeDescription}>
+            The same resume you uploaded—ready to download or preview before sharing.
+          </p>
         </div>
-      )
-      }
+      </div>
 
-      {/* Modal Preview */}
-      {
-        showModal && resumeUrl && (
-          <div className={styles.modalOverlay}>
-            <div className={styles.modalContent} ref={modalRef}>
-              <embed
-                src={`${resumeUrl}#toolbar=0&navpanes=0&scrollbar=1`}
-                type="application/pdf"
-                width="100%"
-                height="600px"
-              />
-            </div>
+      {resumeKey ? (
+        <>
+          <div className={styles.resumeMeta}>
+            <span className={styles.resumeBadge}>PDF · Uploaded by you</span>
+            {!resumeUrl && (
+              <span className={styles.resumeBadgeMuted}>Preparing secure link…</span>
+            )}
           </div>
-        )
-      }
-    </section >
+
+          <div className={styles.resumeActions}>
+            <button
+              onClick={() => resumeUrl && window.open(resumeUrl, "_blank")}
+              className={styles.resumePrimaryButton}
+              type="button"
+              disabled={!resumeUrl}
+            >
+              <FaDownload /> Download PDF
+            </button>
+            <button
+              onClick={handlePreview}
+              className={styles.resumeSecondaryButton}
+              type="button"
+              disabled={!resumeUrl}
+            >
+              <FaEye /> Preview inline
+            </button>
+          </div>
+        </>
+      ) : (
+        <div className={styles.resumeEmpty}>
+          <p>
+            No resume has been uploaded yet. Head to your profile to add a default resume
+            and unlock AI tailoring across the dashboard.
+          </p>
+          <Link href="/profile" className={styles.resumeLinkButton}>
+            Go to profile
+          </Link>
+        </div>
+      )}
+
+      {showModal && resumeUrl && (
+        <Modal
+          title="Resume Preview"
+          onClose={() => setShowModal(false)}
+          hideActions
+          variant="wide"
+        >
+          <iframe
+            src={`${resumeUrl}#toolbar=0&navpanes=0&scrollbar=1`}
+            title="Resume preview"
+            className={styles.resumePreviewFrame}
+          />
+        </Modal>
+      )}
+    </div>
   );
 };
 

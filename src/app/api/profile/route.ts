@@ -1,7 +1,81 @@
 import { NextResponse } from "next/server";
+import { z } from "zod";
 import { db } from "@/lib/db";
 import { getSession } from "@/lib/session";
 import { withCORS } from "@/lib/cors";
+import { createErrorResponse, parseRequestBody } from "@/lib/api-response";
+import { invalidateUserSnapshots } from "@/lib/cache";
+
+const phoneRegex =
+  /^(\+?\d{1,3})?[-.\s]?\(?\d{1,4}\)?[-.\s]?\d{2,5}[-.\s]?\d{2,6}$/;
+
+const optionalHttpUrl = (message: string) =>
+  z
+    .string()
+    .trim()
+    .optional()
+    .refine((val) => !val || /^https?:\/\//i.test(val), { message });
+
+const projectSchema = z.object({
+  title: z.string().trim().min(1, "Project title is required"),
+  description: z.string().trim().optional(),
+  link: optionalHttpUrl("Project link must start with http:// or https://"),
+  thumbnail: optionalHttpUrl(
+    "Project thumbnail must start with http:// or https://"
+  ),
+});
+
+const blogSchema = z.object({
+  url: z.string().trim().url("Please enter a valid blog URL"),
+});
+
+const recommendationSchema = z.object({
+  authorName: z.string().trim().min(1, "Author name is required"),
+  authorTitle: z.string().trim().optional(),
+  authorImage: optionalHttpUrl(
+    "Recommendation image must start with http:// or https://"
+  ),
+  content: z.string().trim().min(1, "Recommendation content is required"),
+});
+
+const profileSchema = z.object({
+  avatarUrl: optionalHttpUrl("Avatar URL must start with http:// or https://"),
+  headline: z.string().trim().min(1, "Name / Headline is required"),
+  summary: z.string().trim().optional(),
+  location: z.string().trim().optional(),
+  linkedinUrl: optionalHttpUrl("LinkedIn URL must start with http:// or https://"),
+  githubUrl: optionalHttpUrl("GitHub URL must start with http:// or https://"),
+  portfolioUrl: optionalHttpUrl(
+    "Portfolio URL must start with http:// or https://"
+  ),
+  skills: z
+    .array(z.string().trim().min(1, "Skill cannot be empty"))
+    .min(4, "At least 4 skills required"),
+  projects: z
+    .array(projectSchema)
+    .max(5, "You can add up to 5 projects")
+    .optional()
+    .default([]),
+  blogs: z
+    .array(blogSchema)
+    .max(5, "You can save up to 5 blog links")
+    .optional()
+    .default([]),
+  recommendations: z
+    .array(recommendationSchema)
+    .max(5, "You can add up to 5 recommendations")
+    .optional()
+    .default([]),
+  resumeKey: z.string().trim().nullable().optional(),
+  phone: z
+    .string()
+    .trim()
+    .min(1, "Phone number is required")
+    .regex(phoneRegex, "Invalid phone number format"),
+  email: z.string().email("Invalid email format"),
+});
+
+type ProfilePayload = z.infer<typeof profileSchema>;
 
 export async function OPTIONS() {
   return withCORS(new Response(null, { status: 204 }));
@@ -11,10 +85,16 @@ export async function POST(req: Request) {
   try {
     const sess = await getSession();
     if (!sess?.userId) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      return withCORS(
+        createErrorResponse(401, "Unauthorized", { code: "unauthorized" })
+      );
     }
 
-    const body = await req.json();
+    const parsed = await parseRequestBody(req, profileSchema);
+    if (!parsed.success) {
+      return withCORS(parsed.response);
+    }
+
     const {
       avatarUrl,
       headline,
@@ -24,25 +104,43 @@ export async function POST(req: Request) {
       githubUrl,
       portfolioUrl,
       skills,
-      projects = [],
-      blogs = [],
-      recommendations = [],
+      projects,
+      blogs,
+      recommendations,
       resumeKey,
-      phone, 
-    } = body;
+      phone,
+      email,
+    }: ProfilePayload = parsed.data;
 
-    // Normalize skills input
-    const skillsArray = Array.isArray(skills)
-      ? skills
-      : typeof skills === "string"
-        ? skills.split(",").map((s) => s.trim()).filter(Boolean)
-        : [];
+    // Ensure email uniqueness if it is being updated
+    const normalizedEmail = email.trim().toLowerCase();
+    const existingUserWithEmail = await db.user.findFirst({
+      where: {
+        email: normalizedEmail,
+        NOT: { id: sess.userId },
+      },
+      select: { id: true },
+    });
+
+    if (existingUserWithEmail) {
+      return withCORS(
+        createErrorResponse(409, "Email already in use", {
+          code: "email_conflict",
+          details: {
+            fieldErrors: {
+              email: ["That email address is already connected to another account."],
+            },
+          },
+        })
+      );
+    }
 
     // --- Step 1: Update user info (phone etc.) ---
     await db.user.update({
       where: { id: sess.userId },
       data: {
-        phone: phone || null, // now phone will be saved in User
+        phone: phone || null,
+        email: normalizedEmail,
       },
     });
 
@@ -74,54 +172,57 @@ export async function POST(req: Request) {
     const updatedProfile = await db.userProfile.update({
       where: { userId: sess.userId },
       data: {
-        avatarUrl,
+        avatarUrl: avatarUrl || null,
         headline,
         summary,
         location,
-        linkedinUrl,
-        githubUrl,
-        portfolioUrl,
-        skills: skillsArray,
+        linkedinUrl: linkedinUrl || null,
+        githubUrl: githubUrl || null,
+        portfolioUrl: portfolioUrl || null,
+        skills,
         defaultResumeId: resumeId ?? undefined,
+        email: normalizedEmail,
       },
     });
 
     // --- Step 5: Replace related items (projects, blogs, etc.) ---
+    await db.project.deleteMany({ where: { profileId: updatedProfile.id } });
     if (projects.length) {
-      await db.project.deleteMany({ where: { profileId: updatedProfile.id } });
       await db.project.createMany({
-        data: projects.slice(0, 5).map((p: any) => ({
+        data: projects.map((p) => ({
           profileId: updatedProfile.id,
           title: p.title,
-          description: p.description,
-          link: p.link,
-          thumbnail: p.thumbnail,
+          description: p.description?.trim() || null,
+          link: p.link?.trim() || null,
+          thumbnail: p.thumbnail?.trim() || null,
         })),
       });
     }
 
+    await db.blog.deleteMany({ where: { profileId: updatedProfile.id } });
     if (blogs.length) {
-      await db.blog.deleteMany({ where: { profileId: updatedProfile.id } });
       await db.blog.createMany({
-        data: blogs.slice(0, 5).map((b: any) => ({
+        data: blogs.map((b) => ({
           profileId: updatedProfile.id,
-          url: b.url,
+          url: b.url.trim(),
         })),
       });
     }
 
+    await db.recommendation.deleteMany({ where: { profileId: updatedProfile.id } });
     if (recommendations.length) {
-      await db.recommendation.deleteMany({ where: { profileId: updatedProfile.id } });
       await db.recommendation.createMany({
-        data: recommendations.slice(0, 5).map((r: any) => ({
+        data: recommendations.map((r) => ({
           profileId: updatedProfile.id,
           authorName: r.authorName,
-          authorTitle: r.authorTitle,
-          authorImage: r.authorImage,
-          content: r.content,
+          authorTitle: r.authorTitle?.trim() || null,
+          authorImage: r.authorImage?.trim() || null,
+          content: r.content.trim(),
         })),
       });
     }
+
+    await invalidateUserSnapshots(sess.userId);
 
     return withCORS(
       NextResponse.json({
@@ -130,13 +231,14 @@ export async function POST(req: Request) {
         redirect: "/dashboard",
       })
     );
+    
   } catch (err: any) {
     console.error("PROFILE_ERROR:", err);
     return withCORS(
-      NextResponse.json(
-        { error: "Failed to save profile", details: String(err?.message ?? err) },
-        { status: 500 }
-      )
+      createErrorResponse(500, "Failed to save profile", {
+        code: "server_error",
+        details: { message: String(err?.message ?? err) },
+      })
     );
   }
 }

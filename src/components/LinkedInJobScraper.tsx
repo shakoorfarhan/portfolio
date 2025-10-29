@@ -295,6 +295,15 @@ const LinkedInJobScraper = ({ onJobsFound, onAddJob }: JobScraperProps) => {
                   >
                     ➕ Add
                   </button>
+                  <button
+                    onClick={() => {
+                      // Add tailored options for LinkedIn jobs
+                      console.log('Tailored options for LinkedIn job:', job);
+                    }}
+                    className={styles.tailoredBtn}
+                  >
+                    🎯 AI Tailor
+                  </button>
                 </div>
               </div>
             ))}

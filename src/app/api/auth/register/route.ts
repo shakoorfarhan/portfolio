@@ -4,41 +4,94 @@ import { z } from "zod";
 import { hash } from "bcryptjs";
 import { db } from "@/lib/db";
 import { createSessionValue } from "@/lib/session";
+import { createErrorResponse, parseRequestBody } from "@/lib/api-response";
+import { enforceRateLimit, getClientIp } from "@/lib/rateLimiter";
 
 const registerSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 chars"),
   email: z.string().email("Valid email required"),
   password: z.string().min(8, "Password must be at least 8 chars"),
+  turnstileToken: z.string().optional(),
 });
+
+async function verifyTurnstile(token: string, remoteIp?: string) {
+  const secret = process.env.TURNSTILE_SECRET_KEY;
+  if (!secret) {
+    return true;
+  }
+
+  if (!token) {
+    return false;
+  }
+
+  const params = new URLSearchParams();
+  params.append("secret", secret);
+  params.append("response", token);
+  if (remoteIp && remoteIp !== "unknown") {
+    params.append("remoteip", remoteIp);
+  }
+
+  const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+    method: "POST",
+    body: params,
+  });
+
+  if (!res.ok) {
+    console.error("TURNSTILE_VERIFY_HTTP_ERROR", res.status, await res.text());
+    return false;
+  }
+
+  const data = await res.json().catch(() => null);
+  return Boolean(data?.success);
+}
 
 export async function POST(req: Request) {
   try {
-    const ct = req.headers.get("content-type") || "";
-    let body: unknown;
-
-    if (ct.includes("application/json")) {
-      body = await req.json();
-    } else if (ct.includes("application/x-www-form-urlencoded")) {
-      const fd = await req.formData();
-      body = Object.fromEntries(fd.entries());
-    } else {
-      return NextResponse.json({ error: `Unsupported content-type: ${ct}` }, { status: 415 });
+    const clientIp = getClientIp(req);
+    const rate = await enforceRateLimit(`auth:register:${clientIp}`, {
+      limit: 5,
+      window: 3600,
+    });
+    if (!rate.success) {
+      const response = createErrorResponse(429, "Too many registrations from this IP. Please try again later.", {
+        code: "too_many_requests",
+        details: { retryAfter: rate.retryAfter },
+      });
+      response.headers.set("Retry-After", String(rate.retryAfter));
+      return response;
     }
 
-    const parsed = registerSchema.safeParse(body);
-    if (!parsed.success) {
-      return NextResponse.json(
-        { error: "Validation failed", details: parsed.error.flatten() },
-        { status: 400 }
-      );
-    }
+    const result = await parseRequestBody(req, registerSchema);
+    if (!result.success) return result.response;
 
-    const { name, email, password } = parsed.data;
+    const { name, email, password, turnstileToken } = result.data;
+
+    const shouldVerify = Boolean(process.env.TURNSTILE_SECRET_KEY);
+    if (shouldVerify) {
+      const valid = await verifyTurnstile(turnstileToken || "", clientIp);
+      if (!valid) {
+        return createErrorResponse(400, "Verification failed. Please try again.", {
+          code: "invalid_captcha",
+          details: {
+            fieldErrors: {
+              turnstile: ["Human verification failed. Please reload and try again."],
+            },
+          },
+        });
+      }
+    }
 
     // Check existing user
     const exists = await db.user.findUnique({ where: { email }, select: { id: true } });
     if (exists) {
-      return NextResponse.json({ error: "User already exists" }, { status: 409 });
+      return createErrorResponse(409, "User already exists", {
+        code: "user_exists",
+        details: {
+          fieldErrors: {
+            email: ["An account with this email already exists"],
+          },
+        },
+      });
     }
 
     // Hash + create user
@@ -68,9 +121,9 @@ export async function POST(req: Request) {
     return res;
   } catch (e: any) {
     console.error("REGISTER_ERROR:", e);
-    return NextResponse.json(
-      { error: "Unexpected error", message: String(e?.message ?? e) },
-      { status: 500 }
-    );
+    return createErrorResponse(500, "Unexpected error", {
+      code: "server_error",
+      details: { message: String(e?.message ?? e) },
+    });
   }
 }

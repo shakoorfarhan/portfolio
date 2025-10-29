@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getSession } from "@/lib/session";
 import { ApplicationStatus } from "@prisma/client"; 
+import { invalidateUserSnapshots } from "@/lib/cache";
 
 export async function POST(request: Request) {
   try {
@@ -116,6 +117,8 @@ export async function POST(request: Request) {
       console.error("EMAIL_ERROR:", emailError);
       // Don't fail the application if email fails
     }
+
+    await invalidateUserSnapshots(sess.userId);
 
     return NextResponse.json({
       success: true,

@@ -1,34 +1,71 @@
-import React from 'react';
-import styles from '../styles/Portfolio.module.css';
+import React from "react";
+import { FaExternalLinkAlt } from "react-icons/fa";
+import styles from "../styles/Portfolio.module.css";
 
-const BlogSection = ({ userBlogs = [] }: { userBlogs?: any[] }) => {
-  // Use user blogs if available, otherwise use default articles
-  const articlesToShow = userBlogs.length > 0 ? userBlogs.map(blog => ({
-    title: 'Blog Post',
-    summary: 'Check out this blog post',
-    link: blog.url,
-    date: 'Personal Blog'
-  })) : [];
+interface BlogEntry {
+  id?: string;
+  url: string;
+}
+
+const fallbackArticles: { title: string; summary: string; link: string; date: string }[] = [
+  {
+    title: "Share your published writing",
+    summary:
+      "Link to posts, talks, or newsletters that show how you think about product, engineering, or the job market. Replace this placeholder with your content.",
+    link: "#",
+    date: "Pending",
+  },
+  {
+    title: "Add another article or resource",
+    summary:
+      "Use this slot to surface tutorials, conference talks, or case studies you've authored. Remove this example once you add real links.",
+    link: "#",
+    date: "Pending",
+  },
+];
+
+const BlogSection = ({ userBlogs = [] }: { userBlogs?: BlogEntry[] }) => {
+  const articles = userBlogs.length
+    ? userBlogs.map((blog) => ({
+        title: "Published Article",
+        summary: "Read more about this piece on my external publication.",
+        link: blog.url,
+        date: "Live link",
+      }))
+    : fallbackArticles;
 
   return (
     <section id="blog" className={styles.section}>
-      <h2 className={styles.sectionTitle}>Blog & Articles</h2>
-      <div className={styles.cardList}>
-        {articlesToShow.map((article, idx) => (
-          <a href={article.link} className={styles.card} key={idx} style={{ textDecoration: 'none' }} target="_blank" rel="noopener noreferrer">
-            <div className={styles.cardName} style={{ marginBottom: '0.5rem' }}>{article.title}</div>
-            <div className={styles.cardText}>{article.summary}</div>
-            <div style={{ fontSize: '0.95rem', color: '#888', marginTop: '0.5rem' }}>{article.date}</div>
+      <div className={styles.sectionHeaderRow}>
+        <div>
+          <h2 className={styles.sectionTitle}>Articles &amp; Writing</h2>
+          <p className={styles.sectionSubtitle}>
+            Long-form notes on product delivery, hiring systems, and the
+            interfaces between teams.
+          </p>
+        </div>
+      </div>
+
+      <div className={styles.articleList}>
+        {articles.map((article, idx) => (
+          <a
+            key={idx}
+            href={article.link}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={styles.articleCard}
+          >
+            <div className={styles.articleMeta}>
+              <span>{article.date}</span>
+              <FaExternalLinkAlt />
+            </div>
+            <h3>{article.title}</h3>
+            <p>{article.summary}</p>
           </a>
         ))}
       </div>
-      {userBlogs.length === 0 && (
-        <div style={{ marginTop: '1.5rem', color: '#888', fontSize: '1rem' }}>
-          Add blogs & articles to show here!
-        </div>
-      )}
     </section>
   );
 };
 
-export default BlogSection; 
+export default BlogSection;

@@ -4,12 +4,19 @@ export const runtime = "nodejs";
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getSession } from "@/lib/session";
+import { CacheKeys, CacheTTL, getCachedJSON, setCachedJSON } from "@/lib/cache";
 
 export async function GET() {
   try {
     const sess = await getSession();
     if (!sess?.userId) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const cacheKey = CacheKeys.profileSnapshot(sess.userId);
+    const cached = await getCachedJSON<any>(cacheKey);
+    if (cached) {
+      return NextResponse.json(cached);
     }
 
     const user = await db.user.findUnique({
@@ -30,7 +37,7 @@ export async function GET() {
       return NextResponse.json({ error: "User not found" }, { status: 404 });
     }
 
-    return NextResponse.json({
+    const payload = {
       user: {
         id: user.id,
         email: user.email,
@@ -38,7 +45,10 @@ export async function GET() {
         phone: user.phone,
         profile: user.profile,
       },
-    });
+    };
+
+    await setCachedJSON(cacheKey, payload, CacheTTL.userSnapshot);
+    return NextResponse.json(payload);
   } catch (err: any) {
     console.error("PROFILE_ME_ERROR:", err);
     return NextResponse.json(

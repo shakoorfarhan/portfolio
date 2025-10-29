@@ -4,6 +4,8 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { compare } from "bcryptjs";
 import { createSessionValue } from "@/lib/session";
+import { createErrorResponse, parseRequestBody } from "@/lib/api-response";
+import { enforceRateLimit, getClientIp } from "@/lib/rateLimiter";
 
 const loginSchema = z.object({
   email: z.string().email(),
@@ -12,28 +14,21 @@ const loginSchema = z.object({
 
 export async function POST(req: Request) {
   try {
-    const contentType = req.headers.get("content-type") || "";
-    let body: unknown;
-
-    if (contentType.includes("application/json")) {
-      body = await req.json();
-    } else if (contentType.includes("application/x-www-form-urlencoded")) {
-      const fd = await req.formData();
-      body = Object.fromEntries(fd.entries());
-    } else {
-      return NextResponse.json(
-        { error: `Unsupported content-type: ${contentType}` },
-        { status: 415 }
-      );
+    const rate = await enforceRateLimit(`auth:login:${getClientIp(req)}`, {
+      limit: 10,
+      window: 60,
+    });
+    if (!rate.success) {
+      const response = createErrorResponse(429, "Too many login attempts. Please try again soon.", {
+        code: "too_many_requests",
+        details: { retryAfter: rate.retryAfter },
+      });
+      response.headers.set("Retry-After", String(rate.retryAfter));
+      return response;
     }
 
-    const parsed = loginSchema.safeParse(body);
-    if (!parsed.success) {
-      return NextResponse.json(
-        { error: "Validation failed", details: parsed.error.flatten() },
-        { status: 400 }
-      );
-    }
+    const parsed = await parseRequestBody(req, loginSchema);
+    if (!parsed.success) return parsed.response;
 
     const { email, password } = parsed.data;
 
@@ -42,12 +37,26 @@ export async function POST(req: Request) {
       select: { id: true, email: true, name: true, passwordHash: true },
     });
     if (!user) {
-      return NextResponse.json({ error: "Invalid credentials" }, { status: 401 });
+      return createErrorResponse(401, "Invalid credentials", {
+        code: "invalid_credentials",
+        details: {
+          formErrors: [
+            "We could not match that email and password. Try again or reset your password.",
+          ],
+        },
+      });
     }
 
     const ok = await compare(password, user.passwordHash);
     if (!ok) {
-      return NextResponse.json({ error: "Invalid credentials" }, { status: 401 });
+      return createErrorResponse(401, "Invalid credentials", {
+        code: "invalid_credentials",
+        details: {
+          formErrors: [
+            "We could not match that email and password. Try again or reset your password.",
+          ],
+        },
+      });
     }
 
     // 🔎 check if profile exists
@@ -74,9 +83,9 @@ export async function POST(req: Request) {
     return res;
   } catch (e: any) {
     console.error("LOGIN_ERROR:", e);
-    return NextResponse.json(
-      { error: "Unexpected error", message: String(e?.message ?? e) },
-      { status: 500 }
-    );
+    return createErrorResponse(500, "Unexpected error", {
+      code: "server_error",
+      details: { message: String(e?.message ?? e) },
+    });
   }
 }

@@ -1,5 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+        serverExternalPackages: ["pdf-parse"],
+
   eslint: {
     // Disable ESLint completely during build
     ignoreDuringBuilds: true,
