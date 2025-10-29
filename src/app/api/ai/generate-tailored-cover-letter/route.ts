@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getSession } from "@/lib/session";
 import { db } from "@/lib/db";
 import Groq from "groq-sdk";
+import { enforceRateLimit } from "@/lib/rateLimiter";
 
 
 export async function POST(request: Request) {
@@ -9,6 +10,19 @@ export async function POST(request: Request) {
     const sess = await getSession();
     if (!sess?.userId) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const rate = await enforceRateLimit(`ai:cover-letter:${sess.userId}`, {
+      limit: 5,
+      window: 60,
+    });
+    if (!rate.success) {
+      const response = NextResponse.json(
+        { error: "Too many cover letter requests. Please try again shortly." },
+        { status: 429 }
+      );
+      response.headers.set("Retry-After", String(rate.retryAfter));
+      return response;
     }
 
     const body = await request.json();

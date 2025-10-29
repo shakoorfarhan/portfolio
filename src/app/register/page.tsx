@@ -17,6 +17,7 @@ import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
 import FormErrorSummary from "@/components/FormErrorSummary";
+import TurnstileWidget from "@/components/TurnstileWidget";
 
 // Validation schema
 const registerSchema = yup.object({
@@ -52,6 +53,12 @@ export default function RegisterPage() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [formErrorMessage, setFormErrorMessage] = useState<string | null>(null);
   const [formErrorItems, setFormErrorItems] = useState<string[]>([]);
+  const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(
+    siteKey ? null : "bypass"
+  );
+  const [turnstileRefresh, setTurnstileRefresh] = useState(0);
+  const [captchaError, setCaptchaError] = useState<string | null>(null);
 
   const stats = [
     { value: "5 min", label: "Average setup time" },
@@ -98,6 +105,11 @@ export default function RegisterPage() {
 
   // ✅ Submit handler (logic unchanged)
   const onSubmit = async (form: RegisterFormValues) => {
+    if (siteKey && !turnstileToken) {
+      setCaptchaError("Please complete the verification challenge.");
+      return;
+    }
+
     setLoading(true);
     setFormErrorMessage(null);
     setFormErrorItems([]);
@@ -111,6 +123,7 @@ export default function RegisterPage() {
           name: form.name,
           email: form.email,
           password: form.password,
+          turnstileToken: siteKey ? turnstileToken : undefined,
         }),
       });
 
@@ -120,6 +133,11 @@ export default function RegisterPage() {
         const redirect = data?.redirect ?? "/profile";
         router.push(redirect);
         return;
+      }
+
+      if (siteKey) {
+        setTurnstileToken(null);
+        setTurnstileRefresh((value) => value + 1);
       }
 
       if (data?.details?.fieldErrors) {
@@ -134,6 +152,10 @@ export default function RegisterPage() {
       const formErrors = Array.isArray(data?.details?.formErrors)
         ? data.details.formErrors.filter(Boolean)
         : [];
+
+      if (data?.code === "invalid_captcha") {
+        setCaptchaError("Verification failed. Please try again.");
+      }
 
       setFormErrorMessage(data?.error || "Registration failed. Please review the highlighted fields.");
       setFormErrorItems(formErrors);
@@ -310,6 +332,31 @@ export default function RegisterPage() {
                 </div>
               )}
             </div>
+
+            {siteKey ? (
+              <div className={styles.captchaWrapper}>
+                <TurnstileWidget
+                  key={turnstileRefresh}
+                  siteKey={siteKey}
+                  refresh={turnstileRefresh}
+                  onVerify={(token) => {
+                    setTurnstileToken(token);
+                    setCaptchaError(null);
+                  }}
+                  onExpire={() => {
+                    setTurnstileToken(null);
+                    setCaptchaError("Verification expired. Please try again.");
+                  }}
+                />
+                {captchaError && (
+                  <p className={styles.captchaError}>{captchaError}</p>
+                )}
+              </div>
+            ) : (
+              <p className={styles.captchaNote}>
+                Human verification is disabled in this environment.
+              </p>
+            )}
 
             <button
               type="submit"

@@ -236,6 +236,27 @@
   max-width: 18rem;
 }
 
+.captchaWrapper {
+  margin-top: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.captchaNote {
+  font-size: 0.85rem;
+  color: #475569;
+  text-align: center;
+}
+
+.captchaError {
+  font-size: 0.9rem;
+  color: #b91c1c;
+  font-weight: 600;
+  text-align: center;
+}
+
 .container {
   max-width: 1000px;   /* keep everything at a nice width */
   margin: 0 auto;      /* center */

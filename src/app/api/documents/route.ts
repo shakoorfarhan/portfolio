@@ -3,6 +3,7 @@ import { z } from "zod";
 import { getSession } from "@/lib/session";
 import { db } from "@/lib/db";
 import { uploadStringToS3, getSignedObjectUrl } from "@/lib/storage";
+import { enforceRateLimit } from "@/lib/rateLimiter";
 
 const createDocumentSchema = z.object({
   type: z.enum(["resume", "cover_letter", "upload"]),
@@ -28,6 +29,19 @@ export async function POST(req: Request) {
     const sess = await getSession();
     if (!sess?.userId) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const rate = await enforceRateLimit(`documents:create:${sess.userId}`, {
+      limit: 20,
+      window: 60,
+    });
+    if (!rate.success) {
+      const response = NextResponse.json(
+        { error: "Too many documents created. Please slow down." },
+        { status: 429 }
+      );
+      response.headers.set("Retry-After", String(rate.retryAfter));
+      return response;
     }
 
     const payload = await req.json();

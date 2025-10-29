@@ -5,19 +5,81 @@ import { hash } from "bcryptjs";
 import { db } from "@/lib/db";
 import { createSessionValue } from "@/lib/session";
 import { createErrorResponse, parseRequestBody } from "@/lib/api-response";
+import { enforceRateLimit, getClientIp } from "@/lib/rateLimiter";
 
 const registerSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 chars"),
   email: z.string().email("Valid email required"),
   password: z.string().min(8, "Password must be at least 8 chars"),
+  turnstileToken: z.string().optional(),
 });
+
+async function verifyTurnstile(token: string, remoteIp?: string) {
+  const secret = process.env.TURNSTILE_SECRET_KEY;
+  if (!secret) {
+    return true;
+  }
+
+  if (!token) {
+    return false;
+  }
+
+  const params = new URLSearchParams();
+  params.append("secret", secret);
+  params.append("response", token);
+  if (remoteIp && remoteIp !== "unknown") {
+    params.append("remoteip", remoteIp);
+  }
+
+  const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+    method: "POST",
+    body: params,
+  });
+
+  if (!res.ok) {
+    console.error("TURNSTILE_VERIFY_HTTP_ERROR", res.status, await res.text());
+    return false;
+  }
+
+  const data = await res.json().catch(() => null);
+  return Boolean(data?.success);
+}
 
 export async function POST(req: Request) {
   try {
+    const clientIp = getClientIp(req);
+    const rate = await enforceRateLimit(`auth:register:${clientIp}`, {
+      limit: 5,
+      window: 3600,
+    });
+    if (!rate.success) {
+      const response = createErrorResponse(429, "Too many registrations from this IP. Please try again later.", {
+        code: "too_many_requests",
+        details: { retryAfter: rate.retryAfter },
+      });
+      response.headers.set("Retry-After", String(rate.retryAfter));
+      return response;
+    }
+
     const result = await parseRequestBody(req, registerSchema);
     if (!result.success) return result.response;
 
-    const { name, email, password } = result.data;
+    const { name, email, password, turnstileToken } = result.data;
+
+    const shouldVerify = Boolean(process.env.TURNSTILE_SECRET_KEY);
+    if (shouldVerify) {
+      const valid = await verifyTurnstile(turnstileToken || "", clientIp);
+      if (!valid) {
+        return createErrorResponse(400, "Verification failed. Please try again.", {
+          code: "invalid_captcha",
+          details: {
+            fieldErrors: {
+              turnstile: ["Human verification failed. Please reload and try again."],
+            },
+          },
+        });
+      }
+    }
 
     // Check existing user
     const exists = await db.user.findUnique({ where: { email }, select: { id: true } });

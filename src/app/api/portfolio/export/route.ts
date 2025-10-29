@@ -8,6 +8,7 @@ import {
 } from "@/lib/storage";
 import { getRedis } from "@/lib/redis";
 import { randomBytes } from "crypto";
+import { enforceRateLimit } from "@/lib/rateLimiter";
 
 const DAY_IN_SECONDS = 60 * 60 * 24;
 const SHARE_PREFIX = "portfolio-share";
@@ -472,6 +473,19 @@ export async function POST() {
     const session = await getSession();
     if (!session?.userId) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const rate = await enforceRateLimit(`portfolio:export:${session.userId}`, {
+      limit: 5,
+      window: 300,
+    });
+    if (!rate.success) {
+      const response = NextResponse.json(
+        { error: "You are exporting too frequently. Please wait before trying again." },
+        { status: 429 }
+      );
+      response.headers.set("Retry-After", String(rate.retryAfter));
+      return response;
     }
 
     const user = await db.user.findUnique({

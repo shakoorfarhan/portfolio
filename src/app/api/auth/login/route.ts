@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { compare } from "bcryptjs";
 import { createSessionValue } from "@/lib/session";
 import { createErrorResponse, parseRequestBody } from "@/lib/api-response";
+import { enforceRateLimit, getClientIp } from "@/lib/rateLimiter";
 
 const loginSchema = z.object({
   email: z.string().email(),
@@ -13,6 +14,19 @@ const loginSchema = z.object({
 
 export async function POST(req: Request) {
   try {
+    const rate = await enforceRateLimit(`auth:login:${getClientIp(req)}`, {
+      limit: 10,
+      window: 60,
+    });
+    if (!rate.success) {
+      const response = createErrorResponse(429, "Too many login attempts. Please try again soon.", {
+        code: "too_many_requests",
+        details: { retryAfter: rate.retryAfter },
+      });
+      response.headers.set("Retry-After", String(rate.retryAfter));
+      return response;
+    }
+
     const parsed = await parseRequestBody(req, loginSchema);
     if (!parsed.success) return parsed.response;
 

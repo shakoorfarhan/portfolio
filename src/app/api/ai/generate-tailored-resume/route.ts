@@ -6,6 +6,7 @@ import fs from "fs";
 import os from "os";
 import path from "path";
 import { createRequire } from "module";
+import { enforceRateLimit } from "@/lib/rateLimiter";
 const require = createRequire(import.meta.url);
 
 let pdfParse: any;
@@ -29,6 +30,19 @@ export async function POST(request: Request) {
     const sess = await getSession();
     if (!sess?.userId) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const rate = await enforceRateLimit(`ai:resume:${sess.userId}`, {
+      limit: 5,
+      window: 60,
+    });
+    if (!rate.success) {
+      const response = NextResponse.json(
+        { error: "Too many tailored resume requests. Please try again shortly." },
+        { status: 429 }
+      );
+      response.headers.set("Retry-After", String(rate.retryAfter));
+      return response;
     }
     const baseUrl = process.env.APP_URL || "http://localhost:3000";
 
