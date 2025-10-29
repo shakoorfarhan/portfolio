@@ -12,7 +12,8 @@
   ],
   "host_permissions": [
     "https://www.linkedin.com/*",
-    "http://localhost:3000/*"
+    "http://localhost:3000/*",
+    "https://13.51.73.137/*"
   ],
   "background": {
     "service_worker": "background.js"
