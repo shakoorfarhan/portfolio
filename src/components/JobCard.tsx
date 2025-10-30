@@ -9,6 +9,7 @@ import {
   FaCheckCircle,
   FaTimesCircle,
   FaHourglassHalf,
+  FaExternalLinkAlt,
   FaEye,
   FaMagic,
   FaFileAlt,
@@ -268,9 +269,9 @@ const JobCard = ({
   const statusReadable = status ? STATUS_LABELS[status] ?? fallbackStatusLabel : "";
   const statusInfo = status
     ? {
-        title: STATUS_COPY[status]?.title ?? `Status: ${statusReadable}`,
-        note: STATUS_COPY[status]?.note,
-      }
+      title: STATUS_COPY[status]?.title ?? `Status: ${statusReadable}`,
+      note: STATUS_COPY[status]?.note,
+    }
     : null;
   const statusDescriptor = status && description ? description : null;
   const createdAtDate = new Date(createdAt);
@@ -278,10 +279,10 @@ const JobCard = ({
   const relativeCreated = createdAtValid ? formatRelativeTime(createdAtDate) : null;
   const absoluteCreated = createdAtValid
     ? createdAtDate.toLocaleDateString(undefined, {
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-      })
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    })
     : null;
   const timelineCopy = createdAtValid
     ? relativeCreated
@@ -331,8 +332,8 @@ const JobCard = ({
         if (!response.ok) {
           throw new Error(
             data?.details ||
-              data?.error ||
-              `Failed to save ${docType === "resume" ? "resume" : "cover letter"}`
+            data?.error ||
+            `Failed to save ${docType === "resume" ? "resume" : "cover letter"}`
           );
         }
 
@@ -343,29 +344,51 @@ const JobCard = ({
           window.dispatchEvent(new Event("document:created"));
         };
 
-        const triggerDownload = (blob: Blob) => {
+        const triggerBlobDownload = (blob: Blob, name: string) => {
           const url = URL.createObjectURL(blob);
           const link = document.createElement("a");
           link.href = url;
-          link.download = savedFileName;
+          link.download = name;
+          link.rel = "noopener";
           document.body.appendChild(link);
           link.click();
           document.body.removeChild(link);
           URL.revokeObjectURL(url);
         };
 
+        const triggerUrlDownload = async (href: string, name: string) => {
+          try {
+            const res = await fetch(href);
+            if (!res.ok) {
+              throw new Error(`Download failed with status ${res.status}`);
+            }
+            const blob = await res.blob();
+            triggerBlobDownload(blob, name);
+          } catch (downloadErr) {
+            console.warn("DOCUMENT_DOWNLOAD_STREAM_FALLBACK:", downloadErr);
+            const link = document.createElement("a");
+            link.href = href;
+            link.download = name;
+            link.rel = "noopener";
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+          }
+        };
+
         if (data.inline) {
-          triggerDownload(
+          triggerBlobDownload(
             new Blob([content], {
               type: "text/plain; charset=utf-8",
-            })
+            }),
+            savedFileName
           );
           notifyHub();
           return;
         }
 
         if (data.downloadUrl) {
-          window.open(data.downloadUrl, "_blank");
+          await triggerUrlDownload(data.downloadUrl, savedFileName);
           notifyHub();
           return;
         }
@@ -379,16 +402,17 @@ const JobCard = ({
           const viewData = await viewRes.json().catch(() => ({}));
           if (viewRes.ok) {
             if (viewData.inline && typeof viewData.content === "string") {
-              triggerDownload(
+              triggerBlobDownload(
                 new Blob([viewData.content], {
                   type: viewData.contentType || "text/plain; charset=utf-8",
-                })
+                }),
+                savedFileName
               );
               notifyHub();
               return;
             }
             if (viewData.url) {
-              window.open(viewData.url, "_blank");
+              await triggerUrlDownload(viewData.url, savedFileName);
               notifyHub();
               return;
             }
@@ -514,6 +538,16 @@ const JobCard = ({
               <p className={styles.jobStatusTitle}>{statusInfo?.title}</p>
               {statusReadable && <span className={styles.jobStatusLabel}>{statusReadable}</span>}
             </div>
+              {url && (
+            <button
+              type="button"
+              className={styles.documentJobLink}
+              onClick={() => window.open(url, "_blank")}
+              style={{ marginLeft: "auto" }}
+            >
+              View job posting <FaExternalLinkAlt />
+            </button>
+          )}
           </div>
           <div className={styles.jobStatusMeta}>
             {timelineCopy && <span>{timelineCopy}</span>}
@@ -526,6 +560,7 @@ const JobCard = ({
           </div>
           {statusInfo?.note && <p className={styles.jobStatusNote}>{statusInfo.note}</p>}
         </div>
+        
       ) : (
         <div className={styles.jobDescription}>
           {description

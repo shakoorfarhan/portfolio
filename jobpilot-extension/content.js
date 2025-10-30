@@ -1,5 +1,8 @@
 console.log("JobPilot content script loaded → tracking Easy Apply & Apply clicks");
-
+const BACKEND_BASE_URL =
+  window.location.hostname.includes("linkedin.com")
+    ? "https://13.51.73.137" // your EC2 Elastic IP
+    : "http://localhost:3000"; // local dev
 function getJobInfo() {
   // Job Title
   const jobTitle =
@@ -34,7 +37,7 @@ function sendJobStatus(token, status) {
     return;
   }
 
-  fetch("http://localhost:3000/api/job-status", {
+  fetch(`${BACKEND_BASE_URL}/api/job-status`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -97,7 +100,7 @@ window.addEventListener("click", (e) => {
 
 // Listen for messages from your JobPilot web app
 window.addEventListener("message", async (event) => {
-  if (!event.origin.includes("localhost:3000")) return; // adjust domain for production
+  if (!event.origin.includes(BACKEND_BASE_URL)) return; // adjust domain for production
 
   const { type, job, status } = event.data || {};
   if (type !== "JOB_STATUS_UPDATE") return;
@@ -112,7 +115,7 @@ window.addEventListener("message", async (event) => {
     console.log("📨 Received job update from JobPilot:", job, status);
 
     try {
-      const res = await fetch("http://localhost:3000/api/job-status", {
+      const res = await fetch(`${BACKEND_BASE_URL}/api/job-status`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
