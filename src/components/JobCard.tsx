@@ -9,6 +9,7 @@ import {
   FaCheckCircle,
   FaTimesCircle,
   FaHourglassHalf,
+  FaExternalLinkAlt,
   FaEye,
   FaMagic,
   FaFileAlt,
@@ -268,9 +269,9 @@ const JobCard = ({
   const statusReadable = status ? STATUS_LABELS[status] ?? fallbackStatusLabel : "";
   const statusInfo = status
     ? {
-        title: STATUS_COPY[status]?.title ?? `Status: ${statusReadable}`,
-        note: STATUS_COPY[status]?.note,
-      }
+      title: STATUS_COPY[status]?.title ?? `Status: ${statusReadable}`,
+      note: STATUS_COPY[status]?.note,
+    }
     : null;
   const statusDescriptor = status && description ? description : null;
   const createdAtDate = new Date(createdAt);
@@ -278,10 +279,10 @@ const JobCard = ({
   const relativeCreated = createdAtValid ? formatRelativeTime(createdAtDate) : null;
   const absoluteCreated = createdAtValid
     ? createdAtDate.toLocaleDateString(undefined, {
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-      })
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    })
     : null;
   const timelineCopy = createdAtValid
     ? relativeCreated
@@ -331,8 +332,8 @@ const JobCard = ({
         if (!response.ok) {
           throw new Error(
             data?.details ||
-              data?.error ||
-              `Failed to save ${docType === "resume" ? "resume" : "cover letter"}`
+            data?.error ||
+            `Failed to save ${docType === "resume" ? "resume" : "cover letter"}`
           );
         }
 
@@ -514,6 +515,16 @@ const JobCard = ({
               <p className={styles.jobStatusTitle}>{statusInfo?.title}</p>
               {statusReadable && <span className={styles.jobStatusLabel}>{statusReadable}</span>}
             </div>
+              {url && (
+            <button
+              type="button"
+              className={styles.documentJobLink}
+              onClick={() => window.open(url, "_blank")}
+              style={{ marginLeft: "auto" }}
+            >
+              View job posting <FaExternalLinkAlt />
+            </button>
+          )}
           </div>
           <div className={styles.jobStatusMeta}>
             {timelineCopy && <span>{timelineCopy}</span>}
@@ -526,6 +537,7 @@ const JobCard = ({
           </div>
           {statusInfo?.note && <p className={styles.jobStatusNote}>{statusInfo.note}</p>}
         </div>
+        
       ) : (
         <div className={styles.jobDescription}>
           {description
