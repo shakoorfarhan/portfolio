@@ -251,3 +251,44 @@ model Application {
   @@unique([userId, jobPostingId])
   @@index([status, appliedDate])
 }
+
+model CachedJob {
+  id           String             @id @default(cuid())
+  externalId   String             @unique
+  title        String
+  company      String?
+  description  String?
+  requirements String[]           @default([])
+  location     String?
+  type         String?
+  salary       String?
+  url          String?
+  source       String?
+  logo         String?
+  postedAt     DateTime?
+  metadata     Json?
+  firstSeenAt  DateTime           @default(now())
+  lastSeenAt   DateTime           @updatedAt
+
+  contexts CachedJobContext[]
+
+  @@index([lastSeenAt])
+}
+
+model CachedJobContext {
+  id           String    @id @default(cuid())
+  job          CachedJob @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  jobId        String
+  skillKey     String
+  skillLabel   String
+  regionKey    String
+  regionLabel  String
+  fetchedAt    DateTime  @default(now())
+  totalMatches Int?
+
+  @@unique([jobId, skillKey, regionKey])
+  @@index([skillKey, regionKey])
+  @@index([skillKey])
+  @@index([regionKey])
+  @@index([fetchedAt])
+}

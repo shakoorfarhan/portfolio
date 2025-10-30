@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
-import { fetchExternalJobs } from "@/lib/externalJobs";
-import { CacheKeys, CacheTTL, withCache } from "@/lib/cache";
+import { CacheKeys, CacheTTL, getCachedJSON, setCachedJSON, withCache } from "@/lib/cache";
+import { fetchJobsWithFallback } from "@/lib/jobService";
+import { normalizeSkill } from "@/lib/jobCache";
 
 type RegionInput = {
   label: string;
@@ -59,75 +60,80 @@ export async function POST(req: Request) {
 
     const cacheKey = CacheKeys.analyticsInsights(skills, regions);
     const payload = await withCache(cacheKey, CacheTTL.analyticsInsights, async () => {
-      const insights = [];
+      const insights: Array<{
+        skill: string;
+        regions: Array<{ label: string; total: number }>;
+      }> = [];
 
       for (const skill of skills) {
-        const skillLower = skill.toLowerCase();
+        const normalizedSkillValue = normalizeSkill(skill);
+        const regionTotals: Array<{ label: string; total: number }> = [];
 
-        const regionTotals = await Promise.all(
-          regions.map(async ({ label, query }) => {
-            try {
-              const params = new URLSearchParams();
-              params.set("q", skillLower);
-              params.set("location", query);
-              params.set("page", "1");
-              params.set("time", "all");
+        for (const { label, query } of regions) {
+          try {
+            const params = new URLSearchParams();
+            params.set("q", skill);
+            params.set("location", query);
+            params.set("page", "1");
+            params.set("time", "all");
 
-              const canonical = toCanonicalParams(params);
-              const searchPayload = await withCache(
-                CacheKeys.jobSearch(canonical),
-                CacheTTL.jobSearch,
-                async () => {
-                  try {
-                    const jobs = await fetchExternalJobs(
-                      skillLower,
-                      1,
-                      query,
-                      "all"
-                    );
+            const canonical = toCanonicalParams(params);
+            const jobCacheKey = CacheKeys.jobSearch(canonical);
 
-                    const filteredJobs = jobs.filter((job: any) => {
-                      const text = `${job.title || ""} ${job.description || ""}`.toLowerCase();
-                      return skillLower ? text.includes(skillLower) : true;
-                    });
+            let searchPayload = await getCachedJSON<any>(jobCacheKey);
 
-                    const finalJobs = filteredJobs.length > 0 ? filteredJobs : jobs;
-                    return { jobs: finalJobs, total: finalJobs.length };
-                  } catch (innerErr) {
-                    console.warn("ANALYTICS_FETCH_REGION_FALLBACK", {
-                      skill: skillLower,
-                      region: query,
-                      error: innerErr instanceof Error ? innerErr.message : innerErr,
-                    });
-                    return { jobs: [], total: 0 };
-                  }
-                }
-              );
-
-              const total =
-                typeof (searchPayload as any).total === "number"
-                  ? (searchPayload as any).total
-                  : Array.isArray((searchPayload as any).jobs)
-                  ? (searchPayload as any).jobs.length
-                  : 0;
-
-              return {
-                label,
-                total,
-              };
-            } catch (regionErr) {
-              console.warn("ANALYTICS_REGION_ERROR", {
-                skill: skillLower,
-                region: query,
-                error: regionErr instanceof Error ? regionErr.message : regionErr,
+            if (!searchPayload) {
+              const result = await fetchJobsWithFallback({
+                field: skill,
+                page: 1,
+                location: query,
+                timeFilter: "all",
+                fallbackSkills: [skill],
               });
-              return {
-                label,
-                total: 0,
+
+              const matchedSkill = normalizeSkill(result.meta.matchedSkill || "");
+              const shouldFilter = result.source === "api" || matchedSkill === normalizedSkillValue;
+
+              const filteredJobs = shouldFilter
+                ? result.jobs.filter((job) => {
+                    const text = `${job.title || ""} ${job.description || ""}`.toLowerCase();
+                    return normalizedSkillValue ? text.includes(normalizedSkillValue) : true;
+                  })
+                : result.jobs;
+
+              const finalJobs =
+                filteredJobs.length > 0 || !shouldFilter ? filteredJobs : result.jobs;
+
+              searchPayload = {
+                jobs: finalJobs,
+                total: result.source === "cache" ? result.total : finalJobs.length,
+                source: result.source,
+                meta: result.meta,
               };
+
+              const ttl = result.meta.limitHit
+                ? Math.min(CacheTTL.jobSearch, 60)
+                : CacheTTL.jobSearch;
+              await setCachedJSON(jobCacheKey, searchPayload, ttl);
             }
-          })
-        );
+
+            const total =
+              typeof searchPayload.total === "number"
+                ? searchPayload.total
+                : Array.isArray(searchPayload.jobs)
+                ? searchPayload.jobs.length
+                : 0;
+
+            regionTotals.push({ label, total });
+          } catch (regionErr) {
+            console.warn("ANALYTICS_REGION_ERROR", {
+              skill: normalizedSkillValue,
+              region: query,
+              error: regionErr instanceof Error ? regionErr.message : regionErr,
+            });
+            regionTotals.push({ label, total: 0 });
+          }
+        }
 
         insights.push({
           skill,

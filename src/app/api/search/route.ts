@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
-import { fetchExternalJobs } from "@/lib/externalJobs";
-import { CacheKeys, CacheTTL, withCache } from "@/lib/cache";
+import { CacheKeys, CacheTTL, getCachedJSON, setCachedJSON } from "@/lib/cache";
+import { fetchJobsWithFallback } from "@/lib/jobService";
+import { normalizeSkill } from "@/lib/jobCache";
+import { getSession } from "@/lib/session";
+import { db } from "@/lib/db";
 
 function canonicalizeParams(searchParams: URLSearchParams) {
   const entries = Array.from(searchParams.entries()).sort(([a], [b]) =>
@@ -12,7 +15,9 @@ function canonicalizeParams(searchParams: URLSearchParams) {
 export async function GET(req: Request) {
   try {
     const { searchParams } = new URL(req.url);
-    const field = searchParams.get("q")?.toLowerCase() || "react";
+    const fieldInput = searchParams.get("q")?.trim() || "react";
+    const field = fieldInput || "react";
+    const normalizedField = normalizeSkill(field);
     const location = searchParams.get("location") || "remote";
     const page = parseInt(searchParams.get("page") || "1", 10);
     const time = searchParams.get("time") || "all";
@@ -24,31 +29,62 @@ export async function GET(req: Request) {
     const canonical = canonicalizeParams(searchParams);
     const cacheKey = CacheKeys.jobSearch(canonical);
 
-    const payload = await withCache(
-      cacheKey,
-      CacheTTL.jobSearch,
-      async () => {
-        const jobs = await fetchExternalJobs(
-          field,
-          page,
-          location,
-          time,
-          jobType,
-          expLevel,
-          workType,
-          geoid
-        );
+    const cached = await getCachedJSON<any>(cacheKey);
+    if (cached) {
+      return NextResponse.json(cached);
+    }
 
-        // Prefer filtered results but fallback to raw results if filtering yields none
-        const filteredJobs = jobs.filter((job: any) => {
-          const text = `${job.title || ""} ${job.description || ""}`.toLowerCase();
-          return field ? text.includes(field) : true;
+    let fallbackSkills: string[] = [];
+    try {
+      const session = await getSession();
+      if (session?.userId) {
+        const profile = await db.userProfile.findUnique({
+          where: { userId: session.userId },
+          select: { skills: true },
         });
-
-        const finalJobs = filteredJobs.length > 0 ? filteredJobs : jobs;
-        return { jobs: finalJobs, total: finalJobs.length };
+        fallbackSkills =
+          profile?.skills
+            ?.map((skill) => (typeof skill === "string" ? skill.trim() : ""))
+            .filter(Boolean) ?? [];
       }
-    );
+    } catch (profileErr) {
+      console.warn("Failed to resolve user skills for fallback search:", profileErr);
+    }
+
+    const result = await fetchJobsWithFallback({
+      field,
+      page,
+      location,
+      timeFilter: time,
+      jobType,
+      expLevel,
+      workType,
+      geoid: geoid ?? undefined,
+      fallbackSkills,
+    });
+
+    const shouldFilter =
+      result.source === "api" || normalizeSkill(result.meta.matchedSkill || "") === normalizedField;
+
+    const filteredJobs = shouldFilter
+      ? result.jobs.filter((job) => {
+          const text = `${job.title || ""} ${job.description || ""}`.toLowerCase();
+          return normalizedField ? text.includes(normalizedField) : true;
+        })
+      : result.jobs;
+
+    const finalJobs =
+      filteredJobs.length > 0 || !shouldFilter ? filteredJobs : result.jobs;
+
+    const payload = {
+      jobs: finalJobs,
+      total: result.source === "cache" ? result.total : finalJobs.length,
+      source: result.source,
+      meta: result.meta,
+    };
+
+    const ttl = result.meta.limitHit ? Math.min(CacheTTL.jobSearch, 60) : CacheTTL.jobSearch;
+    await setCachedJSON(cacheKey, payload, ttl);
 
     return NextResponse.json(payload);
   } catch (err: any) {

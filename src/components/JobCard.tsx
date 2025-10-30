@@ -344,29 +344,51 @@ const JobCard = ({
           window.dispatchEvent(new Event("document:created"));
         };
 
-        const triggerDownload = (blob: Blob) => {
+        const triggerBlobDownload = (blob: Blob, name: string) => {
           const url = URL.createObjectURL(blob);
           const link = document.createElement("a");
           link.href = url;
-          link.download = savedFileName;
+          link.download = name;
+          link.rel = "noopener";
           document.body.appendChild(link);
           link.click();
           document.body.removeChild(link);
           URL.revokeObjectURL(url);
         };
 
+        const triggerUrlDownload = async (href: string, name: string) => {
+          try {
+            const res = await fetch(href);
+            if (!res.ok) {
+              throw new Error(`Download failed with status ${res.status}`);
+            }
+            const blob = await res.blob();
+            triggerBlobDownload(blob, name);
+          } catch (downloadErr) {
+            console.warn("DOCUMENT_DOWNLOAD_STREAM_FALLBACK:", downloadErr);
+            const link = document.createElement("a");
+            link.href = href;
+            link.download = name;
+            link.rel = "noopener";
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+          }
+        };
+
         if (data.inline) {
-          triggerDownload(
+          triggerBlobDownload(
             new Blob([content], {
               type: "text/plain; charset=utf-8",
-            })
+            }),
+            savedFileName
           );
           notifyHub();
           return;
         }
 
         if (data.downloadUrl) {
-          window.open(data.downloadUrl, "_blank");
+          await triggerUrlDownload(data.downloadUrl, savedFileName);
           notifyHub();
           return;
         }
@@ -380,16 +402,17 @@ const JobCard = ({
           const viewData = await viewRes.json().catch(() => ({}));
           if (viewRes.ok) {
             if (viewData.inline && typeof viewData.content === "string") {
-              triggerDownload(
+              triggerBlobDownload(
                 new Blob([viewData.content], {
                   type: viewData.contentType || "text/plain; charset=utf-8",
-                })
+                }),
+                savedFileName
               );
               notifyHub();
               return;
             }
             if (viewData.url) {
-              window.open(viewData.url, "_blank");
+              await triggerUrlDownload(viewData.url, savedFileName);
               notifyHub();
               return;
             }
