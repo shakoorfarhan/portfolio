@@ -12,8 +12,19 @@ import FormErrorSummary from "@/components/FormErrorSummary";
 
 // --- Validation schema ---
 const loginSchema = yup.object({
-  email: yup.string().email("Invalid email format").required("Email is required"),
-  password: yup.string().min(6, "Password must be at least 6 characters").required("Password is required"),
+  email: yup
+    .string()
+    .trim()
+    .max(254, "Email is too long")
+    .email("Invalid email format")
+    .required("Email is required")
+    .transform((value) => (value ? value.trim().toLowerCase() : value)),
+  password: yup
+    .string()
+    .min(8, "Password must be at least 8 characters")
+    .max(64, "Password must be 64 characters or less")
+    .matches(/^[^\s]+$/, "Password cannot contain spaces")
+    .required("Password is required"),
 });
 
 type LoginFormValues = {
@@ -77,10 +88,15 @@ export default function LoginPage() {
     clearErrors();
 
     try {
+      const payload = {
+        email: form.email.trim().toLowerCase(),
+        password: form.password,
+      };
+
       const response = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+        body: JSON.stringify(payload),
       });
 
       const data = await response.json().catch(() => null);

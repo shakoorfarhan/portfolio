@@ -491,7 +491,7 @@ export default function UserDashboard() {
 
           <div className={styles.dashboardSplit}>
             <section className={styles.dashboardSection}>
-              <SkillsSection userSkills={profile?.skills || []} />
+              <SkillsSection userSkills={profile?.skills || []} variant="compact" />
             </section>
             <section id="documents" className={styles.dashboardSection}>
               <ResumeSection
@@ -500,7 +500,7 @@ export default function UserDashboard() {
                   (user.resumes.length > 0 ? user.resumes[0].s3Key : null)
                 }
               />
-              <DocumentsHubSection />
+              <DocumentsHubSection variant="compact" />
             </section>
           </div>
 

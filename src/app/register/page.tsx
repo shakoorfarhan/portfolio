@@ -21,20 +21,32 @@ import TurnstileWidget from "@/components/TurnstileWidget";
 
 // Validation schema
 const registerSchema = yup.object({
-  name: yup.string().trim().required("Full name is required"),
+  name: yup
+    .string()
+    .trim()
+    .min(2, "Name must be at least 2 characters")
+    .max(60, "Name must be 60 characters or less")
+    .matches(/^[^<>]+$/, "Name cannot contain angle brackets")
+    .required("Full name is required"),
   email: yup
     .string()
+    .trim()
+    .max(254, "Email is too long")
     .email("Invalid email format")
-    .required("Email is required"),
+    .required("Email is required")
+    .transform((value) => (value ? value.trim().toLowerCase() : value)),
   password: yup
     .string()
-    .min(6, "Password must be at least 6 characters")
+    .min(8, "Password must be at least 8 characters")
+    .max(64, "Password must be 64 characters or less")
     .matches(/[A-Z]/, "Password must contain at least one uppercase letter")
     .matches(/[a-z]/, "Password must contain at least one lowercase letter")
     .matches(/\d/, "Password must contain at least one number")
+    .matches(/^[^\s]+$/, "Password cannot contain spaces")
     .required("Password is required"),
   confirmPassword: yup
     .string()
+    .matches(/^[^\s]+$/, "Password cannot contain spaces")
     .oneOf([yup.ref("password")], "Passwords do not match")
     .required("Please confirm your password"),
 });
@@ -115,15 +127,17 @@ export default function RegisterPage() {
     clearErrors();
 
     try {
+      const payload = {
+        name: form.name.trim().replace(/\s+/g, " "),
+        email: form.email.trim().toLowerCase(),
+        password: form.password,
+        turnstileToken: siteKey ? turnstileToken : undefined,
+      };
+
       const response = await fetch("/api/auth/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: form.name,
-          email: form.email,
-          password: form.password,
-          turnstileToken: siteKey ? turnstileToken : undefined,
-        }),
+        body: JSON.stringify(payload),
       });
 
       const data = await response.json().catch(() => null);

@@ -48,6 +48,8 @@ const LABELS: Record<DocumentType, string> = {
 
 const PAGE_SIZE = 2;
 
+type Variant = "default" | "compact";
+
 const TYPE_FILTERS: Array<{ label: string; value: "all" | DocumentType }> = [
   { label: "All types", value: "all" },
   { label: "Resumes", value: "resume" },
@@ -61,7 +63,7 @@ const RANGE_FILTERS = [
   { label: "Last 7 days", value: "7d" },
 ];
 
-export default function DocumentsHubSection() {
+export default function DocumentsHubSection({ variant = "default" }: { variant?: Variant }) {
   const [documents, setDocuments] = useState<DocumentAsset[]>([]);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
@@ -183,8 +185,13 @@ export default function DocumentsHubSection() {
     return [visibleSummary, resumeSummary, coverSummary].filter(Boolean).join(" · ");
   }, [documents, totalDocuments]);
 
+  const compact = variant === "compact";
+  const containerClass = `${styles.documentsHub} ${compact ? styles.documentsHubCompact : ""}`.trim();
+  const filtersClass = `${styles.documentsFilters} ${compact ? styles.documentsFiltersCompact : ""}`.trim();
+  const listClass = `${styles.documentsList} ${compact ? styles.documentsListCompact : ""}`.trim();
+
   return (
-    <div className={styles.documentsHub}>
+    <div className={containerClass}>
       <div className={styles.documentsHubHeader}>
         <div>
           <h3>Document history</h3>
@@ -192,7 +199,7 @@ export default function DocumentsHubSection() {
         </div>
       </div>
 
-      <div className={styles.documentsFilters}>
+      <div className={filtersClass}>
         <div className={styles.documentsFilterGroup}>
           <span>Type</span>
           <div className={styles.filterChipRow}>
@@ -243,10 +250,13 @@ export default function DocumentsHubSection() {
       )}
 
       <div className={styles.documentsListWrapper}>
-        <div className={styles.documentsList}>
+        <div className={listClass}>
           {loading && documents.length === 0 ? (
             Array.from({ length: Math.min(PAGE_SIZE, 2) }).map((_, idx) => (
-              <div key={idx} className={styles.documentCardSkeleton} />
+              <div
+                key={idx}
+                className={`${styles.documentCardSkeleton} ${compact ? styles.documentCardSkeletonCompact : ""}`}
+              />
             ))
           ) : documents.length === 0 ? (
             <div className={styles.documentsEmptyState}>
@@ -269,7 +279,10 @@ export default function DocumentsHubSection() {
               });
 
               return (
-                <article key={doc.id} className={styles.documentCard}>
+                <article
+                  key={doc.id}
+                  className={`${styles.documentCard} ${compact ? styles.documentCardCompact : ""}`}
+                >
                   <div className={styles.documentCardHeader}>
                     <span className={styles.documentTypeBadge}>
                       {icon} {label}

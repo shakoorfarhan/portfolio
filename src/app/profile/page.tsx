@@ -76,7 +76,7 @@ export function SkillsInput({
       loadOptions={loadOptions}
       value={value.map((s) => ({ label: s, value: s }))}
       onChange={(opts) => {
-        if (opts.length <= 10) {
+        if (opts.length <= 20) {
           onChange(opts.map((o: any) => o.value));
         }
       }}
@@ -91,11 +91,29 @@ export function SkillsInput({
 const phoneRegex =
   /^(\+?\d{1,3})?[-.\s]?\(?\d{1,4}\)?[-.\s]?\d{2,5}[-.\s]?\d{2,6}$/;
 
+const MAX_RESUME_SIZE_BYTES = 5 * 1024 * 1024;
+const MAX_RESUME_SIZE_MB = 5;
+
 const profileSchema = yup.object({
   avatarUrl: yup.string().optional(),
-  headline: yup.string().trim().required("Name / Headline is required"),
-  summary: yup.string().optional(),
-  location: yup.string().optional(),
+  headline: yup
+    .string()
+    .trim()
+    .min(1, "Name / Headline is required")
+    .max(120, "Headline must be 120 characters or less")
+    .test("no-html-headline", "Headline should not include angle brackets", (value) => !value || !/[<>]/.test(value)),
+  summary: yup
+    .string()
+    .transform((value) => (value ? value.trim() : ""))
+    .max(1500, "Summary must be 1500 characters or less")
+    .test("no-html-summary", "Summary should not include angle brackets", (value) => !value || !/[<>]/.test(value))
+    .optional(),
+  location: yup
+    .string()
+    .transform((value) => (value ? value.trim() : ""))
+    .max(120, "Location must be 120 characters or less")
+    .test("no-html-location", "Location should not include angle brackets", (value) => !value || !/[<>]/.test(value))
+    .optional(),
   // comma string – validate min 4 items after splitting
   skills: yup
     .string()
@@ -104,10 +122,29 @@ const profileSchema = yup.object({
         value?.split(",").map((s) => s.trim()).filter(Boolean).length || 0;
       return count >= 4;
     })
+    .test("max-skills", "Limit skills to 20 entries", (value) => {
+      const skills = value?.split(",").map((s) => s.trim()).filter(Boolean) || [];
+      return skills.length <= 20;
+    })
+    .test("skill-length", "Each skill must be 60 characters or less", (value) => {
+      const skills = value?.split(",").map((s) => s.trim()).filter(Boolean) || [];
+      return skills.every((skill) => skill.length <= 60);
+    })
+    .test("skill-html", "Skills should not include angle brackets", (value) => {
+      const skills = value?.split(",").map((s) => s.trim()).filter(Boolean) || [];
+      return skills.every((skill) => !/[<>]/.test(skill));
+    })
     .required("Skills are required"),
-  email: yup.string().email("Invalid email format").required("Email is required"),
+  email: yup
+    .string()
+    .trim()
+    .max(254, "Email is too long")
+    .email("Invalid email format")
+    .required("Email is required")
+    .transform((value) => (value ? value.trim().toLowerCase() : value)),
   phone: yup
     .string()
+    .trim()
     .required("Phone number is required")
     .matches(phoneRegex, "Invalid phone number format"),
   linkedinUrl: yup
@@ -487,12 +524,22 @@ export default function ProfileFormPage() {
         }
       }
 
+      const sanitizedSkills = form.skills
+        .split(",")
+        .map((s) => s.trim())
+        .filter((s) => s.length > 0);
+
       const payload = {
-        ...form,
-        skills: form.skills
-          .split(",")
-          .map((s) => s.trim())
-          .filter((s) => s.length > 0),
+        avatarUrl: form.avatarUrl?.trim() || "",
+        headline: form.headline.trim(),
+        summary: form.summary?.trim() || "",
+        location: form.location?.trim() || "",
+        email: form.email.trim().toLowerCase(),
+        phone: form.phone.trim(),
+        linkedinUrl: form.linkedinUrl?.trim() || "",
+        githubUrl: form.githubUrl?.trim() || "",
+        portfolioUrl: form.portfolioUrl?.trim() || "",
+        skills: sanitizedSkills,
         projects: serializeProjects(projects),
         blogs: blogs
           .map((blog) => {
@@ -852,18 +899,47 @@ export default function ProfileFormPage() {
         onChange={(e) => {
           clearSubmitErrors();
           const file = e.target.files?.[0] || null;
+
           if (!file) {
             setResumeFile(null);
             setLocalResumeUrl(null);
             setValue("resumeFileMime", null, { shouldValidate: true });
             setValue("resumePresence", !!resumeKey, { shouldValidate: true });
+            clearErrors("resumeFileMime");
             return;
           }
+
+          if (file.type !== "application/pdf") {
+            setResumeFile(null);
+            setLocalResumeUrl(null);
+            setValue("resumeFileMime", null, { shouldValidate: true });
+            setValue("resumePresence", !!resumeKey, { shouldValidate: true });
+            setFieldError("resumeFileMime", {
+              type: "manual",
+              message: "Please upload a PDF resume.",
+            });
+            e.target.value = "";
+            return;
+          }
+
+          if (file.size > MAX_RESUME_SIZE_BYTES) {
+            setResumeFile(null);
+            setLocalResumeUrl(null);
+            setValue("resumeFileMime", null, { shouldValidate: true });
+            setValue("resumePresence", !!resumeKey, { shouldValidate: true });
+            setFieldError("resumeFileMime", {
+              type: "manual",
+              message: `Resume must be ${MAX_RESUME_SIZE_MB}MB or smaller.`,
+            });
+            e.target.value = "";
+            return;
+          }
+
+          clearErrors("resumeFileMime");
           setResumeFile(file);
           setValue("resumeFileMime", file.type, { shouldValidate: true });
           setValue("resumePresence", true, { shouldValidate: true });
 
-          // local preview URL
           const blobUrl = URL.createObjectURL(file);
           setLocalResumeUrl(blobUrl);
           setResumeUrl(null);

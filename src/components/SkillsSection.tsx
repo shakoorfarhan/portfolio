@@ -64,24 +64,33 @@ const haloHighlights: IconSkill[] = [
   { name: "Styling", icon: <FaCss3Alt /> },
 ];
 
-const SkillsSection = ({ userSkills = [] }: { userSkills?: string[] }) => {
+interface SkillsSectionProps {
+  userSkills?: string[];
+  variant?: "default" | "compact";
+}
+
+const SkillsSection = ({ userSkills = [], variant = "default" }: SkillsSectionProps) => {
   const hasUserSkills = userSkills.length > 0;
   const skillsToDisplay = Array.from(
     new Set(hasUserSkills ? userSkills : curatedDefaults)
   );
+  const compact = variant === "compact";
 
   return (
-    <div id="skills" className={styles.skillShowcase}>
-      <div className={styles.skillHero}>
+    <div
+      id="skills"
+      className={`${styles.skillShowcase} ${compact ? styles.skillShowcaseCompact : ""}`}
+    >
+      <div className={`${styles.skillHero} ${compact ? styles.skillHeroCompact : ""}`}>
         <div>
           <h2 className={styles.sectionTitle}>Skills &amp; Tech Stack</h2>
-          <p className={styles.skillSubtitle}>
+          <p className={`${styles.skillSubtitle} ${compact ? styles.skillSubtitleCompact : ""}`}>
             A carefully balanced toolkit for building resilient, data-driven
             experiences across the full product lifecycle.
           </p>
         </div>
 
-        <div className={styles.skillIconHalo}>
+        <div className={`${styles.skillIconHalo} ${compact ? styles.skillIconHaloCompact : ""}`}>
           {showcaseIcons.map((skill) => (
             <span key={skill.name} className={styles.skillIconChip} title={skill.name}>
               {skill.icon}
@@ -90,7 +99,7 @@ const SkillsSection = ({ userSkills = [] }: { userSkills?: string[] }) => {
         </div>
       </div>
 
-      <div className={styles.skillPillCloud}>
+      <div className={`${styles.skillPillCloud} ${compact ? styles.skillPillCloudCompact : ""}`}>
         {skillsToDisplay.map((skill) => (
           <span key={skill} className={styles.skillPill}>
             {skill}
@@ -98,7 +107,7 @@ const SkillsSection = ({ userSkills = [] }: { userSkills?: string[] }) => {
         ))}
       </div>
 
-      <div className={styles.skillHighlights}>
+      <div className={`${styles.skillHighlights} ${compact ? styles.skillHighlightsCompact : ""}`}>
         {haloHighlights.map((item) => (
           <div key={item.name} className={styles.skillHighlightCard}>
             <span className={styles.skillHighlightIcon}>{item.icon}</span>
