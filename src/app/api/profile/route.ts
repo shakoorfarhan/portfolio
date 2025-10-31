@@ -17,8 +17,8 @@ const optionalHttpUrl = (message: string) =>
     .refine((val) => !val || /^https?:\/\//i.test(val), { message });
 
 const projectSchema = z.object({
-  title: z.string().trim().min(1, "Project title is required"),
-  description: z.string().trim().optional(),
+  title: z.string().trim().min(1, "Project title is required").max(120, "Keep project titles under 120 characters"),
+  description: z.string().trim().max(600, "Project description is too long").optional(),
   link: optionalHttpUrl("Project link must start with http:// or https://"),
   thumbnail: optionalHttpUrl(
     "Project thumbnail must start with http:// or https://"
@@ -30,27 +30,58 @@ const blogSchema = z.object({
 });
 
 const recommendationSchema = z.object({
-  authorName: z.string().trim().min(1, "Author name is required"),
-  authorTitle: z.string().trim().optional(),
+  authorName: z.string().trim().min(1, "Author name is required").max(60, "Keep names under 60 characters"),
+  authorTitle: z.string().trim().max(120, "Keep titles under 120 characters").optional(),
   authorImage: optionalHttpUrl(
     "Recommendation image must start with http:// or https://"
   ),
-  content: z.string().trim().min(1, "Recommendation content is required"),
+  content: z.string().trim().min(1, "Recommendation content is required").max(800, "Recommendation is too long"),
 });
 
 const profileSchema = z.object({
   avatarUrl: optionalHttpUrl("Avatar URL must start with http:// or https://"),
-  headline: z.string().trim().min(1, "Name / Headline is required"),
-  summary: z.string().trim().optional(),
-  location: z.string().trim().optional(),
+  headline: z
+    .string()
+    .trim()
+    .min(1, "Name / Headline is required")
+    .max(120, "Headline must be 120 characters or less")
+    .refine((value) => !/[<>]/.test(value), {
+      message: "Headline should not include HTML tags",
+    }),
+  summary: z
+    .string()
+    .trim()
+    .max(1500, "Summary must be 1500 characters or less")
+    .refine((value) => !/[<>]/.test(value), {
+      message: "Summary should not include HTML tags",
+    })
+    .optional(),
+  location: z
+    .string()
+    .trim()
+    .max(120, "Location looks too long")
+    .refine((value) => !/[<>]/.test(value), {
+      message: "Location should not include HTML tags",
+    })
+    .optional(),
   linkedinUrl: optionalHttpUrl("LinkedIn URL must start with http:// or https://"),
   githubUrl: optionalHttpUrl("GitHub URL must start with http:// or https://"),
   portfolioUrl: optionalHttpUrl(
     "Portfolio URL must start with http:// or https://"
   ),
   skills: z
-    .array(z.string().trim().min(1, "Skill cannot be empty"))
-    .min(4, "At least 4 skills required"),
+    .array(
+      z
+        .string()
+        .trim()
+        .min(1, "Skill cannot be empty")
+        .max(60, "Keep skills under 60 characters")
+        .refine((value) => !/[<>]/.test(value), {
+          message: "Skill should not include HTML tags",
+        })
+    )
+    .min(4, "At least 4 skills required")
+    .max(20, "Limit skills to 20 entries"),
   projects: z
     .array(projectSchema)
     .max(5, "You can add up to 5 projects")
@@ -71,8 +102,14 @@ const profileSchema = z.object({
     .string()
     .trim()
     .min(1, "Phone number is required")
+    .max(30, "Phone number is too long")
     .regex(phoneRegex, "Invalid phone number format"),
-  email: z.string().email("Invalid email format"),
+  email: z
+    .string()
+    .trim()
+    .max(254, "Email is too long")
+    .email("Invalid email format")
+    .transform((value) => value.toLowerCase()),
 });
 
 type ProfilePayload = z.infer<typeof profileSchema>;

@@ -2,7 +2,8 @@
 
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import { FaArrowRight, FaMapMarkerAlt, FaRocket } from "react-icons/fa";
+import { FaArrowRight, FaMapMarkerAlt, FaRocket, FaBriefcase, FaChartLine, FaFileAlt } from "react-icons/fa";
+import type { IconType } from "react-icons";
 import styles from "../styles/Auth.module.css";
 
 // Import all the original portfolio sections
@@ -114,6 +115,9 @@ interface DashboardMetricDisplay {
   value?: number;
   actionLabel?: string;
   href?: string;
+  icon?: IconType;
+  tone?: "primary" | "accent" | "neutral";
+  caption?: string;
 }
 
 interface DashboardData {
@@ -137,6 +141,8 @@ export default function UserDashboard() {
   const [error, setError] = useState<string | null>(null);
   const [token, setToken] = useState<string | null>(null);
   const [copyFeedback, setCopyFeedback] = useState<{ message: string; tone: "success" | "error" } | null>(null);
+  const resumeTextCacheRef = useRef<Record<string, string>>({});
+  const [resumeText, setResumeText] = useState<string | null>(null);
   const copyFeedbackTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -165,6 +171,76 @@ export default function UserDashboard() {
       }
     };
   }, []);
+
+  useEffect(() => {
+    if (!data) {
+      setResumeText(null);
+      return;
+    }
+
+    const profile = data.user.profile;
+    const resumeKey =
+      profile?.defaultResume?.s3Key || (data.user.resumes.length ? data.user.resumes[0].s3Key : null);
+
+    if (!resumeKey) {
+      setResumeText(null);
+      return;
+    }
+
+    const memoryCached = resumeTextCacheRef.current[resumeKey];
+    if (memoryCached) {
+      setResumeText(memoryCached);
+      return;
+    }
+
+    const storageKey = `resume-text:${resumeKey}`;
+    if (typeof window !== "undefined") {
+      const sessionCached = window.sessionStorage.getItem(storageKey);
+      if (sessionCached) {
+        resumeTextCacheRef.current[resumeKey] = sessionCached;
+        setResumeText(sessionCached);
+        return;
+      }
+    }
+
+    let cancelled = false;
+
+    const fetchResumeText = async () => {
+      try {
+        const res = await fetch("/api/resume/text", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ key: resumeKey }),
+        });
+        if (!res.ok) {
+          throw new Error(`Resume text request failed with status ${res.status}`);
+        }
+        const payload = await res.json();
+        const text = typeof payload?.text === "string" ? payload.text : null;
+        if (!cancelled && text) {
+          resumeTextCacheRef.current[resumeKey] = text;
+          if (typeof window !== "undefined") {
+            try {
+              window.sessionStorage.setItem(storageKey, text);
+            } catch (err) {
+              console.warn("RESUME_TEXT_SESSION_CACHE_FAILED", err);
+            }
+          }
+          setResumeText(text);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          console.error("Failed to warm resume text cache:", err);
+          setResumeText(null);
+        }
+      }
+    };
+
+    fetchResumeText();
+    return () => {
+      cancelled = true;
+    };
+  }, [data]);
 
   const copyToken = async () => {
     if (!token) return;
@@ -281,20 +357,41 @@ export default function UserDashboard() {
   ];
 
   const analyticsRegions = defaultAnalyticsRegions;
+  const userNameParts = (user.name ?? "").split(" ").filter(Boolean);
+  const lastName = userNameParts.length > 1 ? userNameParts.slice(1).join(" ") : undefined;
+  const candidateDetails = {
+    firstName,
+    lastName,
+    email: user.email,
+    location,
+    headline,
+    linkedinUrl: profile?.linkedinUrl ?? undefined,
+    portfolioUrl: profile?.portfolioUrl ?? undefined,
+    githubUrl: profile?.githubUrl ?? undefined,
+  };
 
   const metrics: DashboardMetricDisplay[] = [
     {
-      label: "Applications tracked",
+      label: "Active applications",
       value: applicationsCount,
+      icon: FaBriefcase,
+      tone: "primary",
+      caption: "In motion across your pipeline",
     },
     {
       label: "Skills synced",
       value: skillsCount,
+      icon: FaChartLine,
+      tone: "accent",
+      caption: "From your profile & uploads",
     },
     {
       label: "Documents hub",
       actionLabel: "Open",
       href: "#documents",
+      icon: FaFileAlt,
+      tone: "neutral",
+      caption: "Resumes & cover letters ready",
     },
   ];
 
@@ -345,19 +442,35 @@ export default function UserDashboard() {
             </div>
             <div className={styles.dashboardMetrics}>
               {metrics.map((metric) => (
-                <div key={metric.label} className={styles.dashboardMetric}>
+                <div
+                  key={metric.label}
+                  className={`${styles.dashboardMetric} ${
+                    metric.tone === "primary"
+                      ? styles.dashboardMetricPrimary
+                      : metric.tone === "accent"
+                        ? styles.dashboardMetricAccent
+                        : metric.tone === "neutral"
+                          ? styles.dashboardMetricNeutral
+                          : ""
+                  }`}
+                >
+                  <div className={styles.dashboardMetricHeader}>
+                    <span className={styles.dashboardMetricLabel}>{metric.label}</span>
+                    {metric.icon && <metric.icon className={styles.dashboardMetricIcon} />}
+                  </div>
                   {typeof metric.value === "number" ? (
                     <span className={styles.dashboardMetricValue}>
                       {metric.value.toLocaleString()}
                     </span>
                   ) : metric.href ? (
-                    <a href={metric.href} className={styles.dashboardMetricLink}>
+                    <a href={metric.href} className={styles.dashboardMetricAction}>
                       {metric.actionLabel ?? "Open"}
+                      <FaArrowRight />
                     </a>
                   ) : null}
-                  <span className={styles.dashboardMetricLabel}>
-                    {metric.label}
-                  </span>
+                  {metric.caption && (
+                    <span className={styles.dashboardMetricCaption}>{metric.caption}</span>
+                  )}
                 </div>
               ))}
             </div>
@@ -398,6 +511,9 @@ export default function UserDashboard() {
                 profile?.defaultResume?.s3Key ||
                 (user.resumes.length > 0 ? user.resumes[0].s3Key : null)
               }
+              personalDetails={candidateDetails}
+              profileSummary={profile?.summary ?? null}
+              resumeText={resumeText}
             />
           </section>
 

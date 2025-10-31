@@ -8,9 +8,27 @@ import { createErrorResponse, parseRequestBody } from "@/lib/api-response";
 import { enforceRateLimit, getClientIp } from "@/lib/rateLimiter";
 
 const registerSchema = z.object({
-  name: z.string().min(2, "Name must be at least 2 chars"),
-  email: z.string().email("Valid email required"),
-  password: z.string().min(8, "Password must be at least 8 chars"),
+  name: z
+    .string()
+    .trim()
+    .min(2, "Name must be at least 2 chars")
+    .max(60, "Name must be 60 characters or less")
+    .refine((value) => !/[<>]/.test(value), {
+      message: "Name cannot include angle brackets",
+    }),
+  email: z
+    .string()
+    .trim()
+    .max(254, "Email is too long")
+    .email("Valid email required")
+    .transform((value) => value.toLowerCase()),
+  password: z
+    .string()
+    .min(8, "Password must be at least 8 chars")
+    .max(64, "Password must be 64 characters or less")
+    .refine((value) => !/\s/.test(value), {
+      message: "Password cannot contain spaces",
+    }),
   turnstileToken: z.string().optional(),
 });
 
@@ -66,6 +84,9 @@ export async function POST(req: Request) {
 
     const { name, email, password, turnstileToken } = result.data;
 
+    const normalizedName = name.replace(/\s+/g, " ").trim();
+    const normalizedEmail = email.toLowerCase();
+
     const shouldVerify = Boolean(process.env.TURNSTILE_SECRET_KEY);
     if (shouldVerify) {
       const valid = await verifyTurnstile(turnstileToken || "", clientIp);
@@ -82,7 +103,7 @@ export async function POST(req: Request) {
     }
 
     // Check existing user
-    const exists = await db.user.findUnique({ where: { email }, select: { id: true } });
+    const exists = await db.user.findUnique({ where: { email: normalizedEmail }, select: { id: true } });
     if (exists) {
       return createErrorResponse(409, "User already exists", {
         code: "user_exists",
@@ -97,7 +118,7 @@ export async function POST(req: Request) {
     // Hash + create user
     const passwordHash = await hash(password, 12);
     const user = await db.user.create({
-      data: { name, email, passwordHash },
+      data: { name: normalizedName, email: normalizedEmail, passwordHash },
       select: { id: true, email: true, name: true },
     });
 

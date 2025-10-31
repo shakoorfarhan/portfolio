@@ -8,8 +8,19 @@ import { createErrorResponse, parseRequestBody } from "@/lib/api-response";
 import { enforceRateLimit, getClientIp } from "@/lib/rateLimiter";
 
 const loginSchema = z.object({
-  email: z.string().email(),
-  password: z.string().min(1),
+  email: z
+    .string()
+    .trim()
+    .max(254, "Email is too long")
+    .email("Please enter a valid email")
+    .transform((value) => value.toLowerCase()),
+  password: z
+    .string()
+    .min(8, "Password must be at least 8 characters")
+    .max(64, "Password must be 64 characters or less")
+    .refine((value) => !/\s/.test(value), {
+      message: "Password cannot contain spaces",
+    }),
 });
 
 export async function POST(req: Request) {

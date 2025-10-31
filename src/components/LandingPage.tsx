@@ -1,11 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import {
   FaArrowRight,
   FaCheckCircle,
   FaClock,
+  FaCompass,
   FaPlay,
   FaRocket,
   FaShieldAlt,
@@ -129,6 +131,27 @@ const COMPARISON = [
     feature: "Pricing during beta",
     jobpilot: "$0 via Stripe waitlist",
     traditional: "$19–$49 / month per seat",
+  },
+];
+
+const HERO_DEMO_ITEMS = [
+  {
+    eyebrow: "Smart reminder",
+    title: "Follow up with Aster Labs",
+    detail: "You approve, JobPilot schedules the nudge.",
+    tone: "primary",
+  },
+  {
+    eyebrow: "Tailored resume ready",
+    title: "ATS keywords already mapped",
+    detail: "Company prompts prefilled for you.",
+    tone: "secondary",
+  },
+  {
+    eyebrow: "Hot regions",
+    title: "Canada • Germany • Remote",
+    detail: "Trending from the last 24 hours.",
+    tone: "muted",
   },
 ];
 
@@ -279,22 +302,37 @@ const LandingPage = () => {
             </div>
             </div>
             <div className={styles.heroVisual}>
-              <div className={styles.heroVideoFrame}>
-                <video
-                  className={styles.heroVideo}
-                  autoPlay
-                  playsInline
-                  loop
-                  muted
-                  poster="/window.svg"
-                >
-                  <source src="https://cdn.coverr.co/videos/coverr-working-on-laptop-1735303689502?download=1" type="video/mp4" />
-                </video>
-                <div className={styles.heroVideoOverlay} />
-                <div className={styles.heroFloatingCard}>
-                  <span>Today’s focus</span>
-                  <strong>12 follow-ups ready</strong>
-                  <p>Auto reminders keep conversations warm across every board.</p>
+              <div className={styles.heroMediaFrame}>
+                <Image
+                  src="https://images.unsplash.com/photo-1521737604893-d14cc237f11d?auto=format&fit=crop&w=1200&q=80"
+                  alt="Candidate collaborating with JobPilot workspace"
+                  fill
+                  priority
+                  className={styles.heroMediaImage}
+                  sizes="(max-width: 768px) 90vw, 420px"
+                />
+                <div className={styles.heroMediaGradient} />
+                <span className={styles.heroMediaBadge}>
+                  <FaPlay />
+                  Live workspace preview
+                </span>
+                <div className={styles.heroDemoStack}>
+                  <div className={styles.heroDemoGlow} />
+                {HERO_DEMO_ITEMS.map((item, index) => (
+                  <div
+                    key={item.title}
+                    className={`${styles.heroDemoCard} ${styles[`heroDemoCard${item.tone}`]}`}
+                    style={{ "--card-index": index } as CSSProperties}
+                  >
+                    <span className={styles.heroDemoEyebrow}>{item.eyebrow}</span>
+                    <strong>{item.title}</strong>
+                    <p>{item.detail}</p>
+                  </div>
+                ))}
+                <div className={styles.heroDemoFooter}>
+                  <FaCompass />
+                  Pipeline snapshot refreshed a moment ago
+                </div>
                 </div>
               </div>
             </div>

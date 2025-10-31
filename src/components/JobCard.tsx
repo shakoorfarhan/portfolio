@@ -176,6 +176,18 @@ const formatRelativeTime = (date: Date) => {
   return `${years} year${years === 1 ? "" : "s"} ago`;
 };
 
+type CandidateDetails = {
+  firstName?: string;
+  lastName?: string;
+  email?: string;
+  phone?: string | null;
+  location?: string | null;
+  headline?: string | null;
+  linkedinUrl?: string | null;
+  portfolioUrl?: string | null;
+  githubUrl?: string | null;
+};
+
 interface JobCardProps {
   title: string;
   company: string;
@@ -192,6 +204,10 @@ interface JobCardProps {
   matchScore?: number;
   improvementTips?: string;
   initialRegion?: string;
+  variant?: "default" | "tracker";
+  userSkills?: string[];
+  personalDetails?: CandidateDetails;
+  profileSummary?: string;
 }
 
 const JobCard = ({
@@ -209,12 +225,17 @@ const JobCard = ({
   matchScore,
   improvementTips,
   initialRegion,
+  variant = "default",
+  userSkills,
+  personalDetails,
+  profileSummary,
 }: JobCardProps) => {
   const [showTailoredOptions, setShowTailoredOptions] = useState(false);
   const [isGeneratingResume, setIsGeneratingResume] = useState(false);
   const [isGeneratingCoverLetter, setIsGeneratingCoverLetter] = useState(false);
   const [isSavingResume, setIsSavingResume] = useState(false);
   const [isSavingCoverLetter, setIsSavingCoverLetter] = useState(false);
+  const isTrackerVariant = variant === "tracker";
   const derivedRegion = useMemo(
     () => normaliseRegion(initialRegion || location),
     [initialRegion, location]
@@ -302,6 +323,47 @@ const JobCard = ({
     () => id || url || `${title}-${company}`,
     [id, url, title, company]
   );
+  const visibleRequirements = (requirements || []).slice(0, 3);
+  const showRequirements = !isTrackerVariant && visibleRequirements.length > 0;
+  const candidateInfo: CandidateDetails = personalDetails ?? {};
+  const candidateFirstNameRaw = candidateInfo.firstName?.trim() || "";
+  const candidateLastNameRaw = candidateInfo.lastName?.trim() || "";
+  const candidatePhone = candidateInfo.phone?.trim?.() || "";
+  const candidateLocation = candidateInfo.location?.trim?.() || "";
+  const candidateEmail = candidateInfo.email?.trim?.() || "";
+  const candidateSummary = profileSummary?.trim?.() || "";
+  const candidateHeadline =
+    candidateInfo.headline?.trim?.() || candidateSummary;
+
+  const resolvedSkills = Array.isArray(userSkills)
+    ? userSkills
+        .map((skill) =>
+          typeof skill === "string" ? skill.trim() : ""
+        )
+        .filter(Boolean)
+    : [];
+
+  const candidateFullName = [candidateFirstNameRaw, candidateLastNameRaw]
+    .filter(Boolean)
+    .join(" ");
+  const candidateLinks = [
+    { label: "LinkedIn", value: candidateInfo.linkedinUrl?.trim?.() },
+    { label: "Portfolio", value: candidateInfo.portfolioUrl?.trim?.() },
+    { label: "GitHub", value: candidateInfo.githubUrl?.trim?.() },
+  ].filter((link) => !!link.value);
+
+  const candidatePayload = {
+    firstName: candidateFirstNameRaw || undefined,
+    lastName: candidateLastNameRaw || undefined,
+    fullName: candidateFullName || undefined,
+    email: candidateEmail || undefined,
+    phone: candidatePhone || undefined,
+    location: candidateLocation || undefined,
+    headline: candidateHeadline || undefined,
+    summary: candidateSummary || undefined,
+    skills: resolvedSkills,
+    links: candidateLinks.map((link) => ({ label: link.label, url: link.value! })),
+  };
 
   const persistDocument = useCallback(
     async (docType: "resume" | "cover_letter", content: string) => {
@@ -437,6 +499,14 @@ const JobCard = ({
     [company, jobIdentifier, title, url]
   );
 
+  const jobContext = {
+    status,
+    loggedAt: createdAt,
+    matchScore,
+    improvementTips,
+    location: location || initialRegion || "",
+  };
+
   const generateTailoredResume = async () => {
     setIsGeneratingResume(true);
     try {
@@ -452,7 +522,9 @@ const JobCard = ({
             description,
             requirements
           },
-          region: selectedRegion
+          region: selectedRegion,
+          candidate: candidatePayload,
+          jobContext
         })
       });
 
@@ -486,16 +558,8 @@ const JobCard = ({
             requirements
           },
           region: selectedRegion,
-          personalInfo: {
-            firstName: 'Your',
-            lastName: 'Name',
-            email: 'your.email@example.com',
-            phone: 'Your Phone',
-            location: 'Your Location',
-            linkedinUrl: 'Your LinkedIn',
-            portfolioUrl: 'Your Portfolio',
-            githubUrl: 'Your GitHub'
-          }
+          candidate: candidatePayload,
+          jobContext
         })
       });
 
@@ -514,7 +578,7 @@ const JobCard = ({
   };
 
   return (
-    <div className={styles.jobCard}>
+    <div className={`${styles.jobCard} ${isTrackerVariant ? styles.jobCardCompact : ""}`}>
       {/* Header Row */}
       <div className={styles.jobHeader}>
         <div className={styles.jobTitleRow}>
@@ -569,11 +633,13 @@ const JobCard = ({
         </div>
       )}
 
-      <div className={styles.jobRequirements}>
-        {(requirements || []).slice(0, 3).map((req, idx) => (
-          <span key={idx} className={styles.requirementTag}>{req}</span>
-        ))}
-      </div>
+      {showRequirements && (
+        <div className={styles.jobRequirements}>
+          {visibleRequirements.map((req, idx) => (
+            <span key={idx} className={styles.requirementTag}>{req}</span>
+          ))}
+        </div>
+      )}
 
       <div className={styles.jobFooter}>
         {!status ? (
@@ -643,7 +709,8 @@ const JobCard = ({
 
           <div className={styles.tailoredOverlayBody}>
             <p className={styles.tailoredIntro}>
-              Generate role-specific resumes and cover letters using your existing experience.
+              Choose a region and generate tailored drafts. We reuse your saved profile details behind the
+              scenes so you only need to polish the output.
             </p>
 
             <div className={styles.tailoredFieldGroup}>

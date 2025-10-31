@@ -61,16 +61,15 @@ export default function RegisterPage() {
   const [captchaError, setCaptchaError] = useState<string | null>(null);
 
   const stats = [
-    { value: "5 min", label: "Average setup time" },
-    { value: "62%", label: "Higher reply rate" },
-    { value: "AI+", label: "Tailored docs ready" },
-    { value: "Unlimited", label: "Applications tracked" },
+    { value: "5 min", label: "Import roles & upload resume" },
+    { value: "1 place", label: "Documents, templates, reminders" },
+    { value: "Unlimited", label: "Applications you can track" },
   ];
 
   const highlights = [
-    "Onboard with guided steps that sync your experience and goals.",
-    "Generate portfolios, resumes, and cover letters from one profile.",
-    "Get curated job drops and smart nudges to keep momentum high.",
+    "Create a focused workspace that fits the way you apply.",
+    "Spin up tailored resumes, cover letters, and follow-ups from one profile.",
+    "Keep nudges and next steps visible so momentum never fades.",
   ];
 
   const createShowcaseAvatar = (label: string, color: string) => {
@@ -178,11 +177,10 @@ export default function RegisterPage() {
               Future-proof your hunt
             </span>
             <h2 className={styles.authShowcaseTitle}>
-              Launch a job-search cockpit in minutes
+              Set up a calmer job-search cockpit
             </h2>
             <p className={styles.authShowcaseDescription}>
-              Bring your experience into JobFlow once and let our AI craft every
-              application, reminder, and portfolio touchpoint that follows.
+              Import your experience once, sync the roles you care about, and let JobPilot handle documents, reminders, and follow-ups alongside you.
             </p>
           </div>
 
@@ -218,7 +216,7 @@ export default function RegisterPage() {
               ))}
             </div>
             <p className={styles.authShowcaseCaption}>
-              Builders, founders, and career switchers grow with JobFlow every week.
+              Builders, founders, and career switchers join JobPilot every week to keep their search organized.
             </p>
           </div>
         </aside>
@@ -231,7 +229,7 @@ export default function RegisterPage() {
             </div>
             <h1 className={styles.authTitle}>Create your account</h1>
             <p className={styles.authSubtitle}>
-              We'll help you connect the dots from profile to offer letter.
+              We’ll help you go from profile to signed offer without the busywork.
             </p>
           </div>
 
