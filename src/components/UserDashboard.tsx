@@ -11,6 +11,7 @@ import AnalyticsSection from "./AnalyticsSection";
 import SkillsSection from "./SkillsSection";
 import ResumeSection from "./ResumeSection";
 import DocumentsHubSection from "./DocumentsHubSection";
+import UserActivityAnalytics from "./UserActivityAnalytics";
 import ProjectsSection from "./ProjectsSection";
 import UnifiedApplicationTracker from "./UnifiedApplicationTracker";
 import RecommendationsSection from "./RecommendationsSection";
@@ -364,6 +365,10 @@ export default function UserDashboard() {
         </section>
 
         <div className={styles.dashboardSectionsStack}>
+          <section id="activity" className={styles.dashboardSection}>
+            <UserActivityAnalytics />
+          </section>
+
           <section id="analytics" className={styles.dashboardSection}>
             <AnalyticsSection
               skills={profile?.skills || []}
