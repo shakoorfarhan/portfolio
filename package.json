@@ -25,6 +25,7 @@
     "@hookform/resolvers": "^5.2.2",
     "@prisma/client": "^6.14.0",
     "@react-google-maps/api": "^2.20.7",
+    "@stripe/stripe-js": "^3.5.0",
     "@upstash/redis": "^1.35.3",
     "axios": "^1.12.2",
     "bcryptjs": "^3.0.2",
@@ -42,6 +43,7 @@
     "react-hook-form": "^7.64.0",
     "react-icons": "^5.5.0",
     "react-select": "^5.10.2",
+    "stripe": "^15.12.0",
     "supports-color": "^10.2.2",
     "yup": "^1.7.1"
   },
