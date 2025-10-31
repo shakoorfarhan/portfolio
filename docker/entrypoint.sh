@@ -1,6 +1,13 @@
 #!/usr/bin/env sh
 set -e
 
+if [ "${ENABLE_WARM_JOB_CRON:-true}" = "true" ]; then
+  echo "Starting warm job scheduler..."
+  mkdir -p /var/log
+  touch /var/log/warm-jobs.log
+  supercronic /etc/cron.d/warm-jobs &
+fi
+
 echo "Waiting for Redis..."
 until nc -z redis 6379; do
   echo "  -> Redis not ready, sleeping 2s"

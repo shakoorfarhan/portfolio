@@ -2,11 +2,9 @@ import { NextResponse } from "next/server";
 import { getSession } from "@/lib/session";
 import { db } from "@/lib/db";
 import Groq from "groq-sdk";
-import fs from "fs";
-import os from "os";
-import path from "path";
 import { createRequire } from "module";
 import { enforceRateLimit } from "@/lib/rateLimiter";
+import { getObjectBuffer } from "@/lib/storage";
 const require = createRequire(import.meta.url);
 
 let pdfParse: any;
@@ -44,10 +42,8 @@ export async function POST(request: Request) {
       response.headers.set("Retry-After", String(rate.retryAfter));
       return response;
     }
-    const baseUrl = process.env.APP_URL || "http://localhost:3000";
-
     const body = await request.json();
-    const { jobPosting, region, resumeId } = body;
+    const { jobPosting, region } = body;
 
     if (!jobPosting || !region) {
       return NextResponse.json({
@@ -67,43 +63,30 @@ export async function POST(request: Request) {
       }
     });
     let resumeContent = "";
-    try {
-      // Get signed URL just like frontend does
-      if (user?.profile?.defaultResume?.s3Key) {
-        console.log("✅ baseUrl:", baseUrl);
-        console.log("✅ s3Key:", user?.profile?.defaultResume?.s3Key);
+    const resumeKey = user?.profile?.defaultResume?.s3Key;
 
-        const response = await fetch(`${baseUrl}/api/resume/view`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ key: user.profile.defaultResume.s3Key }),
-        });
-        console.log("✅ resume/view status:", response.status);
-        const data = await response.json();
-        console.log("✅ resume/view response:", data);
+    if (resumeKey) {
+      try {
+        const buffer = await getObjectBuffer(resumeKey);
+        const looksPdf = resumeKey.toLowerCase().endsWith(".pdf");
 
-        if (data?.url) {
-          const resumeResponse = await fetch(data.url);
-
-          // If it's PDF, convert to text; otherwise, read plain text
-          const contentType = resumeResponse.headers.get("content-type");
-          if (contentType?.includes("application/pdf")) {
-            const buffer = Buffer.from(await resumeResponse.arrayBuffer());
-            const data = await pdfParse(buffer);
-            resumeContent = data.text;
-          } else {
-            resumeContent = await resumeResponse.text();
+        if (looksPdf) {
+          try {
+            const parsed = await pdfParse(buffer);
+            resumeContent = parsed?.text || buffer.toString("utf-8");
+          } catch (parseErr) {
+            console.warn("PDF_PARSE_FALLBACK:", parseErr);
+            resumeContent = buffer.toString("utf-8");
           }
         } else {
-          console.warn("Signed URL not returned from /api/resume/view");
-          resumeContent = "Resume file could not be retrieved.";
+          resumeContent = buffer.toString("utf-8");
         }
-      } else {
-        resumeContent = "No resume uploaded for this user.";
+      } catch (err) {
+        console.error("Error fetching resume from S3:", err);
+        resumeContent = "Error fetching original resume content.";
       }
-    } catch (err) {
-      console.error("Error fetching resume from S3:", err);
-      resumeContent = "Error fetching original resume content.";
+    } else {
+      resumeContent = "No resume uploaded for this user.";
     }
     // Initialize OpenAI client lazily to avoid build-time env dependency
     const apiKey = process.env.GROQ_API_KEY;

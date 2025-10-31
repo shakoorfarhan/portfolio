@@ -1,5 +1,5 @@
 import { db } from "./db";
-import type { CachedJob, CachedJobContext } from "@prisma/client";
+import type { Prisma } from "@prisma/client";
 import type { ExternalJob } from "./externalJobs";
 
 const DEFAULT_PAGE_SIZE = 20;
@@ -29,6 +29,8 @@ type RegionAggregateInput = {
   regions: { key: string; label: string }[];
   minimumFreshnessHours?: number;
 };
+
+type CachedJobRecord = Prisma.CachedJobGetPayload<Prisma.CachedJobDefaultArgs>;
 
 export type CachedJobsPayload = {
   jobs: ExternalJob[];
@@ -62,6 +64,23 @@ function toDate(value: unknown): Date | null {
   return parsed;
 }
 
+function toPrismaMetadata(
+  metadata: ExternalJob["metadata"]
+): Prisma.InputJsonValue | undefined {
+  if (metadata === undefined || metadata === null) return undefined;
+  return metadata as Prisma.InputJsonValue;
+}
+
+function fromPrismaMetadata(
+  metadata: Prisma.JsonValue | null | undefined
+): Record<string, unknown> | undefined {
+  if (metadata === null || metadata === undefined) return undefined;
+  if (typeof metadata === "object") {
+    return metadata as Record<string, unknown>;
+  }
+  return undefined;
+}
+
 function mapExternalJob(job: ExternalJob): {
   title: string;
   company: string | null;
@@ -74,7 +93,7 @@ function mapExternalJob(job: ExternalJob): {
   source: string | null;
   logo: string | null;
   postedAt: Date | null;
-  metadata: Record<string, unknown> | null;
+  metadata?: Prisma.InputJsonValue;
 } {
   const postedAt = toDate(job.createdAt);
   return {
@@ -89,11 +108,11 @@ function mapExternalJob(job: ExternalJob): {
     source: job.source || null,
     logo: job.logo || null,
     postedAt,
-    metadata: job.metadata ?? null,
+    metadata: toPrismaMetadata(job.metadata),
   };
 }
 
-function serializeCachedJob(job: CachedJob): ExternalJob {
+function serializeCachedJob(job: CachedJobRecord): ExternalJob {
   const createdAt =
     job.postedAt?.toISOString() ||
     job.lastSeenAt.toISOString() ||
@@ -112,7 +131,7 @@ function serializeCachedJob(job: CachedJob): ExternalJob {
     logo: job.logo ?? undefined,
     createdAt,
     hasApplied: false,
-    metadata: job.metadata ?? undefined,
+    metadata: fromPrismaMetadata(job.metadata),
   };
 }
 

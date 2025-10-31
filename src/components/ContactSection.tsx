@@ -26,14 +26,8 @@ export default function ContactSection({
   };
 
   const validateForm = () => {
-    if (!form.name.trim() || !form.email.trim() || !form.message.trim()) {
+    if (!form.name.trim() || !form.message.trim()) {
       setError("All fields are required.");
-      return false;
-    }
-
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(form.email)) {
-      setError("Please enter a valid email address.");
       return false;
     }
 
@@ -90,14 +84,6 @@ export default function ContactSection({
           name="name"
           placeholder="Your Name"
           value={form.name}
-          onChange={handleChange}
-        />
-        <input
-          className={styles.input}
-          type="email"
-          name="email"
-          placeholder="Your Email"
-          value={form.email}
           onChange={handleChange}
         />
         <textarea

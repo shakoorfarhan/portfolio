@@ -10,8 +10,12 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
+    "prebuild": "npm run build:warm",
+    "build:warm": "tsc --project tsconfig.warm.json",
     "migrate:deploy": "prisma migrate deploy",
-    "prisma:generate": "prisma generate"
+    "prisma:generate": "prisma generate",
+    "warm:jobs": "node dist/scripts/warmJobCache.js",
+    "warm:jobs:dev": "NODE_ENV=development TS_NODE_COMPILER_OPTIONS='{\"module\":\"Node16\",\"moduleResolution\":\"Node16\"}' TS_NODE_TRANSPILE_ONLY=1 node -r ts-node/register/transpile-only scripts/warmJobCache.ts"
   },
   "dependencies": {
     "@atharvh01/linkedin-jobs-api": "^1.0.1",

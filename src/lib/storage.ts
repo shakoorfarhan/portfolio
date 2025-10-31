@@ -3,8 +3,10 @@ import {
   PutObjectCommand,
   GetObjectCommand,
   S3ServiceException,
+  GetObjectCommandOutput,
 } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
+import { Readable } from "stream";
 
 const REGION = process.env.AWS_REGION;
 const ACCESS_KEY_ID = process.env.AWS_ACCESS_KEY_ID;
@@ -129,4 +131,63 @@ export function getS3Bucket(): string {
     throw new Error("AWS bucket is not configured.");
   }
   return BUCKET;
+}
+
+async function toBuffer(body: GetObjectCommandOutput["Body"]): Promise<Buffer> {
+  if (!body) return Buffer.alloc(0);
+
+  if (typeof (body as any).transformToByteArray === "function") {
+    const byteArray = await (body as any).transformToByteArray();
+    return Buffer.from(byteArray);
+  }
+
+  if (body instanceof Readable) {
+    const chunks: Buffer[] = [];
+    for await (const chunk of body) {
+      chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+    }
+    return Buffer.concat(chunks);
+  }
+
+  if (body instanceof Uint8Array) {
+    return Buffer.from(body);
+  }
+
+  if (typeof (body as any).arrayBuffer === "function") {
+    const arrayBuffer = await (body as any).arrayBuffer();
+    return Buffer.from(arrayBuffer);
+  }
+
+  throw new Error("Unsupported S3 body type.");
+}
+
+async function getObjectWithRegionRetry(
+  key: string,
+  regionOverride?: string
+): Promise<GetObjectCommandOutput> {
+  if (!BUCKET) {
+    throw new Error("AWS bucket is not configured.");
+  }
+
+  const client = getClient(regionOverride);
+  const command = new GetObjectCommand({
+    Bucket: BUCKET,
+    Key: key,
+  });
+
+  try {
+    return await client.send(command);
+  } catch (error) {
+    const region = extractRegionFromError(error);
+    if (region && region !== regionOverride) {
+      learnedRegion = region;
+      return getObjectWithRegionRetry(key, region);
+    }
+    throw error;
+  }
+}
+
+export async function getObjectBuffer(key: string): Promise<Buffer> {
+  const response = await getObjectWithRegionRetry(key);
+  return toBuffer(response.Body);
 }

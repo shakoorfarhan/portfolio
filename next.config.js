@@ -1,6 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-        serverExternalPackages: ["pdf-parse"],
+  serverExternalPackages: ["pdf-parse"],
+  transpilePackages: ["react-loading-skeleton"],
 
   eslint: {
     // Disable ESLint completely during build
