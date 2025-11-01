@@ -1,7 +1,7 @@
 console.log("JobPilot content script loaded → tracking Easy Apply & Apply clicks");
 const BACKEND_BASE_URL =
   window.location.hostname.includes("linkedin.com")
-    ? "https://13.51.73.137" // your EC2 Elastic IP
+    ? "https://jobpilot.services" // your EC2 Elastic IP
     : "http://localhost:3000"; // local dev
 function getJobInfo() {
   // Job Title
