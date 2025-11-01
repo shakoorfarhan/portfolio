@@ -155,7 +155,7 @@ export default function GroqChatWidget() {
             <textarea
               value={input}
               onChange={(event) => setInput(event.target.value)}
-              placeholder="Ask a question or describe what you need…"
+              placeholder="Ask a questions about jobpilot..."
               className={styles.chatWidgetInput}
               rows={2}
               disabled={loading}
