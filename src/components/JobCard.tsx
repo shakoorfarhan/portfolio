@@ -664,12 +664,12 @@ const JobCard = ({
             {typeof matchScore === "number" && (
               <div className={styles.jobInsights}>
                 <span className={`${styles.matchScoreBadge} ${scoreBadgeClass}`}>
-                  🎯 {matchScore}% Match
+                  {matchScore}% Match
                 </span>
                 {improvementTips && (
                   <div className={styles.tooltipContainer}>
                     <span className={styles.improvementHint}>
-                      💡 {improvementTips}
+                      {improvementTips}
                     </span>
                     <div className={styles.tooltipBox}>{improvementTips}</div>
                   </div>
@@ -697,7 +697,7 @@ const JobCard = ({
       {showTailoredOptions && !status && (
         <div className={styles.tailoredOverlay}>
           <div className={styles.tailoredOverlayHeader}>
-            <h6>🎯 AI Tailoring Studio</h6>
+            <h6>AI Tailoring Studio</h6>
             <button
               onClick={() => setShowTailoredOptions(false)}
               className={styles.tailoredClose}

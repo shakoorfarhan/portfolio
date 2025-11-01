@@ -188,7 +188,42 @@
   font-size: 0.95rem;
   color: rgba(226, 232, 240, 0.92);
 }
+.analyticsPagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 0.5rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgba(148, 163, 184, 0.22);
+  font-size: 0.85rem;
+}
 
+.analyticsPagination button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 1rem;
+  border-radius: 999px;
+  border: 1px solid rgba(37, 99, 235, 0.18);
+  background: rgba(37, 99, 235, 0.08);
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--brand-primary);
+  transition: background 0.2s ease, transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.analyticsPagination button:hover:not(:disabled) {
+  background: rgba(37, 99, 235, 0.16);
+  border-color: rgba(37, 99, 235, 0.28);
+  transform: translateY(-1px);
+  box-shadow: 0 14px 24px rgba(37, 99, 235, 0.18);
+}
+
+.analyticsPagination button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
 .authShowcaseIcon {
   display: inline-flex;
   align-items: center;
@@ -2627,7 +2662,7 @@
 
 /* Center button and add spacing */
 .authForm button {
-  margin-top: 1rem;
+  margin-top: 0.5rem;
 }
 
 /* Success + error messages consistency */
