@@ -457,25 +457,29 @@ export default function UserDashboard() {
                         : metric.tone === "neutral"
                           ? styles.dashboardMetricNeutral
                           : ""
-                  }`}
+                  } ${!metric.icon ? styles.dashboardMetricNoIcon : ""}`}
                 >
-                  <div className={styles.dashboardMetricHeader}>
-                    <span className={styles.dashboardMetricLabel}>{metric.label}</span>
-                    {metric.icon && <metric.icon className={styles.dashboardMetricIcon} />}
-                  </div>
-                  {typeof metric.value === "number" ? (
-                    <span className={styles.dashboardMetricValue}>
-                      {metric.value.toLocaleString()}
+                  {metric.icon && (
+                    <span className={styles.dashboardMetricIconWrap}>
+                      <metric.icon />
                     </span>
-                  ) : metric.href ? (
-                    <a href={metric.href} className={styles.dashboardMetricAction}>
-                      {metric.actionLabel ?? "Open"}
-                      <FaArrowRight />
-                    </a>
-                  ) : null}
-                  {metric.caption && (
-                    <span className={styles.dashboardMetricCaption}>{metric.caption}</span>
                   )}
+                  <div className={styles.dashboardMetricContent}>
+                    <span className={styles.dashboardMetricLabel}>{metric.label}</span>
+                    {typeof metric.value === "number" ? (
+                      <span className={styles.dashboardMetricValue}>
+                        {metric.value.toLocaleString()}
+                      </span>
+                    ) : metric.href ? (
+                      <a href={metric.href} className={styles.dashboardMetricLink}>
+                        {metric.actionLabel ?? "Open"}
+                        <FaArrowRight />
+                      </a>
+                    ) : null}
+                    {metric.caption && (
+                      <span className={styles.dashboardMetricCaption}>{metric.caption}</span>
+                    )}
+                  </div>
                 </div>
               ))}
             </div>

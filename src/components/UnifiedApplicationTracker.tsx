@@ -197,9 +197,13 @@ const UnifiedApplicationTracker = ({
       if (res.ok) {
         const data = await res.json();
         setTrackedJobs(data.user.trackedJobs || []);
+      } else {
+        console.warn("LOAD_APPLICATIONS_NON_200", res.status);
+        setTrackedJobs([]);
       }
     } catch (err) {
       console.error("Failed to load applications:", err);
+      setTrackedJobs([]);
     }
   };
 
