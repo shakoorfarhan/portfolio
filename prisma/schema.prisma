@@ -21,6 +21,8 @@ model User {
   email                 String                 @unique
   name                  String?
   passwordHash          String
+  role                  UserRole               @default(user)
+  status                UserStatus             @default(active)
   phone                 String?
   createdAt             DateTime               @default(now())
   updatedAt             DateTime               @updatedAt
@@ -32,6 +34,7 @@ model User {
   trackedJobs           TrackedJob[]
   documents             DocumentAsset[]
   passwordResetTokens   PasswordResetToken[]
+  analyticsEvents       AnalyticsEvent[]
 }
 
 model PasswordResetToken {
@@ -123,6 +126,20 @@ model ApiToken {
   createdAt DateTime @default(now())
 }
 
+model AnalyticsEvent {
+  id         String     @id @default(cuid())
+  path       String
+  routeGroup String?
+  sessionId  String?
+  userAgent  String?
+  referrer   String?
+  ipHash     String?
+  userId     String?
+  createdAt  DateTime   @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+}
+
 model TrackedJob {
   id     String @id @default(cuid())
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -191,6 +208,16 @@ enum DocumentType {
   resume
   cover_letter
   upload
+}
+
+enum UserRole {
+  user
+  admin
+}
+
+enum UserStatus {
+  active
+  revoked
 }
 
 model Employer {

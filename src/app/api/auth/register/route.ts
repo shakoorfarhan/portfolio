@@ -118,8 +118,14 @@ export async function POST(req: Request) {
     // Hash + create user
     const passwordHash = await hash(password, 12);
     const user = await db.user.create({
-      data: { name: normalizedName, email: normalizedEmail, passwordHash },
-      select: { id: true, email: true, name: true },
+      data: {
+        name: normalizedName,
+        email: normalizedEmail,
+        passwordHash,
+        role: "user",
+        status: "active",
+      },
+      select: { id: true, email: true, name: true, role: true, status: true },
     });
 
     // Create session cookie

@@ -13,14 +13,26 @@ async function main() {
   // users (upsert avoids duplicates)
   const u1 = await db.user.upsert({
     where: { email: 'alice@example.com' },
-    update: {},
-    create: { email: 'alice@example.com', name: 'Alice Johnson', passwordHash: aliceHash },
+    update: { role: 'admin', status: 'active' },
+    create: {
+      email: 'alice@example.com',
+      name: 'Alice Johnson',
+      passwordHash: aliceHash,
+      role: 'admin',
+      status: 'active',
+    },
   });
 
   const u2 = await db.user.upsert({
     where: { email: 'bob@example.com' },
-    update: {},
-    create: { email: 'bob@example.com', name: 'Bob Smith', passwordHash: bobHash },
+    update: { status: 'active' },
+    create: {
+      email: 'bob@example.com',
+      name: 'Bob Smith',
+      passwordHash: bobHash,
+      role: 'user',
+      status: 'active',
+    },
   });
 
   console.log('✅ Seed completed!');

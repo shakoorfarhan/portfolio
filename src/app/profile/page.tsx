@@ -11,6 +11,7 @@ import Skeleton from "@/components/Skeleton";
 import FormErrorSummary from "@/components/FormErrorSummary";
 import LocationAutocomplete from "@/components/LocationAutoComplete";
 import { FaMapMarkerAlt } from "react-icons/fa";
+import { trackPageView } from "@/lib/analytics-client";
 // import PDFViewer from "@/components/PDFViewer";
 
 /** -----------------------------------
@@ -207,6 +208,10 @@ type ProfileFormValues = {
  * ----------------------------------- */
 export default function ProfileFormPage() {
   const router = useRouter();
+
+  useEffect(() => {
+    trackPageView(window.location.pathname || "/profile", { pageType: "profile" });
+  }, []);
 
   // React Hook Form (we'll keep your local state too and sync it)
   const {

@@ -19,6 +19,7 @@ import {
 } from "react-icons/fa";
 import CookieConsentBanner from "./CookieConsentBanner";
 import styles from "../styles/Landing.module.css";
+import { trackPageView } from "@/lib/analytics-client";
 
 const ROTATING_PHRASES = [
   "forgotten follow-ups",
@@ -168,6 +169,10 @@ const LandingPage = () => {
     handleScroll();
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  useEffect(() => {
+    trackPageView(window.location.pathname || "/", { pageType: "landing" });
   }, []);
 
   useEffect(() => {

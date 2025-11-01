@@ -5,6 +5,7 @@ import Link from "next/link";
 import { FaArrowRight, FaMapMarkerAlt, FaRocket, FaBriefcase, FaChartLine, FaFileAlt } from "react-icons/fa";
 import type { IconType } from "react-icons";
 import styles from "../styles/Auth.module.css";
+import { trackPageView } from "@/lib/analytics-client";
 
 // Import all the original portfolio sections
 import Navbar from "@/components/Navbar";
@@ -147,6 +148,10 @@ export default function UserDashboard() {
 
   useEffect(() => {
     fetchDashboardData();
+  }, []);
+
+  useEffect(() => {
+    trackPageView(window.location.pathname || "/dashboard", { pageType: "dashboard" });
   }, []);
 
   useEffect(() => {
