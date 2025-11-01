@@ -75,7 +75,7 @@ export async function POST(req: Request) {
         code: "account_inactive",
         details: {
           formErrors: [
-            "Your JobPilot access has been revoked. Contact support if you believe this is a mistake.",
+            "Your JobFlow access has been revoked. Contact support if you believe this is a mistake.",
           ],
         },
       });

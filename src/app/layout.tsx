@@ -18,12 +18,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body
         style={{
           fontFamily: "system-ui, -apple-system, Segoe UI, Roboto, sans-serif",
-          background: "var(--brand-surface)",
+          background: "linear-gradient(180deg, #f8fafc 0%, #eef2ff 45%, #fdf2ff 100%)",
           color: "var(--brand-slate)",
           ...themeVars,
         }}
       >
-        <div style={{ maxWidth: 900, margin: '2rem auto' }}>{children}</div>
+        <div style={{ maxWidth: "900px", margin: "2rem auto" }}>{children}</div>
       </body>
     </html>
   );

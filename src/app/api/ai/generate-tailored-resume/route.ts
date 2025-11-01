@@ -182,7 +182,7 @@ export async function POST(request: Request) {
         messages: [
           {
             role: "system",
-            content: `You are an expert resume strategist. Tailor the candidate's existing resume for the provided job while preserving structure, ATS readability, and truthful experience. Prioritize accomplishments and keywords that align with the role and the specified hiring region. Do not invent experience beyond what is provided.`
+            content: `You are an expert resume editor. Tailor the candidate's existing material for the provided job while preserving a professional resume structure, ATS readability, and factual experience. Use only information supplied in the profile, base resume, or job posting. Keep bullets concise, data-driven, and region-aware. Never invent new roles, companies, or achievements. Do not add commentary or instructions.`
           },
           {
             role: "user",
@@ -204,11 +204,11 @@ ${candidateContext}
 BASE RESUME:
 ${resumeContent}
 
-Return an updated resume that keeps the candidate's formatting style while elevating language for the role and region.`
+Return only the updated resume content. Keep the existing section order where possible (e.g., Summary, Experience, Skills, Education). Use crisp bullet points, omit generic filler, and avoid any preamble or closing notes.`
           }
         ],
-        temperature: 0.7,
-        max_tokens: 2000,
+        temperature: 0.5,
+        max_tokens: 1200,
       });
       // break; // success
     } catch (err: any) {

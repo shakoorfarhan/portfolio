@@ -6,6 +6,8 @@ import { db } from "@/lib/db";
 import { createSessionValue } from "@/lib/session";
 import { createErrorResponse, parseRequestBody } from "@/lib/api-response";
 import { enforceRateLimit, getClientIp } from "@/lib/rateLimiter";
+import { sendEmail } from "@/lib/email";
+import { renderWelcomeEmail } from "@/lib/emailTemplates";
 
 const registerSchema = z.object({
   name: z
@@ -127,6 +129,22 @@ export async function POST(req: Request) {
       },
       select: { id: true, email: true, name: true, role: true, status: true },
     });
+
+    const appUrlBase = process.env.APP_URL && process.env.APP_URL.trim().length > 0
+      ? process.env.APP_URL.trim().replace(/\/$/, "")
+      : undefined;
+    try {
+      await sendEmail(
+        user.email,
+        "Welcome to JobFlow",
+        renderWelcomeEmail({
+          name: user.name,
+          dashboardUrl: appUrlBase ? `${appUrlBase}/dashboard` : undefined,
+        })
+      );
+    } catch (emailErr) {
+      console.error("REGISTER_WELCOME_EMAIL_ERROR:", emailErr);
+    }
 
     // Create session cookie
     const { cookieName, cookieValue, ttl } = await createSessionValue(user.id);

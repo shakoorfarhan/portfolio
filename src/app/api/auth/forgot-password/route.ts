@@ -43,7 +43,7 @@ export async function POST(req: Request) {
         resetUrl,
       });
 
-      await sendEmail(user.email, "Reset your JobPilot password", html);
+      await sendEmail(user.email, "Reset your JobFlow password", html);
     } catch (err) {
       console.error("FORGOT_PASSWORD_EMAIL_ERROR:", err);
     }

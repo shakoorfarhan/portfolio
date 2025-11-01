@@ -1721,14 +1721,14 @@
 }
 
 .resumePrimaryButton {
-  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  background: linear-gradient(135deg, var(--brand-primary) 0%, var(--brand-accent) 100%);
   color: #fff;
-  box-shadow: 0 14px 28px rgba(37, 99, 235, 0.22);
+  box-shadow: 0 14px 28px rgba(124, 58, 237, 0.24);
 }
 
 .resumePrimaryButton:hover:not(:disabled) {
   transform: translateY(-1px);
-  box-shadow: 0 20px 40px rgba(37, 99, 235, 0.3);
+  box-shadow: 0 20px 40px rgba(124, 58, 237, 0.3);
 }
 
 .resumePrimaryButton:disabled {
@@ -1738,14 +1738,14 @@
 }
 
 .resumeSecondaryButton {
-  background: rgba(37, 99, 235, 0.05);
-  color: #1d4ed8;
-  border: 1px solid rgba(37, 99, 235, 0.14);
+  background: rgba(37, 99, 235, 0.08);
+  color: var(--brand-primary);
+  border: 1px solid rgba(37, 99, 235, 0.18);
 }
 
 .resumeSecondaryButton:hover:not(:disabled) {
   transform: translateY(-1px);
-  box-shadow: 0 12px 28px rgba(37, 99, 235, 0.16);
+  box-shadow: 0 12px 28px rgba(37, 99, 235, 0.18);
 }
 
 .resumeSecondaryButton:disabled {
@@ -1767,15 +1767,15 @@
 
 .resumeLinkButton {
   align-self: flex-start;
-  background: #1d4ed8;
+  background: linear-gradient(135deg, var(--brand-primary) 0%, var(--brand-accent) 100%);
   color: white;
   border: none;
-  box-shadow: 0 12px 22px rgba(29, 78, 216, 0.24);
+  box-shadow: 0 14px 28px rgba(124, 58, 237, 0.24);
 }
 
 .resumeLinkButton:hover {
   transform: translateY(-1px);
-  box-shadow: 0 18px 32px rgba(29, 78, 216, 0.28);
+  box-shadow: 0 20px 40px rgba(124, 58, 237, 0.3);
 }
 .documentsHub {
   margin-top: 1.75rem;

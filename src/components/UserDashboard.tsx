@@ -2,7 +2,17 @@
 
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import { FaArrowRight, FaMapMarkerAlt, FaRocket, FaBriefcase, FaChartLine, FaFileAlt } from "react-icons/fa";
+import {
+  FaArrowRight,
+  FaMapMarkerAlt,
+  FaRocket,
+  FaBriefcase,
+  FaChartLine,
+  FaFileAlt,
+  FaClipboardList,
+  FaCheckCircle,
+  FaBolt,
+} from "react-icons/fa";
 import type { IconType } from "react-icons";
 import styles from "../styles/Auth.module.css";
 import { trackPageView } from "@/lib/analytics-client";
@@ -117,7 +127,8 @@ interface DashboardMetricDisplay {
   actionLabel?: string;
   href?: string;
   icon?: IconType;
-  tone?: "primary" | "accent" | "neutral";
+  tone?: "primary" | "accent" | "neutral" | "muted";
+  size?: "default" | "compact";
   caption?: string;
 }
 
@@ -375,30 +386,122 @@ export default function UserDashboard() {
     githubUrl: profile?.githubUrl ?? undefined,
   };
 
-  const metrics: DashboardMetricDisplay[] = [
+  const resumeCount = user.resumes.length;
+  const workflowsCount =
+    data.metrics?.workflowsInMotion ??
+    (Array.isArray(user.wizards) ? user.wizards.length : 0);
+
+  const highlightCandidates: Array<string | null> = [
+    applicationsCount > 0
+      ? `${applicationsCount} active application${applicationsCount === 1 ? "" : "s"} in play`
+      : "Track your first application to see momentum here",
+    workflowsCount > 0
+      ? `${workflowsCount} automation workflow${workflowsCount === 1 ? "" : "s"} running`
+      : "Launch a workflow to automate follow-ups",
+    resumeCount > 0
+      ? `${resumeCount} resume${resumeCount === 1 ? "" : "s"} ready for quick apply`
+      : "Upload a resume to unlock quick apply",
+    skillsCount > 0
+      ? `${skillsCount} skill${skillsCount === 1 ? "" : "s"} synced from your profile`
+      : "Add skills to personalize job suggestions",
+  ];
+
+  const highlightEntries = highlightCandidates
+    .filter((entry): entry is string => Boolean(entry))
+    .filter((entry, index, array) => array.indexOf(entry) === index)
+    .slice(0, 3);
+
+  const primaryMetrics: DashboardMetricDisplay[] = [
     {
       label: "Active applications",
       value: applicationsCount,
       icon: FaBriefcase,
       tone: "primary",
-      caption: "In motion across your pipeline",
+      caption: "Progressing across your pipeline",
+    },
+    {
+      label: "Workflows running",
+      value: workflowsCount,
+      icon: FaRocket,
+      tone: "accent",
+      caption: "Automation keeping touchpoints on schedule",
     },
     {
       label: "Skills synced",
       value: skillsCount,
       icon: FaChartLine,
-      tone: "accent",
-      caption: "From your profile & uploads",
-    },
-    {
-      label: "Documents hub",
-      actionLabel: "Open",
-      href: "#documents",
-      icon: FaFileAlt,
       tone: "neutral",
-      caption: "Resumes & cover letters ready",
+      caption: "Fueling tailored matches & insights",
     },
   ];
+
+  const secondaryMetrics: DashboardMetricDisplay[] = [
+    {
+      label: "Documents ready",
+      actionLabel: "Open hub",
+      href: "#documents",
+      icon: FaFileAlt,
+      tone: "muted",
+      size: "compact",
+      caption:
+        resumeCount > 0
+          ? `${resumeCount} stored for quick apply`
+          : "Add a resume to unlock quick apply",
+    },
+    {
+      label: "Tracked roles",
+      value: trackedJobsCount,
+      icon: FaClipboardList,
+      tone: "muted",
+      size: "compact",
+      caption: "Watching high-priority leads",
+    },
+    {
+      label: "API token",
+      actionLabel: "Sync extension",
+      href: "#api-token",
+      icon: FaBolt,
+      tone: "muted",
+      size: "compact",
+      caption: "Keep Chrome extension authenticated",
+    },
+  ];
+
+  const metricToneClass = (tone?: DashboardMetricDisplay["tone"]) => {
+    switch (tone) {
+      case "primary":
+        return styles.dashboardMetricPrimary;
+      case "accent":
+        return styles.dashboardMetricAccent;
+      case "neutral":
+        return styles.dashboardMetricNeutral;
+      case "muted":
+        return styles.dashboardMetricMuted;
+      default:
+        return "";
+    }
+  };
+
+  const metricSizeClass = (size?: DashboardMetricDisplay["size"]) =>
+    size === "compact" ? styles.dashboardMetricCompact : "";
+
+  const joinedDateLabel = (() => {
+    try {
+      return new Intl.DateTimeFormat(undefined, {
+        month: "short",
+        year: "numeric",
+      }).format(new Date(user.createdAt));
+    } catch {
+      return null;
+    }
+  })();
+
+  const heroFootnotes: string[] = [
+    joinedDateLabel ? `Member since ${joinedDateLabel}` : null,
+    profile?.defaultResume?.title
+      ? `Primary resume · ${profile.defaultResume.title}`
+      : null,
+  ].filter((entry): entry is string => Boolean(entry));
 
   return (
     <main className={styles.dashboardContainer}>
@@ -445,46 +548,109 @@ export default function UserDashboard() {
                 <span className={styles.dashboardHeroTagline}>{headline}</span>
               </div>
             </div>
-            <div className={styles.dashboardMetrics}>
-              {metrics.map((metric) => (
-                <div
-                  key={metric.label}
-                  className={`${styles.dashboardMetric} ${
-                    metric.tone === "primary"
-                      ? styles.dashboardMetricPrimary
-                      : metric.tone === "accent"
-                        ? styles.dashboardMetricAccent
-                        : metric.tone === "neutral"
-                          ? styles.dashboardMetricNeutral
-                          : ""
-                  } ${!metric.icon ? styles.dashboardMetricNoIcon : ""}`}
-                >
-                  {metric.icon && (
-                    <span className={styles.dashboardMetricIconWrap}>
-                      <metric.icon />
-                    </span>
-                  )}
-                  <div className={styles.dashboardMetricContent}>
-                    <span className={styles.dashboardMetricLabel}>{metric.label}</span>
-                    {typeof metric.value === "number" ? (
-                      <span className={styles.dashboardMetricValue}>
-                        {metric.value.toLocaleString()}
-                      </span>
-                    ) : metric.href ? (
-                      <a href={metric.href} className={styles.dashboardMetricLink}>
-                        {metric.actionLabel ?? "Open"}
-                        <FaArrowRight />
-                      </a>
-                    ) : null}
-                    {metric.caption && (
-                      <span className={styles.dashboardMetricCaption}>{metric.caption}</span>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
+            {heroFootnotes.length > 0 && (
+              <div className={styles.dashboardHeroMetaFootnotes}>
+                {heroFootnotes.map((note) => (
+                  <span key={note}>{note}</span>
+                ))}
+              </div>
+            )}
           </div>
         </section>
+
+        {/* <section className={styles.dashboardSummaryGrid}>
+          <div className={styles.dashboardHighlightCard}>
+            <div className={styles.dashboardHighlightHeader}>
+              <span className={styles.dashboardHighlightBadge}>Today’s momentum</span>
+              <h2>Keep the pipeline warm</h2>
+            </div>
+            <ul className={styles.dashboardHighlightList}>
+              {highlightEntries.map((entry, index) => (
+                <li key={`${entry}-${index}`}>
+                  <span className={styles.dashboardHighlightIcon}>
+                    <FaCheckCircle />
+                  </span>
+                  <span>{entry}</span>
+                </li>
+              ))}
+            </ul>
+            <Link href="#applications" className={styles.dashboardHighlightLink}>
+              Review application tracker
+              <FaArrowRight />
+            </Link>
+          </div>
+          {primaryMetrics.map((metric) => {
+            const toneClass = metricToneClass(metric.tone);
+            const sizeClass = metricSizeClass(metric.size);
+            return (
+              <div
+                key={metric.label}
+                className={`${styles.dashboardMetric} ${toneClass} ${sizeClass} ${
+                  !metric.icon ? styles.dashboardMetricNoIcon : ""
+                }`}
+              >
+                {metric.icon && (
+                  <span className={styles.dashboardMetricIconWrap}>
+                    <metric.icon />
+                  </span>
+                )}
+                <div className={styles.dashboardMetricContent}>
+                  <span className={styles.dashboardMetricLabel}>{metric.label}</span>
+                  {typeof metric.value === "number" ? (
+                    <span className={styles.dashboardMetricValue}>
+                      {metric.value.toLocaleString()}
+                    </span>
+                  ) : metric.href ? (
+                    <a href={metric.href} className={styles.dashboardMetricLink}>
+                      {metric.actionLabel ?? "Open"}
+                      <FaArrowRight />
+                    </a>
+                  ) : null}
+                  {metric.caption && (
+                    <span className={styles.dashboardMetricCaption}>{metric.caption}</span>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </section> */}
+
+        {/* <section className={styles.dashboardMetricStrip}>
+          {secondaryMetrics.map((metric) => {
+            const toneClass = metricToneClass(metric.tone);
+            const sizeClass = metricSizeClass(metric.size);
+            return (
+              <div
+                key={metric.label}
+                className={`${styles.dashboardMetric} ${styles.dashboardMetricSecondary} ${toneClass} ${sizeClass} ${
+                  !metric.icon ? styles.dashboardMetricNoIcon : ""
+                }`}
+              >
+                {metric.icon && (
+                  <span className={styles.dashboardMetricIconWrap}>
+                    <metric.icon />
+                  </span>
+                )}
+                <div className={styles.dashboardMetricContent}>
+                  <span className={styles.dashboardMetricLabel}>{metric.label}</span>
+                  {typeof metric.value === "number" ? (
+                    <span className={styles.dashboardMetricValue}>
+                      {metric.value.toLocaleString()}
+                    </span>
+                  ) : metric.href ? (
+                    <a href={metric.href} className={styles.dashboardMetricLink}>
+                      {metric.actionLabel ?? "Open"}
+                      <FaArrowRight />
+                    </a>
+                  ) : null}
+                  {metric.caption && (
+                    <span className={styles.dashboardMetricCaption}>{metric.caption}</span>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </section> */}
 
         <div className={styles.dashboardSectionsStack}>
           <section id="activity" className={styles.dashboardSection}>

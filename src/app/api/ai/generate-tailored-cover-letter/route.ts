@@ -148,7 +148,7 @@ export async function POST(request: Request) {
           messages: [
             {
               role: "system",
-              content: `You are an expert career storyteller. Write a concise, high-impact cover letter using the candidate's authentic experience. Ground every claim in the provided context, reflect cultural tone for the target region, and finish with a confident call to action.`
+              content: `You are an expert career storyteller. Write concise, high-impact cover letters that stay true to the candidate's authentic experience. Every line must be grounded in the provided profile, resume, or job description. Reflect the target region's tone, avoid superlatives without evidence, and end with a clear call to action.`
             },
             {
               role: "user",
@@ -167,11 +167,11 @@ TARGET REGION: ${region}
 CANDIDATE PROFILE:
 ${candidateContext}
 
-The letter should sound like the candidate, reference relevant achievements, and connect their skills to the role's priorities. Keep it to three short paragraphs plus a closing line.`
-            }
-          ],
-          temperature: 0.7,
-          max_tokens: 1500,
+The letter should sound like the candidate, reference relevant achievements, and connect their skills to the role's priorities. Keep it to three short paragraphs plus a closing line, avoid fluff, and do not include salutations or explanations outside the letter itself.`
+          }
+        ],
+          temperature: 0.6,
+          max_tokens: 900,
         });
         // break; // success
       } catch (err: any) {

@@ -46,44 +46,44 @@ const PAIN_POINTS = [
 const STEPS = [
   {
     title: "Capture opportunities instantly",
-    description: "Save any role with the Chrome extension or add it manually—JobPilot keeps the source, salary, and timeline synced.",
+    description: "Save any role with the Chrome extension or add it manually—JobFlow keeps the source, salary, and timeline visible in one place.",
     icon: FaCheckCircle,
   },
   {
     title: "Personalize in minutes",
-    description: "Auto-generate resumes, cover letters, and follow-up nudges that reflect your tone and the job brief.",
+    description: "Generate resume, cover letter, and follow-up drafts from the profile you maintain once.",
     icon: FaUsers,
   },
   {
-    title: "Stay on track automatically",
-    description: "Smart reminders, pipeline views, and analytics highlight which skills and regions are responding right now.",
+    title: "Stay on track with context",
+    description: "Pipeline views and response analytics highlight which skills and regions are getting traction right now.",
     icon: FaClock,
   },
 ];
 
 const METRICS = [
-  { value: "8 hrs", label: "Average time saved each week by beta users" },
-  { value: "92%", label: "Land more callbacks when follow-ups stay on script" },
-  { value: "0$", label: "Price today. Paid workflows launch later." },
+  { value: "1 workspace", label: "Applications, documents, notes together" },
+  { value: "< 5 min", label: "Spin up an AI draft you can edit" },
+  { value: "Beta", label: "Free while we finish automation workflows" },
 ];
 
 const TESTIMONIALS = [
   {
     quote:
-      "I stopped guessing which regions respond—JobPilot shows the exact skills recruiters react to so my follow ups feel intentional.",
+      "I stopped guessing which regions respond—JobFlow surfaces the skills recruiters mention so follow ups stay intentional.",
     author: "Priya S.",
     role: "Senior Frontend Engineer",
   },
   {
     quote:
-      "Every application used to live in another doc. Now I have a single workspace, automated reminders, and AI drafts I can ship in three minutes.",
+      "Every application used to live in another doc. Now I have a single workspace and AI drafts I can ship in minutes.",
     author: "Miguel D.",
     role: "Product Manager",
   },
 ];
 
 const navLinks = [
-  { label: "Why JobPilot", href: "#pain" },
+  { label: "Why JobFlow", href: "#pain" },
   { label: "How it works", href: "#steps" },
   { label: "Proof", href: "#proof" },
   { label: "FAQ", href: "#faq" },
@@ -91,46 +91,46 @@ const navLinks = [
 
 const FAQS = [
   {
-    question: "What makes JobPilot different from a traditional tracker?",
+    question: "What makes JobFlow different from a traditional tracker?",
     answer:
-      "JobPilot tracks opportunities, drafts outreach, and measures response rates in one tab. You get real-time analytics on which skills and regions respond instead of a static spreadsheet.",
+      "JobFlow tracks opportunities, drafts outreach, and measures response trends in one tab. Instead of juggling spreadsheets, you log in and see the next actions that matter.",
   },
   {
-    question: "Will JobPilot stay free?",
+    question: "Will JobFlow stay free?",
     answer:
-      "The core workspace is free during beta. Stripe-powered paid seats launch later this year for teams that need automation and collaboration, but we’ll give plenty of notice before anything changes.",
+      "The core workspace is free while we’re in beta. Paid automation and collaboration seats are planned for later this year, and we’ll share pricing before anything changes.",
   },
   {
     question: "Can I import my existing pipeline?",
     answer:
-      "Yes. Upload a CSV, paste from a spreadsheet, or let the Chrome extension capture pages you’re viewing. We map statuses automatically so you can keep momentum.",
+      "Yes. Upload a CSV, paste from a spreadsheet, or let the Chrome extension capture the role you’re viewing. We map statuses automatically so you can keep momentum.",
   },
   {
-    question: "Does JobPilot send emails on my behalf?",
+    question: "Does JobFlow send emails on my behalf?",
     answer:
-      "No. We generate tailored drafts using your voice and job context, but you decide what gets sent and when. Think of JobPilot as a co-pilot—not an autopilot.",
+      "No. We generate tailored drafts using your voice and job context, but you decide what gets sent and when. Think of JobFlow as a co-pilot—not an autopilot.",
   },
 ];
 
 const COMPARISON = [
   {
     feature: "Live skill & region analytics",
-    jobpilot: "Included – updated hourly",
+    jobflow: "Included – driven by your logged activity",
     traditional: "Manual exports",
   },
   {
     feature: "Tailored resume & outreach drafts",
-    jobpilot: "AI-powered, editable",
+    jobflow: "AI-powered, editable",
     traditional: "Copy/paste templates",
   },
   {
     feature: "Chrome capture + reminders",
-    jobpilot: "Automatic",
+    jobflow: "Automatic",
     traditional: "Browser tabs & sticky notes",
   },
   {
     feature: "Pricing during beta",
-    jobpilot: "$0 via Stripe waitlist",
+    jobflow: "$0 while we’re in beta",
     traditional: "$19–$49 / month per seat",
   },
 ];
@@ -139,7 +139,7 @@ const HERO_DEMO_ITEMS = [
   {
     eyebrow: "Smart reminder",
     title: "Follow up with Aster Labs",
-    detail: "You approve, JobPilot schedules the nudge.",
+    detail: "You approve, JobFlow keeps the nudge on your radar.",
     tone: "primary",
   },
   {
@@ -218,7 +218,7 @@ const LandingPage = () => {
         <div className={styles.navContainer}>
           <Link href="/" className={styles.logo} onClick={handleAnchorClick}>
             <FaRocket className={styles.logoIcon} />
-            <span>JobPilot</span>
+            <span>JobFlow</span>
           </Link>
           <div
             className={`${styles.navMenu} ${isMenuOpen ? styles.navMenuOpen : ""}`}
@@ -263,7 +263,7 @@ const LandingPage = () => {
               {""} in the past.
             </h1>
             <p className={styles.heroDescription}>
-              JobPilot keeps every lead, follow-up, and tailored resume in one calm workspace so you can move
+              JobFlow keeps every lead, follow-up, and tailored resume in one calm workspace so you can move
               faster without feeling like a full-time coordinator.
             </p>
             <ul className={styles.heroPainList}>
@@ -310,7 +310,7 @@ const LandingPage = () => {
               <div className={styles.heroMediaFrame}>
                 <Image
                   src="https://images.unsplash.com/photo-1521737604893-d14cc237f11d?auto=format&fit=crop&w=1200&q=80"
-                  alt="Candidate collaborating with JobPilot workspace"
+                  alt="Candidate collaborating with JobFlow workspace"
                   fill
                   priority
                   className={styles.heroMediaImage}
@@ -348,7 +348,7 @@ const LandingPage = () => {
           <header className={styles.sectionHeader}>
             <h2>Job searching shouldn’t feel like a second job</h2>
             <p>
-              JobPilot replaces scattered docs and guesswork with a focused system that shows you exactly what
+              JobFlow replaces scattered docs and guesswork with a focused system that shows you exactly what
               to do next.
             </p>
           </header>
@@ -365,7 +365,7 @@ const LandingPage = () => {
         <section className={styles.section} id="steps">
           <header className={styles.sectionHeader}>
             <h2>Three steps to calmer applications</h2>
-            <p>Collect opportunities, tailor outreach, and let JobPilot handle the follow-through.</p>
+            <p>Collect opportunities, tailor outreach, and let JobFlow handle the follow-through.</p>
           </header>
           <div className={styles.stepGrid}>
             {STEPS.map(({ title, description, icon: Icon }, index) => (
@@ -383,7 +383,7 @@ const LandingPage = () => {
           <header className={styles.sectionHeader}>
             <h2>Signals that keep you moving</h2>
             <p>
-              JobPilot collects the data you need—no spreadsheets required—and turns it into a daily plan of
+              JobFlow collects the data you need—no spreadsheets required—and turns it into a daily plan of
               action.
             </p>
           </header>
@@ -425,13 +425,13 @@ const LandingPage = () => {
 
         <section className={styles.section} id="comparison">
           <header className={styles.sectionHeader}>
-            <h2>How JobPilot stacks up</h2>
+            <h2>How JobFlow stacks up</h2>
             <p>A quick look at why candidates leave spreadsheets and generic trackers behind.</p>
           </header>
           <div className={styles.comparisonTable}>
             <div className={styles.comparisonHeader}>
               <span className={styles.comparisonFeature}>What you get</span>
-              <span className={styles.comparisonUs}>JobPilot</span>
+              <span className={styles.comparisonUs}>JobFlow</span>
               <span className={styles.comparisonOthers}>Traditional tools</span>
             </div>
             {COMPARISON.map((row) => (
@@ -439,7 +439,7 @@ const LandingPage = () => {
                 <span className={styles.comparisonFeature}>{row.feature}</span>
                 <span className={styles.comparisonUs}>
                   <FaCheckCircle className={styles.checkIcon} />
-                  {row.jobpilot}
+                  {row.jobflow}
                 </span>
                 <span className={styles.comparisonOthers}>{row.traditional}</span>
               </div>
@@ -476,7 +476,7 @@ const LandingPage = () => {
             <div>
               <h2>Give your applications a command centre</h2>
               <p>
-                Join thousands of candidates who traded spreadsheets for a focused workspace. JobPilot stays
+                Join beta candidates who traded spreadsheets for a focused workspace. JobFlow stays
                 free in beta—Pro features roll out soon.
               </p>
             </div>
@@ -501,7 +501,7 @@ const LandingPage = () => {
           <div className={styles.footerBrand}>
             <div className={styles.footerLogo}>
               <FaRocket />
-              <span>JobPilot</span>
+              <span>JobFlow</span>
             </div>
             <p>
               A calmer way to run your job search. Track opportunities, tailor outreach, and stay proactive.
@@ -537,13 +537,13 @@ const LandingPage = () => {
             </div>
             <div>
               <h4>Resources</h4>
-              <a href="mailto:hello@jobpilot.com">Contact support</a>
+              <a href="mailto:hello@jobflow.com">Contact support</a>
               <a href="#top">Back to top</a>
             </div>
           </div>
         </div>
         <div className={styles.footerBottom}>
-          <span>© {new Date().getFullYear()} JobPilot. All rights reserved.</span>
+          <span>© {new Date().getFullYear()} JobFlow. All rights reserved.</span>
           <div className={styles.footerLegal}>
             <a href="#">Privacy</a>
             <a href="#">Terms</a>

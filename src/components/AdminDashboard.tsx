@@ -301,7 +301,7 @@ export default function AdminDashboard() {
     <div className={styles.adminShell}>
       <header className={styles.adminHeader}>
         <div>
-          <span className={styles.adminBadge}>JobPilot Control Center</span>
+          <span className={styles.adminBadge}>JobFlow Control Center</span>
           <h1>Admin dashboard</h1>
           <p>Monitor sign-ups, track traffic hotspots, and manage user access from a single view.</p>
         </div>

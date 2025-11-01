@@ -5,6 +5,8 @@ import { getSession } from "@/lib/session";
 import { withCORS } from "@/lib/cors";
 import { createErrorResponse, parseRequestBody } from "@/lib/api-response";
 import { invalidateUserSnapshots } from "@/lib/cache";
+import { sendEmail } from "@/lib/email";
+import { renderProfileReadyEmail } from "@/lib/emailTemplates";
 
 const phoneRegex =
   /^(\+?\d{1,3})?[-.\s]?\(?\d{1,4}\)?[-.\s]?\d{2,5}[-.\s]?\d{2,6}$/;
@@ -114,6 +116,21 @@ const profileSchema = z.object({
 
 type ProfilePayload = z.infer<typeof profileSchema>;
 
+function isProfileComplete(profile: {
+  headline?: string | null;
+  location?: string | null;
+  skills?: string[] | null;
+  defaultResumeId?: string | null;
+}): boolean {
+  const skills = Array.isArray(profile.skills)
+    ? profile.skills.filter((skill) => typeof skill === "string" && skill.trim().length > 0)
+    : [];
+  const hasHeadline = Boolean(profile.headline && profile.headline.trim().length > 0);
+  const hasLocation = Boolean(profile.location && profile.location.trim().length > 0);
+  const hasResume = Boolean(profile.defaultResumeId);
+  return hasHeadline && hasLocation && skills.length >= 4 && hasResume;
+}
+
 export async function OPTIONS() {
   return withCORS(new Response(null, { status: 204 }));
 }
@@ -173,12 +190,13 @@ export async function POST(req: Request) {
     }
 
     // --- Step 1: Update user info (phone etc.) ---
-    await db.user.update({
+    const updatedUser = await db.user.update({
       where: { id: sess.userId },
       data: {
         phone: phone || null,
         email: normalizedEmail,
       },
+      select: { id: true, name: true, email: true },
     });
 
     // --- Step 2: Ensure a profile always exists ---
@@ -191,6 +209,8 @@ export async function POST(req: Request) {
         data: { userId: sess.userId },
       });
     }
+
+    const wasComplete = isProfileComplete(profile);
 
     // --- Step 3: Handle resume (optional) ---
     let resumeId: string | null = null;
@@ -260,6 +280,25 @@ export async function POST(req: Request) {
     }
 
     await invalidateUserSnapshots(sess.userId);
+
+    const isCompleteNow = isProfileComplete(updatedProfile);
+    if (isCompleteNow && !wasComplete) {
+      const appUrlBase = process.env.APP_URL && process.env.APP_URL.trim().length > 0
+        ? process.env.APP_URL.trim().replace(/\/$/, "")
+        : undefined;
+      try {
+        await sendEmail(
+          updatedUser.email,
+          "Your JobFlow profile is ready",
+          renderProfileReadyEmail({
+            name: updatedUser.name,
+            dashboardUrl: appUrlBase ? `${appUrlBase}/dashboard` : undefined,
+          })
+        );
+      } catch (emailErr) {
+        console.error("PROFILE_READY_EMAIL_ERROR:", emailErr);
+      }
+    }
 
     return withCORS(
       NextResponse.json({

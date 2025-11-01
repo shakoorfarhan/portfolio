@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import AsyncCreatableSelect from "react-select/async-creatable";
 import styles from "../../styles/Auth.module.css";
 import Modal from "./Modal";
@@ -10,7 +11,7 @@ import * as yup from "yup";
 import Skeleton from "@/components/Skeleton";
 import FormErrorSummary from "@/components/FormErrorSummary";
 import LocationAutocomplete from "@/components/LocationAutoComplete";
-import { FaMapMarkerAlt } from "react-icons/fa";
+import { FaMapMarkerAlt, FaCheckCircle, FaArrowRight } from "react-icons/fa";
 import { trackPageView } from "@/lib/analytics-client";
 // import PDFViewer from "@/components/PDFViewer";
 
@@ -690,10 +691,28 @@ export default function ProfileFormPage() {
     "Share a concise overview of your craft, wins, and the kind of opportunities you want next.";
   const profileMetrics = [
     { label: "Skills added", value: skillsList.length },
-    { label: "Projects saved", value: projects.length },
-    { label: "Recommendations", value: recommendations.length },
+   { label: "Projects saved", value: projects.length },
+   { label: "Recommendations", value: recommendations.length },
   ];
   const resumeReady = Boolean(resumeKey || resumeFile);
+
+  const profileHighlights = [
+    resumeReady
+      ? "Resume ready for quick apply workflows"
+      : "Upload a resume to unlock quick apply and AI tailoring",
+    skillsList.length >= 4
+      ? `${skillsList.length} core skill${skillsList.length === 1 ? "" : "s"} spotlighted`
+      : "Add at least 4 skills to power demand analytics",
+    projects.length > 0
+      ? `${projects.length} project${projects.length === 1 ? "" : "s"} showcased on your profile`
+      : "Share a project to highlight recent wins",
+    recommendations.length > 0
+      ? `${recommendations.length} recommendation${recommendations.length === 1 ? "" : "s"} building credibility`
+      : "Collect recommendations to build trust with hiring teams",
+  ]
+    .filter(Boolean)
+    .filter((entry, index, array) => array.indexOf(entry) === index)
+    .slice(0, 3);
 
   return (
     <div className={styles.authPage}>
@@ -726,23 +745,48 @@ export default function ProfileFormPage() {
                 </span>
               </div>
             </div>
-          </div>
-
-          <div className={styles.profileOverviewStats}>
-            {profileMetrics.map((metric) => (
-              <div key={metric.label} className={styles.profileOverviewStat}>
-                <span className={styles.profileOverviewStatValue}>
-                  {metric.value}
-                </span>
-                <span className={styles.profileOverviewStatLabel}>
-                  {metric.label}
-                </span>
-              </div>
-            ))}
-          </div>
         </div>
 
-        <form onSubmit={handleSubmit} className={styles.profileForm}>
+        <div className={styles.profileOverviewStats}>
+          {profileMetrics.map((metric) => (
+            <div key={metric.label} className={styles.profileOverviewStat}>
+              <span className={styles.profileOverviewStatValue}>
+                {metric.value}
+              </span>
+              <span className={styles.profileOverviewStatLabel}>
+                {metric.label}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* {profileHighlights.length > 0 && (
+        <div className={styles.profileHighlightsRow}>
+          <div className={`${styles.dashboardHighlightCard} ${styles.profileHighlightCard}`}>
+            <div className={styles.dashboardHighlightHeader}>
+              <span className={styles.dashboardHighlightBadge}>Profile momentum</span>
+              <h2>Keep your story interview-ready</h2>
+            </div>
+            <ul className={styles.dashboardHighlightList}>
+              {profileHighlights.map((entry, index) => (
+                <li key={`profile-highlight-${index}`}>
+                  <span className={styles.dashboardHighlightIcon}>
+                    <FaCheckCircle />
+                  </span>
+                  <span>{entry}</span>
+                </li>
+              ))}
+            </ul>
+            <Link href="/dashboard" className={styles.dashboardHighlightLink}>
+              View dashboard insights
+              <FaArrowRight />
+            </Link>
+          </div>
+        </div>
+      )} */}
+
+      <form onSubmit={handleSubmit} className={styles.profileForm}>
           <FormErrorSummary
             message={submitErrorMessage}
             errors={submitErrorItems}
@@ -1187,28 +1231,28 @@ export default function ProfileFormPage() {
         >
           <input
             placeholder="Author Name"
-            value={currentRec.authorName}
+            value={currentRec.authorName ?? ""}
             onChange={(e) =>
               setCurrentRec({ ...currentRec, authorName: e.target.value })
             }
           />
           <input
             placeholder="Author Title (optional)"
-            value={currentRec.authorTitle}
+            value={currentRec.authorTitle ?? ""}
             onChange={(e) =>
               setCurrentRec({ ...currentRec, authorTitle: e.target.value })
             }
           />
           <input
             placeholder="Author Image URL (optional)"
-            value={currentRec.authorImage}
+            value={currentRec.authorImage ?? ""}
             onChange={(e) =>
               setCurrentRec({ ...currentRec, authorImage: e.target.value })
             }
           />
           <textarea
             placeholder="Recommendation text..."
-            value={currentRec.content}
+            value={currentRec.content ?? ""}
             onChange={(e) =>
               setCurrentRec({ ...currentRec, content: e.target.value })
             }

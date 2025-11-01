@@ -40,14 +40,14 @@ export default function LoginPage() {
   const [formErrorItems, setFormErrorItems] = useState<string[]>([]);
 
   const stats = [
-    { value: "2.4k", label: "Active seekers this month" },
-    { value: "87%", label: "Pipeline updates at a glance" },
-    { value: "5 min", label: "Average daily upkeep" },
+    { value: "workspace", label: "Applications, docs, notes together" },
+    { value: "AI drafts", label: "Resumes & follow-ups you can edit" },
+    { value: "Beta", label: "Free while we shape automation" },
   ];
 
   const highlights = [
     "Snapshot every application without juggling spreadsheets.",
-    "Keep follow-ups, notes, and drafts in a calm, unified workspace.",
+    "Keep follow-ups, notes, and drafts in a single workspace.",
     "Know exactly what needs attention each time you sign in.",
   ];
 
@@ -144,7 +144,7 @@ export default function LoginPage() {
               Stay on top of every lead
             </h2>
             <p className={styles.authShowcaseDescription}>
-              JobPilot gathers applications, follow-ups, and saved drafts in one calm workspace so every login shows exactly what to do next.
+              JobFlow gathers applications, follow-ups, and saved drafts in one calm workspace so every login shows exactly what to do next.
             </p>
           </div>
 
@@ -180,7 +180,7 @@ export default function LoginPage() {
               ))}
             </div>
             <p className={styles.authShowcaseCaption}>
-              Thousands of candidates log in, see what’s next, and move their search forward without chaos.
+              Beta candidates use JobFlow to sign in, see what’s next, and move their search forward without chaos.
             </p>
           </div>
         </aside>

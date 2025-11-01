@@ -73,9 +73,9 @@ export default function RegisterPage() {
   const [captchaError, setCaptchaError] = useState<string | null>(null);
 
   const stats = [
-    { value: "5 min", label: "Import roles & upload resume" },
-    { value: "1 place", label: "Documents, templates, reminders" },
-    { value: "Unlimited", label: "Applications you can track" },
+    { value: "5 min", label: "Import saved roles & upload your resume" },
+    { value: "AI drafts", label: "Tailored resumes and outreach" },
+    { value: "Beta", label: "Free while we validate workflows" },
   ];
 
   const highlights = [
@@ -194,7 +194,7 @@ export default function RegisterPage() {
               Set up a calmer job-search cockpit
             </h2>
             <p className={styles.authShowcaseDescription}>
-              Import your experience once, sync the roles you care about, and let JobPilot handle documents, reminders, and follow-ups alongside you.
+              Import your experience once, sync the roles you care about, and let JobFlow handle documents, reminders, and follow-ups alongside you.
             </p>
           </div>
 
@@ -230,7 +230,7 @@ export default function RegisterPage() {
               ))}
             </div>
             <p className={styles.authShowcaseCaption}>
-              Builders, founders, and career switchers join JobPilot every week to keep their search organized.
+              Builders, founders, and career switchers join the JobFlow beta to keep their search organized.
             </p>
           </div>
         </aside>
