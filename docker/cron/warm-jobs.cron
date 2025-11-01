@@ -1,0 +1,5 @@
+SHELL=/bin/sh
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+# Run twice per day to keep job cache fresh without exhausting the API.
+0 */12 * * * cd /app && npm run warm:jobs >> /var/log/warm-jobs.log 2>&1

@@ -26,7 +26,7 @@ export async function POST(request: Request) {
     }
 
     const body = await request.json();
-    const { jobPosting, region, personalInfo } = body;
+    const { jobPosting, region, candidate, personalInfo, jobContext } = body ?? {};
 
     if (!jobPosting || !region) {
       return NextResponse.json({
@@ -47,6 +47,80 @@ export async function POST(request: Request) {
         error: "User not found"
       }, { status: 404 });
     }
+
+    const userProfile = user.profile;
+    const candidateProfile = {
+      ...(candidate ?? {}),
+      ...(personalInfo ?? {}),
+    };
+    const candidateName =
+      candidateProfile.fullName ||
+      [candidateProfile.firstName, candidateProfile.lastName].filter(Boolean).join(" ") ||
+      user.name ||
+      user.email;
+    const candidateEmail = candidateProfile.email || user.email;
+    const candidatePhone = candidateProfile.phone || "";
+    const candidateLocation = candidateProfile.location || userProfile?.location || "";
+    const candidateHeadline = candidateProfile.headline || userProfile?.headline || "";
+    const candidateSummary = candidateProfile.summary || userProfile?.summary || "";
+    const candidateSkills: string[] =
+      Array.isArray(candidateProfile.skills) && candidateProfile.skills.length
+        ? candidateProfile.skills
+        : Array.isArray(userProfile?.skills)
+          ? userProfile?.skills
+          : [];
+    const candidateLinks =
+      Array.isArray(candidateProfile.links) && candidateProfile.links.length
+        ? candidateProfile.links
+        : [
+            ...(candidateProfile.linkedinUrl || userProfile?.linkedinUrl
+              ? [{ label: "LinkedIn", url: candidateProfile.linkedinUrl || userProfile?.linkedinUrl }]
+              : []),
+            ...(candidateProfile.portfolioUrl || userProfile?.portfolioUrl
+              ? [{ label: "Portfolio", url: candidateProfile.portfolioUrl || userProfile?.portfolioUrl }]
+              : []),
+            ...(candidateProfile.githubUrl || userProfile?.githubUrl
+              ? [{ label: "GitHub", url: candidateProfile.githubUrl || userProfile?.githubUrl }]
+              : []),
+          ];
+
+    const contactLines = [
+      candidateEmail ? `Email: ${candidateEmail}` : null,
+      candidatePhone ? `Phone: ${candidatePhone}` : null,
+      candidateLocation ? `Location: ${candidateLocation}` : null,
+      candidateLinks.length
+        ? `Links: ${candidateLinks.map((link: any) => `${link.label}: ${link.url}`).join(" | ")}`
+        : null,
+    ].filter(Boolean);
+
+    const candidateContext = [
+      `Name: ${candidateName}`,
+      candidateHeadline ? `Headline: ${candidateHeadline}` : null,
+      candidateSummary ? `Summary: ${candidateSummary}` : null,
+      contactLines.length ? contactLines.join("\n") : null,
+      candidateSkills.length ? `Key skills: ${candidateSkills.join(", ")}` : "Key skills: Not specified",
+    ]
+      .filter(Boolean)
+      .join("\n");
+
+    const jobRequirementsList: string[] = Array.isArray(jobPosting.requirements)
+      ? jobPosting.requirements
+      : jobPosting.requirements
+        ? [jobPosting.requirements]
+        : [];
+    const jobRequirementsText = jobRequirementsList.length
+      ? jobRequirementsList.join(", ")
+      : "Not specified";
+    const jobDescription = jobPosting.description || "Not provided";
+    const jobContextSegments = [
+      jobContext?.status ? `Pipeline status: ${jobContext.status}` : null,
+      jobContext?.matchScore ? `Match score: ${jobContext.matchScore}%` : null,
+      jobContext?.improvementTips ? `Focus area: ${jobContext.improvementTips}` : null,
+      jobContext?.loggedAt ? `Logged at: ${jobContext.loggedAt}` : null,
+    ].filter(Boolean);
+    const jobContextText = jobContextSegments.length
+      ? jobContextSegments.join(" | ")
+      : "Pipeline status: Not provided";
     // const provider = process.env.PROVIDER || "openai";
     const apiKey =
       process.env.GROQ_API_KEY;
@@ -66,63 +140,38 @@ export async function POST(request: Request) {
     const groq = new Groq({ apiKey });
 
     // Generate tailored cover letter using OpenAI (with model fallback)
-    const modelCandidates = ["gpt-4o-mini", "gpt-4o"] as const;
     let completion: any;
     let lastErr: any;
-    // for (const model of modelCandidates) {
       try {
         completion = await groq.chat.completions.create({
           model,
           messages: [
             {
               role: "system",
-              content: `You are an expert cover letter writer and career coach. Your task is to write a compelling, tailored cover letter for a specific job posting and region.
-
-Guidelines:
-1. Use a professional, engaging tone appropriate for the region
-2. Address the hiring manager directly when possible
-3. Highlight specific skills and experiences that match the job requirements
-4. Show enthusiasm for the company and role
-5. Include specific examples of achievements
-6. Keep it concise (3-4 paragraphs)
-7. Use industry-appropriate language and terminology
-8. End with a strong call to action
-9. Adapt cultural nuances for the target region (US, Canada, UK, etc.)
-
-Structure:
-- Opening: Express interest and mention how you found the position
-- Body: Highlight relevant experience and skills with specific examples
-- Closing: Express enthusiasm and request for an interview`
+              content: `You are an expert career storyteller. Write concise, high-impact cover letters that stay true to the candidate's authentic experience. Every line must be grounded in the provided profile, resume, or job description. Reflect the target region's tone, avoid superlatives without evidence, and end with a clear call to action.`
             },
             {
               role: "user",
-              content: `Please write a tailored cover letter for the following job posting and region:
+              content: `Write a tailored cover letter for the opportunity below.
 
 JOB POSTING:
 Title: ${jobPosting.title}
 Company: ${jobPosting.company}
-Location: ${jobPosting.location}
-Description: ${jobPosting.description}
-Requirements: ${jobPosting.requirements?.join(', ') || 'Not specified'}
+Location: ${jobPosting.location || "Not specified"}
+Description: ${jobDescription}
+Requirements: ${jobRequirementsText}
+Additional context: ${jobContextText}
 
 TARGET REGION: ${region}
 
-CANDIDATE INFORMATION:
-Name: ${personalInfo?.firstName || user.name || 'Candidate'} ${personalInfo?.lastName || ''}
-Email: ${personalInfo?.email || user.email}
-Phone: ${personalInfo?.phone || user.phone || 'Not provided'}
-Location: ${personalInfo?.location || user.profile?.location || 'Not provided'}
-LinkedIn: ${personalInfo?.linkedinUrl || user.profile?.linkedinUrl || 'Not provided'}
-Portfolio: ${personalInfo?.portfolioUrl || user.profile?.portfolioUrl || 'Not provided'}
-GitHub: ${personalInfo?.githubUrl || user.profile?.githubUrl || 'Not provided'}
+CANDIDATE PROFILE:
+${candidateContext}
 
-SKILLS: ${user.profile?.skills?.join(', ') || 'Not specified'}
-
-Please write a compelling cover letter that demonstrates how the candidate's background aligns with this specific role and company.`
-            }
-          ],
-          temperature: 0.7,
-          max_tokens: 1500,
+The letter should sound like the candidate, reference relevant achievements, and connect their skills to the role's priorities. Keep it to three short paragraphs plus a closing line, avoid fluff, and do not include salutations or explanations outside the letter itself.`
+          }
+        ],
+          temperature: 0.6,
+          max_tokens: 900,
         });
         // break; // success
       } catch (err: any) {
@@ -132,7 +181,6 @@ Please write a compelling cover letter that demonstrates how the candidate's bac
         }
         throw err;
       }
-    // }
     if (!completion) {
       return NextResponse.json({ error: "Failed to generate tailored cover letter", details: String(lastErr?.message || lastErr) }, { status: 500 });
     }

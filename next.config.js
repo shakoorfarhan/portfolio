@@ -1,6 +1,15 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-        serverExternalPackages: ["pdf-parse"],
+  serverExternalPackages: ["pdf-parse"],
+  transpilePackages: ["react-loading-skeleton"],
+  images: {
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "images.unsplash.com",
+      },
+    ],
+  },
 
   eslint: {
     // Disable ESLint completely during build

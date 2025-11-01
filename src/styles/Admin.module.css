@@ -1,0 +1,497 @@
+.adminShell {
+  --admin-primary: #2563eb;
+  --admin-primary-dark: #1d4ed8;
+  --admin-secondary: #0ea5e9;
+  --admin-accent: #10b981;
+  --admin-surface: rgba(255, 255, 255, 0.95);
+  --admin-border: rgba(148, 163, 184, 0.25);
+  --admin-muted: rgba(15, 23, 42, 0.55);
+  --admin-shadow: 0 26px 72px rgba(15, 23, 42, 0.18);
+
+  min-height: 100vh;
+  padding: 5.5rem 1.75rem 3rem;
+  background: linear-gradient(180deg, #f1f5f9 0%, #e2e8f0 32%, #e0ecff 100%);
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  color: #0f172a;
+}
+
+.adminHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 2rem;
+  margin: 0 auto 2.5rem;
+  padding: 2.5rem;
+  border-radius: 28px;
+  background: var(--admin-surface);
+  border: 1px solid var(--admin-border);
+  box-shadow: var(--admin-shadow);
+  max-width: 1240px;
+}
+
+.adminHeader h1 {
+  margin: 0.75rem 0 0.5rem;
+  font-size: clamp(2rem, 3vw, 2.6rem);
+  font-weight: 800;
+  letter-spacing: -0.015em;
+}
+
+.adminHeader p {
+  margin: 0;
+  max-width: 38rem;
+  color: rgba(15, 23, 42, 0.68);
+}
+
+.adminBadge {
+  display: inline-flex;
+  padding: 0.35rem 0.9rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.16), rgba(14, 165, 233, 0.16));
+  border: 1px solid rgba(37, 99, 235, 0.25);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(15, 23, 42, 0.6);
+}
+
+.headerFilters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  justify-content: flex-end;
+}
+
+.selectField {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  min-width: 180px;
+  font-weight: 600;
+  color: rgba(15, 23, 42, 0.68);
+}
+
+.selectField select {
+  border-radius: 14px;
+  border: 1px solid var(--admin-border);
+  padding: 0.6rem 0.9rem;
+  background: rgba(248, 250, 252, 0.9);
+  font-weight: 600;
+  color: #0f172a;
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.08);
+}
+
+.metricsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1.5rem;
+  max-width: 1240px;
+  margin: 0 auto 2.5rem;
+}
+
+.metricCard {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  padding: 1.4rem 1.6rem;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(203, 213, 225, 0.4);
+  box-shadow: 0 18px 45px rgba(15, 23, 42, 0.16);
+}
+
+.metricIcon,
+.metricIconSecondary,
+.metricIconWarning {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  font-size: 1.35rem;
+}
+
+.metricIcon {
+  background: rgba(37, 99, 235, 0.14);
+  color: var(--admin-primary);
+}
+
+.metricIconSecondary {
+  background: rgba(16, 185, 129, 0.14);
+  color: var(--admin-accent);
+}
+
+.metricIconWarning {
+  background: rgba(248, 113, 113, 0.18);
+  color: #b91c1c;
+}
+
+.metricLabel {
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: rgba(15, 23, 42, 0.55);
+}
+
+.metricValue {
+  display: block;
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  margin-top: 0.2rem;
+}
+
+.errorBanner {
+  max-width: 1240px;
+  margin: 0 auto 2rem;
+  padding: 0.95rem 1.2rem;
+  border-radius: 14px;
+  background: rgba(248, 113, 113, 0.12);
+  border: 1px solid rgba(248, 113, 113, 0.35);
+  color: #991b1b;
+  font-weight: 600;
+}
+
+.analyticsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 1.5rem;
+  max-width: 1240px;
+  margin: 0 auto 2.5rem;
+}
+
+.chartCard {
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(203, 213, 225, 0.4);
+  box-shadow: 0 22px 50px rgba(15, 23, 42, 0.14);
+  padding: 1.75rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.loadingState {
+  text-align: center;
+  padding: 2.5rem 1rem;
+  color: rgba(15, 23, 42, 0.6);
+}
+
+.chartBlock {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.chartHeader h3 {
+  margin: 0 0 1.2rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.chartBody {
+  flex: 1;
+}
+
+.chartBars {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(20px, 1fr));
+  align-items: end;
+  gap: 0.6rem;
+  min-height: 180px;
+}
+
+.chartBar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.chartBarValue {
+  width: 100%;
+  border-radius: 10px 10px 4px 4px;
+  background: linear-gradient(180deg, rgba(37, 99, 235, 0.86), rgba(37, 99, 235, 0.65));
+  transition: height 0.2s ease;
+}
+
+.chartBarSecondary {
+  background: linear-gradient(180deg, rgba(16, 185, 129, 0.85), rgba(14, 165, 233, 0.75));
+}
+
+.chartBarLabel {
+  font-size: 0.7rem;
+  color: rgba(15, 23, 42, 0.6);
+  white-space: nowrap;
+}
+
+.trafficBreakdown {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.3rem;
+  max-width: 1240px;
+  margin: 0 auto 2.8rem;
+}
+
+.breakdownCard {
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 22px;
+  border: 1px solid rgba(203, 213, 225, 0.45);
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.12);
+  padding: 1.5rem;
+}
+
+.breakdownCard h3 {
+  margin: 0 0 1rem;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.breakdownCard ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.breakdownCard li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.92rem;
+  color: rgba(15, 23, 42, 0.7);
+}
+
+.breakdownCard li strong {
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.statusActive {
+  color: #15803d;
+}
+
+.statusRevoked {
+  color: #b91c1c;
+}
+
+.usersPanel {
+  max-width: 1240px;
+  margin: 0 auto;
+  background: rgba(255, 255, 255, 0.96);
+  border-radius: 28px;
+  border: 1px solid rgba(203, 213, 225, 0.4);
+  box-shadow: 0 26px 70px rgba(15, 23, 42, 0.16);
+  padding: 2.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+}
+
+.usersHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.usersHeader h2 {
+  margin: 0 0 0.6rem;
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+
+.usersHeader p {
+  margin: 0;
+  color: rgba(15, 23, 42, 0.62);
+}
+
+.usersFilters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.1rem;
+}
+
+.searchField {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  min-width: 220px;
+  font-weight: 600;
+  color: rgba(15, 23, 42, 0.68);
+}
+
+.searchField input {
+  border-radius: 14px;
+  border: 1px solid var(--admin-border);
+  padding: 0.65rem 0.9rem;
+  background: rgba(248, 250, 252, 0.94);
+  font-size: 0.95rem;
+  color: #0f172a;
+}
+
+.usersTableWrapper {
+  overflow-x: auto;
+  border-radius: 20px;
+  border: 1px solid rgba(203, 213, 225, 0.4);
+}
+
+.usersTable {
+  width: 100%;
+  border-collapse: collapse;
+  background: rgba(255, 255, 255, 0.98);
+}
+
+.usersTable th {
+  text-align: left;
+  padding: 0.9rem 1.2rem;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: rgba(15, 23, 42, 0.55);
+  border-bottom: 1px solid rgba(203, 213, 225, 0.5);
+}
+
+.usersTable td {
+  padding: 1.1rem 1.2rem;
+  border-bottom: 1px solid rgba(226, 232, 240, 0.4);
+  vertical-align: top;
+}
+
+.usersTable select {
+  padding: 0.45rem 0.7rem;
+  border-radius: 12px;
+  border: 1px solid rgba(148, 163, 184, 0.4);
+  background: rgba(248, 250, 252, 0.92);
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.userCell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.userCell strong {
+  font-size: 1rem;
+}
+
+.userCell span {
+  font-size: 0.9rem;
+  color: rgba(15, 23, 42, 0.68);
+}
+
+.userCell small {
+  font-size: 0.8rem;
+  color: rgba(15, 23, 42, 0.55);
+}
+
+.activityCell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.85rem;
+  color: rgba(15, 23, 42, 0.68);
+}
+
+.pendingBadge {
+  display: inline-flex;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  background: rgba(37, 99, 235, 0.14);
+  color: var(--admin-primary);
+  font-weight: 600;
+  font-size: 0.82rem;
+}
+
+.actionButtonPrimary,
+.actionButtonDanger {
+  border: none;
+  border-radius: 999px;
+  padding: 0.55rem 1.4rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.actionButtonPrimary {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.95), rgba(14, 165, 233, 0.9));
+  color: #f8fafc;
+  box-shadow: 0 16px 32px rgba(14, 165, 233, 0.25);
+}
+
+.actionButtonDanger {
+  background: rgba(248, 113, 113, 0.18);
+  color: #b91c1c;
+  border: 1px solid rgba(248, 113, 113, 0.35);
+}
+
+.actionButtonPrimary:hover,
+.actionButtonDanger:hover {
+  transform: translateY(-1px);
+}
+
+.emptyState {
+  padding: 2.3rem 1rem;
+  text-align: center;
+  color: rgba(15, 23, 42, 0.6);
+  font-weight: 600;
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 1rem;
+  font-weight: 600;
+}
+
+.pagination button {
+  border: none;
+  padding: 0.45rem 1rem;
+  border-radius: 12px;
+  background: rgba(37, 99, 235, 0.12);
+  color: var(--admin-primary-dark);
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.pagination button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+@media (max-width: 960px) {
+  .adminHeader {
+    padding: 2rem;
+  }
+
+  .usersPanel {
+    padding: 1.75rem;
+  }
+}
+
+@media (max-width: 720px) {
+  .adminShell {
+    padding-top: 5rem;
+  }
+
+  .headerFilters {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .chartBars {
+    gap: 0.4rem;
+  }
+
+  .usersTable th,
+  .usersTable td {
+    padding: 0.85rem;
+  }
+}

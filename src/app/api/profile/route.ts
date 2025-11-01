@@ -5,6 +5,8 @@ import { getSession } from "@/lib/session";
 import { withCORS } from "@/lib/cors";
 import { createErrorResponse, parseRequestBody } from "@/lib/api-response";
 import { invalidateUserSnapshots } from "@/lib/cache";
+import { sendEmail } from "@/lib/email";
+import { renderProfileReadyEmail } from "@/lib/emailTemplates";
 
 const phoneRegex =
   /^(\+?\d{1,3})?[-.\s]?\(?\d{1,4}\)?[-.\s]?\d{2,5}[-.\s]?\d{2,6}$/;
@@ -17,8 +19,8 @@ const optionalHttpUrl = (message: string) =>
     .refine((val) => !val || /^https?:\/\//i.test(val), { message });
 
 const projectSchema = z.object({
-  title: z.string().trim().min(1, "Project title is required"),
-  description: z.string().trim().optional(),
+  title: z.string().trim().min(1, "Project title is required").max(120, "Keep project titles under 120 characters"),
+  description: z.string().trim().max(600, "Project description is too long").optional(),
   link: optionalHttpUrl("Project link must start with http:// or https://"),
   thumbnail: optionalHttpUrl(
     "Project thumbnail must start with http:// or https://"
@@ -30,27 +32,58 @@ const blogSchema = z.object({
 });
 
 const recommendationSchema = z.object({
-  authorName: z.string().trim().min(1, "Author name is required"),
-  authorTitle: z.string().trim().optional(),
+  authorName: z.string().trim().min(1, "Author name is required").max(60, "Keep names under 60 characters"),
+  authorTitle: z.string().trim().max(120, "Keep titles under 120 characters").optional(),
   authorImage: optionalHttpUrl(
     "Recommendation image must start with http:// or https://"
   ),
-  content: z.string().trim().min(1, "Recommendation content is required"),
+  content: z.string().trim().min(1, "Recommendation content is required").max(800, "Recommendation is too long"),
 });
 
 const profileSchema = z.object({
   avatarUrl: optionalHttpUrl("Avatar URL must start with http:// or https://"),
-  headline: z.string().trim().min(1, "Name / Headline is required"),
-  summary: z.string().trim().optional(),
-  location: z.string().trim().optional(),
+  headline: z
+    .string()
+    .trim()
+    .min(1, "Name / Headline is required")
+    .max(120, "Headline must be 120 characters or less")
+    .refine((value) => !/[<>]/.test(value), {
+      message: "Headline should not include HTML tags",
+    }),
+  summary: z
+    .string()
+    .trim()
+    .max(1500, "Summary must be 1500 characters or less")
+    .refine((value) => !/[<>]/.test(value), {
+      message: "Summary should not include HTML tags",
+    })
+    .optional(),
+  location: z
+    .string()
+    .trim()
+    .max(120, "Location looks too long")
+    .refine((value) => !/[<>]/.test(value), {
+      message: "Location should not include HTML tags",
+    })
+    .optional(),
   linkedinUrl: optionalHttpUrl("LinkedIn URL must start with http:// or https://"),
   githubUrl: optionalHttpUrl("GitHub URL must start with http:// or https://"),
   portfolioUrl: optionalHttpUrl(
     "Portfolio URL must start with http:// or https://"
   ),
   skills: z
-    .array(z.string().trim().min(1, "Skill cannot be empty"))
-    .min(4, "At least 4 skills required"),
+    .array(
+      z
+        .string()
+        .trim()
+        .min(1, "Skill cannot be empty")
+        .max(60, "Keep skills under 60 characters")
+        .refine((value) => !/[<>]/.test(value), {
+          message: "Skill should not include HTML tags",
+        })
+    )
+    .min(4, "At least 4 skills required")
+    .max(20, "Limit skills to 20 entries"),
   projects: z
     .array(projectSchema)
     .max(5, "You can add up to 5 projects")
@@ -71,11 +104,32 @@ const profileSchema = z.object({
     .string()
     .trim()
     .min(1, "Phone number is required")
+    .max(30, "Phone number is too long")
     .regex(phoneRegex, "Invalid phone number format"),
-  email: z.string().email("Invalid email format"),
+  email: z
+    .string()
+    .trim()
+    .max(254, "Email is too long")
+    .email("Invalid email format")
+    .transform((value) => value.toLowerCase()),
 });
 
 type ProfilePayload = z.infer<typeof profileSchema>;
+
+function isProfileComplete(profile: {
+  headline?: string | null;
+  location?: string | null;
+  skills?: string[] | null;
+  defaultResumeId?: string | null;
+}): boolean {
+  const skills = Array.isArray(profile.skills)
+    ? profile.skills.filter((skill) => typeof skill === "string" && skill.trim().length > 0)
+    : [];
+  const hasHeadline = Boolean(profile.headline && profile.headline.trim().length > 0);
+  const hasLocation = Boolean(profile.location && profile.location.trim().length > 0);
+  const hasResume = Boolean(profile.defaultResumeId);
+  return hasHeadline && hasLocation && skills.length >= 4 && hasResume;
+}
 
 export async function OPTIONS() {
   return withCORS(new Response(null, { status: 204 }));
@@ -136,12 +190,13 @@ export async function POST(req: Request) {
     }
 
     // --- Step 1: Update user info (phone etc.) ---
-    await db.user.update({
+    const updatedUser = await db.user.update({
       where: { id: sess.userId },
       data: {
         phone: phone || null,
         email: normalizedEmail,
       },
+      select: { id: true, name: true, email: true },
     });
 
     // --- Step 2: Ensure a profile always exists ---
@@ -154,6 +209,8 @@ export async function POST(req: Request) {
         data: { userId: sess.userId },
       });
     }
+
+    const wasComplete = isProfileComplete(profile);
 
     // --- Step 3: Handle resume (optional) ---
     let resumeId: string | null = null;
@@ -223,6 +280,25 @@ export async function POST(req: Request) {
     }
 
     await invalidateUserSnapshots(sess.userId);
+
+    const isCompleteNow = isProfileComplete(updatedProfile);
+    if (isCompleteNow && !wasComplete) {
+      const appUrlBase = process.env.APP_URL && process.env.APP_URL.trim().length > 0
+        ? process.env.APP_URL.trim().replace(/\/$/, "")
+        : undefined;
+      try {
+        await sendEmail(
+          updatedUser.email,
+          "Your JobFlow profile is ready",
+          renderProfileReadyEmail({
+            name: updatedUser.name,
+            dashboardUrl: appUrlBase ? `${appUrlBase}/dashboard` : undefined,
+          })
+        );
+      } catch (emailErr) {
+        console.error("PROFILE_READY_EMAIL_ERROR:", emailErr);
+      }
+    }
 
     return withCORS(
       NextResponse.json({

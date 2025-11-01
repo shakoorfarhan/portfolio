@@ -38,7 +38,15 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const { resumeId } = await request.json();
+    let body: any;
+    try {
+      body = await request.json();
+    } catch {
+      return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
+    }
+
+    const resumeId = typeof body?.resumeId === "string" ? body.resumeId : undefined;
+    const resumeKeyOverride = typeof body?.key === "string" ? body.key : undefined;
 
     // Fetch user and default resume
     const user = await db.user.findUnique({
@@ -52,14 +60,14 @@ export async function POST(request: Request) {
       },
     });
 
-    let resumeKey: string | null = null;
+    let resumeKey: string | null = resumeKeyOverride ?? null;
 
-    if (resumeId) {
+    if (!resumeKey && resumeId) {
       const resume = await db.resume.findUnique({
         where: { id: resumeId },
       });
       resumeKey = resume?.s3Key ?? null;
-    } else {
+    } else if (!resumeKey) {
       resumeKey = user?.profile?.defaultResume?.s3Key ?? null;
     }
 

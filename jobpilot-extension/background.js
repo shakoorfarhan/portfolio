@@ -8,7 +8,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       type: "basic",
       iconUrl: "icon.png",
       title: "JobPilot",
-      message: "✅ Application filled and marked as applied!"
+      message: "Application filled and marked as applied!"
     });
   }
 });

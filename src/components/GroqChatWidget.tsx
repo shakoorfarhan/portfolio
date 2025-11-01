@@ -13,8 +13,14 @@ interface ChatMessage {
 const INITIAL_MESSAGE: ChatMessage = {
   role: "assistant",
   content:
-    "Hi there! I'm your JobFlow copilot. Ask anything.",
+    "Hi there! I'm the JobPilot assistant. Ask about your dashboard, workflows, or anything else you need.",
 };
+
+const QUICK_PROMPTS = [
+  "What's trending in my applications?",
+  "How do I generate a tailored resume?",
+  "Remind me how to import roles from the extension.",
+];
 
 export default function GroqChatWidget() {
   const [isOpen, setIsOpen] = useState(false);
@@ -37,14 +43,7 @@ export default function GroqChatWidget() {
     }
   };
 
-  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const trimmed = input.trim();
-    if (!trimmed || loading) return;
-
-    const nextMessages = [...messages, { role: "user", content: trimmed }];
-    setMessages(nextMessages);
-    setInput("");
+  const submitPrompt = async (payload: ChatMessage[]) => {
     setLoading(true);
     setError(null);
 
@@ -52,7 +51,7 @@ export default function GroqChatWidget() {
       const res = await fetch("/api/assistant/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: [...nextMessages] }),
+        body: JSON.stringify({ messages: payload }),
       });
 
       if (!res.ok) {
@@ -66,13 +65,34 @@ export default function GroqChatWidget() {
         throw new Error("Empty response from assistant");
       }
 
-      setMessages((prev) => [...prev, { role: "assistant", content: reply.trim() }]);
+      setMessages([...payload, { role: "assistant", content: reply.trim() }]);
     } catch (err: any) {
       console.error("Chat widget error:", err);
       setError("Something went wrong. Try again in a moment.");
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleQuickPrompt = (prompt: string) => {
+    if (loading) return;
+    const trimmed = prompt.trim();
+    if (!trimmed) return;
+    const payload = [...messages, { role: "user", content: trimmed }];
+    setInput("");
+    setMessages(payload);
+    submitPrompt(payload);
+  };
+
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const trimmed = input.trim();
+    if (!trimmed || loading) return;
+
+    const payload = [...messages, { role: "user", content: trimmed }];
+    setMessages(payload);
+    setInput("");
+    submitPrompt(payload);
   };
 
   return (
@@ -84,7 +104,7 @@ export default function GroqChatWidget() {
         aria-expanded={isOpen}
         aria-controls="jobflow-chat-widget"
       >
-        {isOpen ? "Close copilot" : "Ask JobFlow"}
+        {isOpen ? "Close chat" : "Chat with JobPilot"}
       </button>
 
       {isOpen && (
@@ -92,8 +112,23 @@ export default function GroqChatWidget() {
           <div className={styles.chatWidgetHeader}>
             <div>
               <span className={styles.chatWidgetBadge}>Groq powered</span>
-              <h4 className={styles.chatWidgetTitle}>JobFlow Copilot</h4>
+              <h4 className={styles.chatWidgetTitle}>JobPilot Assistant</h4>
+              <p className={styles.chatWidgetSubtitle}>Ask about features, workflows, or anything else.</p>
             </div>
+          </div>
+
+          <div className={styles.chatWidgetPrompts}>
+            {QUICK_PROMPTS.map((prompt) => (
+              <button
+                key={prompt}
+                type="button"
+                className={styles.chatWidgetPrompt}
+                onClick={() => handleQuickPrompt(prompt)}
+                disabled={loading}
+              >
+                {prompt}
+              </button>
+            ))}
           </div>
 
           <div ref={scrollRef} className={styles.chatWidgetTranscript}>
@@ -120,7 +155,7 @@ export default function GroqChatWidget() {
             <textarea
               value={input}
               onChange={(event) => setInput(event.target.value)}
-              placeholder="Type anything…"
+              placeholder="Ask a question or describe what you need…"
               className={styles.chatWidgetInput}
               rows={2}
               disabled={loading}

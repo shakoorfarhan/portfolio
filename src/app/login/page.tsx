@@ -12,8 +12,19 @@ import FormErrorSummary from "@/components/FormErrorSummary";
 
 // --- Validation schema ---
 const loginSchema = yup.object({
-  email: yup.string().email("Invalid email format").required("Email is required"),
-  password: yup.string().min(6, "Password must be at least 6 characters").required("Password is required"),
+  email: yup
+    .string()
+    .trim()
+    .max(254, "Email is too long")
+    .email("Invalid email format")
+    .required("Email is required")
+    .transform((value) => (value ? value.trim().toLowerCase() : value)),
+  password: yup
+    .string()
+    .min(8, "Password must be at least 8 characters")
+    .max(64, "Password must be 64 characters or less")
+    .matches(/^[^\s]+$/, "Password cannot contain spaces")
+    .required("Password is required"),
 });
 
 type LoginFormValues = {
@@ -29,16 +40,15 @@ export default function LoginPage() {
   const [formErrorItems, setFormErrorItems] = useState<string[]>([]);
 
   const stats = [
-    { value: "12k+", label: "Applications tracked" },
-    { value: "4.8/5", label: "Seeker satisfaction" },
-    { value: "3x", label: "Faster callbacks" },
-    { value: "24/7", label: "AI job insights" },
+    { value: "workspace", label: "Applications, docs, notes together" },
+    { value: "AI drafts", label: "Resumes & follow-ups you can edit" },
+    { value: "Beta", label: "Free while we shape automation" },
   ];
 
   const highlights = [
-    "AI-tailored resumes and cover letters crafted instantly.",
-    "Unified tracker keeps follow-ups and outreach on auto-pilot.",
-    "Real-time alerts when dream roles match your profile.",
+    "Snapshot every application without juggling spreadsheets.",
+    "Keep follow-ups, notes, and drafts in a single workspace.",
+    "Know exactly what needs attention each time you sign in.",
   ];
 
   const createShowcaseAvatar = (label: string, color: string) => {
@@ -78,10 +88,15 @@ export default function LoginPage() {
     clearErrors();
 
     try {
+      const payload = {
+        email: form.email.trim().toLowerCase(),
+        password: form.password,
+      };
+
       const response = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+        body: JSON.stringify(payload),
       });
 
       const data = await response.json().catch(() => null);
@@ -126,11 +141,10 @@ export default function LoginPage() {
               Power up your search
             </span>
             <h2 className={styles.authShowcaseTitle}>
-              Stay on top of every opportunity
+              Stay on top of every lead
             </h2>
             <p className={styles.authShowcaseDescription}>
-              JobFlow keeps your applications, follow-ups, and AI insights in one
-              calming command center so every login moves you closer to the offer.
+              JobFlow gathers applications, follow-ups, and saved drafts in one calm workspace so every login shows exactly what to do next.
             </p>
           </div>
 
@@ -166,7 +180,7 @@ export default function LoginPage() {
               ))}
             </div>
             <p className={styles.authShowcaseCaption}>
-              Join a community of self-starters landing interviews faster with JobFlow.
+              Beta candidates use JobFlow to sign in, see what’s next, and move their search forward without chaos.
             </p>
           </div>
         </aside>
@@ -179,7 +193,7 @@ export default function LoginPage() {
             </div>
             <h1 className={styles.authTitle}>Welcome back</h1>
             <p className={styles.authSubtitle}>
-              Sign in to pick up your search where you left off.
+              Sign in to see today’s plan and keep your search moving.
             </p>
           </div>
 

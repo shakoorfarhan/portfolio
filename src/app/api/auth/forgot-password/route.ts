@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { randomBytes } from "crypto";
 import { sendEmail } from "@/lib/email";
 import { createErrorResponse, parseRequestBody } from "@/lib/api-response";
+import { renderPasswordResetEmail } from "@/lib/emailTemplates";
 
 const forgotSchema = z.object({
   email: z.string().email("Please provide a valid email address"),
@@ -37,11 +38,12 @@ export async function POST(req: Request) {
     const resetUrl = `${process.env.APP_URL}/reset-password?token=${token}`;
 
     try {
-      await sendEmail(
-        user.email,
-        "Reset your password",
-        `Hello ${user.name || "there"},\n\nYou requested a password reset.\nClick below to reset your password:\n${resetUrl}\n\nIf you didn’t request this, you can ignore this email.`
-      );
+      const html = renderPasswordResetEmail({
+        name: user.name,
+        resetUrl,
+      });
+
+      await sendEmail(user.email, "Reset your JobFlow password", html);
     } catch (err) {
       console.error("FORGOT_PASSWORD_EMAIL_ERROR:", err);
     }

@@ -10,15 +10,16 @@ export async function POST() {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  // generate random token
   const token = randomBytes(32).toString("hex");
 
-  // save in DB
-  await db.apiToken.create({
-    data: {
-      userId: sess.userId,
-      token,
-    },
+  await db.$transaction(async (tx) => {
+    await tx.apiToken.deleteMany({ where: { userId: sess.userId } });
+    await tx.apiToken.create({
+      data: {
+        userId: sess.userId,
+        token,
+      },
+    });
   });
 
   return NextResponse.json({ token });
@@ -33,6 +34,7 @@ export async function GET() {
   // ✅ Try to find an existing token
   const existing = await db.apiToken.findFirst({
     where: { userId: sess.userId },
+    orderBy: { createdAt: "desc" },
   });
 
   if (existing) {

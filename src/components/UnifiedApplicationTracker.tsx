@@ -6,8 +6,6 @@ import {
   FaTimesCircle,
   FaHourglassHalf,
   FaEye,
-  FaLinkedin,
-  FaBriefcase,
 } from "react-icons/fa";
 import styles from "../styles/Portfolio.module.css";
 import JobCard from "./JobCard";
@@ -64,6 +62,19 @@ interface TrackedJob {
 interface UnifiedApplicationTrackerProps {
   userSkills: string[];
   resumeKey?: string | null;
+  personalDetails?: {
+    firstName?: string;
+    lastName?: string;
+    email?: string;
+    phone?: string | null;
+    location?: string | null;
+    headline?: string | null;
+    linkedinUrl?: string | null;
+    portfolioUrl?: string | null;
+    githubUrl?: string | null;
+  };
+  profileSummary?: string | null;
+  resumeText?: string | null;
 }
 
 interface JobCacheEntry {
@@ -73,7 +84,10 @@ interface JobCacheEntry {
 
 const UnifiedApplicationTracker = ({
   userSkills,
-  resumeKey
+  resumeKey,
+  personalDetails,
+  profileSummary,
+  resumeText: cachedResumeText,
 }: UnifiedApplicationTrackerProps) => {
   // Search states
   const [searchQuery, setSearchQuery] = useState("");
@@ -117,13 +131,22 @@ const UnifiedApplicationTracker = ({
   const [matchScores, setMatchScores] = useState<
     Record<string, { score: number; improvement?: string }>
   >({});
-  const [resumeText, setResumeText] = useState<string | null>(null);
+  const [resumeTextValue, setResumeTextValue] = useState<string | null>(cachedResumeText ?? null);
   const jobsCacheRef = useRef<Record<string, JobCacheEntry>>({});
   const JOB_CACHE_TTL_MS = 1000 * 60 * 5;
 
   useEffect(() => {
-    async function fetchResumeText() {
-      if (!resumeKey) return;
+    let cancelled = false;
+
+    const primeResumeText = async () => {
+      if (cachedResumeText) {
+        setResumeTextValue(cachedResumeText);
+        return;
+      }
+      if (!resumeKey) {
+        setResumeTextValue(null);
+        return;
+      }
       try {
         const res = await fetch("/api/resume/text", {
           method: "POST",
@@ -131,13 +154,21 @@ const UnifiedApplicationTracker = ({
           body: JSON.stringify({ key: resumeKey }),
         });
         const data = await res.json();
-        if (data.text) setResumeText(data.text);
+        if (!cancelled && data.text) {
+          setResumeTextValue(data.text);
+        }
       } catch (err) {
-        console.error("Failed to extract resume text:", err);
+        if (!cancelled) {
+          console.error("Failed to extract resume text:", err);
+        }
       }
-    }
-    fetchResumeText();
-  }, [resumeKey]);
+    };
+
+    primeResumeText();
+    return () => {
+      cancelled = true;
+    };
+  }, [cachedResumeText, resumeKey]);
 
   // Reset pagination on filter change
   useEffect(() => {
@@ -166,9 +197,13 @@ const UnifiedApplicationTracker = ({
       if (res.ok) {
         const data = await res.json();
         setTrackedJobs(data.user.trackedJobs || []);
+      } else {
+        console.warn("LOAD_APPLICATIONS_NON_200", res.status);
+        setTrackedJobs([]);
       }
     } catch (err) {
       console.error("Failed to load applications:", err);
+      setTrackedJobs([]);
     }
   };
 
@@ -225,7 +260,7 @@ const UnifiedApplicationTracker = ({
    * ----------------------------- */
   useEffect(() => {
     async function computeMatchScores() {
-      if (!resumeText || !userSkills.length || jobs.length === 0) return;
+      if (!resumeTextValue || !userSkills.length || jobs.length === 0) return;
 
       const newScores: Record<string, { score: number; improvement?: string }> = {};
       let res: Response | null = null;
@@ -241,7 +276,7 @@ const UnifiedApplicationTracker = ({
                 jobDescription: job.description,
                 jobSkills: job.requirements,
                 userSkills,
-                resumeText,
+                resumeText: resumeTextValue,
               }),
             });
              if (res.status === 429) await new Promise(r => setTimeout(r, 2 ** attempt * 5000));
@@ -264,7 +299,7 @@ const UnifiedApplicationTracker = ({
     }
 
     computeMatchScores();
-  }, [jobs, resumeText, userSkills]);
+  }, [jobs, resumeTextValue, userSkills]);
 
 
   // ---- FILTERED JOBS ----
@@ -376,6 +411,9 @@ const UnifiedApplicationTracker = ({
                 initialRegion={location}
                 matchScore={matchScores[job.id]?.score}
                 improvementTips={matchScores[job.id]?.improvement}
+                userSkills={userSkills}
+                personalDetails={personalDetails}
+                profileSummary={profileSummary ?? undefined}
               />
             ))}
 
@@ -509,6 +547,10 @@ const UnifiedApplicationTracker = ({
                                 : ""
                         }
                         initialRegion={job.jobPosting?.location}
+                        variant="tracker"
+                        userSkills={userSkills}
+                        personalDetails={personalDetails}
+                        profileSummary={profileSummary ?? undefined}
                       />
                     </div>
                   ))

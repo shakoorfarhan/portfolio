@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import AsyncCreatableSelect from "react-select/async-creatable";
 import styles from "../../styles/Auth.module.css";
 import Modal from "./Modal";
@@ -10,7 +11,8 @@ import * as yup from "yup";
 import Skeleton from "@/components/Skeleton";
 import FormErrorSummary from "@/components/FormErrorSummary";
 import LocationAutocomplete from "@/components/LocationAutoComplete";
-import { FaMapMarkerAlt } from "react-icons/fa";
+import { FaMapMarkerAlt, FaCheckCircle, FaArrowRight } from "react-icons/fa";
+import { trackPageView } from "@/lib/analytics-client";
 // import PDFViewer from "@/components/PDFViewer";
 
 /** -----------------------------------
@@ -76,7 +78,7 @@ export function SkillsInput({
       loadOptions={loadOptions}
       value={value.map((s) => ({ label: s, value: s }))}
       onChange={(opts) => {
-        if (opts.length <= 10) {
+        if (opts.length <= 20) {
           onChange(opts.map((o: any) => o.value));
         }
       }}
@@ -91,11 +93,29 @@ export function SkillsInput({
 const phoneRegex =
   /^(\+?\d{1,3})?[-.\s]?\(?\d{1,4}\)?[-.\s]?\d{2,5}[-.\s]?\d{2,6}$/;
 
+const MAX_RESUME_SIZE_BYTES = 5 * 1024 * 1024;
+const MAX_RESUME_SIZE_MB = 5;
+
 const profileSchema = yup.object({
   avatarUrl: yup.string().optional(),
-  headline: yup.string().trim().required("Name / Headline is required"),
-  summary: yup.string().optional(),
-  location: yup.string().optional(),
+  headline: yup
+    .string()
+    .trim()
+    .min(1, "Name / Headline is required")
+    .max(120, "Headline must be 120 characters or less")
+    .test("no-html-headline", "Headline should not include angle brackets", (value) => !value || !/[<>]/.test(value)),
+  summary: yup
+    .string()
+    .transform((value) => (value ? value.trim() : ""))
+    .max(1500, "Summary must be 1500 characters or less")
+    .test("no-html-summary", "Summary should not include angle brackets", (value) => !value || !/[<>]/.test(value))
+    .optional(),
+  location: yup
+    .string()
+    .transform((value) => (value ? value.trim() : ""))
+    .max(120, "Location must be 120 characters or less")
+    .test("no-html-location", "Location should not include angle brackets", (value) => !value || !/[<>]/.test(value))
+    .optional(),
   // comma string – validate min 4 items after splitting
   skills: yup
     .string()
@@ -104,10 +124,29 @@ const profileSchema = yup.object({
         value?.split(",").map((s) => s.trim()).filter(Boolean).length || 0;
       return count >= 4;
     })
+    .test("max-skills", "Limit skills to 20 entries", (value) => {
+      const skills = value?.split(",").map((s) => s.trim()).filter(Boolean) || [];
+      return skills.length <= 20;
+    })
+    .test("skill-length", "Each skill must be 60 characters or less", (value) => {
+      const skills = value?.split(",").map((s) => s.trim()).filter(Boolean) || [];
+      return skills.every((skill) => skill.length <= 60);
+    })
+    .test("skill-html", "Skills should not include angle brackets", (value) => {
+      const skills = value?.split(",").map((s) => s.trim()).filter(Boolean) || [];
+      return skills.every((skill) => !/[<>]/.test(skill));
+    })
     .required("Skills are required"),
-  email: yup.string().email("Invalid email format").required("Email is required"),
+  email: yup
+    .string()
+    .trim()
+    .max(254, "Email is too long")
+    .email("Invalid email format")
+    .required("Email is required")
+    .transform((value) => (value ? value.trim().toLowerCase() : value)),
   phone: yup
     .string()
+    .trim()
     .required("Phone number is required")
     .matches(phoneRegex, "Invalid phone number format"),
   linkedinUrl: yup
@@ -170,6 +209,10 @@ type ProfileFormValues = {
  * ----------------------------------- */
 export default function ProfileFormPage() {
   const router = useRouter();
+
+  useEffect(() => {
+    trackPageView(window.location.pathname || "/profile", { pageType: "profile" });
+  }, []);
 
   // React Hook Form (we'll keep your local state too and sync it)
   const {
@@ -487,12 +530,22 @@ export default function ProfileFormPage() {
         }
       }
 
+      const sanitizedSkills = form.skills
+        .split(",")
+        .map((s) => s.trim())
+        .filter((s) => s.length > 0);
+
       const payload = {
-        ...form,
-        skills: form.skills
-          .split(",")
-          .map((s) => s.trim())
-          .filter((s) => s.length > 0),
+        avatarUrl: form.avatarUrl?.trim() || "",
+        headline: form.headline.trim(),
+        summary: form.summary?.trim() || "",
+        location: form.location?.trim() || "",
+        email: form.email.trim().toLowerCase(),
+        phone: form.phone.trim(),
+        linkedinUrl: form.linkedinUrl?.trim() || "",
+        githubUrl: form.githubUrl?.trim() || "",
+        portfolioUrl: form.portfolioUrl?.trim() || "",
+        skills: sanitizedSkills,
         projects: serializeProjects(projects),
         blogs: blogs
           .map((blog) => {
@@ -638,10 +691,28 @@ export default function ProfileFormPage() {
     "Share a concise overview of your craft, wins, and the kind of opportunities you want next.";
   const profileMetrics = [
     { label: "Skills added", value: skillsList.length },
-    { label: "Projects saved", value: projects.length },
-    { label: "Recommendations", value: recommendations.length },
+   { label: "Projects saved", value: projects.length },
+   { label: "Recommendations", value: recommendations.length },
   ];
   const resumeReady = Boolean(resumeKey || resumeFile);
+
+  const profileHighlights = [
+    resumeReady
+      ? "Resume ready for quick apply workflows"
+      : "Upload a resume to unlock quick apply and AI tailoring",
+    skillsList.length >= 4
+      ? `${skillsList.length} core skill${skillsList.length === 1 ? "" : "s"} spotlighted`
+      : "Add at least 4 skills to power demand analytics",
+    projects.length > 0
+      ? `${projects.length} project${projects.length === 1 ? "" : "s"} showcased on your profile`
+      : "Share a project to highlight recent wins",
+    recommendations.length > 0
+      ? `${recommendations.length} recommendation${recommendations.length === 1 ? "" : "s"} building credibility`
+      : "Collect recommendations to build trust with hiring teams",
+  ]
+    .filter(Boolean)
+    .filter((entry, index, array) => array.indexOf(entry) === index)
+    .slice(0, 3);
 
   return (
     <div className={styles.authPage}>
@@ -674,23 +745,48 @@ export default function ProfileFormPage() {
                 </span>
               </div>
             </div>
-          </div>
-
-          <div className={styles.profileOverviewStats}>
-            {profileMetrics.map((metric) => (
-              <div key={metric.label} className={styles.profileOverviewStat}>
-                <span className={styles.profileOverviewStatValue}>
-                  {metric.value}
-                </span>
-                <span className={styles.profileOverviewStatLabel}>
-                  {metric.label}
-                </span>
-              </div>
-            ))}
-          </div>
         </div>
 
-        <form onSubmit={handleSubmit} className={styles.profileForm}>
+        <div className={styles.profileOverviewStats}>
+          {profileMetrics.map((metric) => (
+            <div key={metric.label} className={styles.profileOverviewStat}>
+              <span className={styles.profileOverviewStatValue}>
+                {metric.value}
+              </span>
+              <span className={styles.profileOverviewStatLabel}>
+                {metric.label}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* {profileHighlights.length > 0 && (
+        <div className={styles.profileHighlightsRow}>
+          <div className={`${styles.dashboardHighlightCard} ${styles.profileHighlightCard}`}>
+            <div className={styles.dashboardHighlightHeader}>
+              <span className={styles.dashboardHighlightBadge}>Profile momentum</span>
+              <h2>Keep your story interview-ready</h2>
+            </div>
+            <ul className={styles.dashboardHighlightList}>
+              {profileHighlights.map((entry, index) => (
+                <li key={`profile-highlight-${index}`}>
+                  <span className={styles.dashboardHighlightIcon}>
+                    <FaCheckCircle />
+                  </span>
+                  <span>{entry}</span>
+                </li>
+              ))}
+            </ul>
+            <Link href="/dashboard" className={styles.dashboardHighlightLink}>
+              View dashboard insights
+              <FaArrowRight />
+            </Link>
+          </div>
+        </div>
+      )} */}
+
+      <form onSubmit={handleSubmit} className={styles.profileForm}>
           <FormErrorSummary
             message={submitErrorMessage}
             errors={submitErrorItems}
@@ -852,18 +948,47 @@ export default function ProfileFormPage() {
         onChange={(e) => {
           clearSubmitErrors();
           const file = e.target.files?.[0] || null;
+
           if (!file) {
             setResumeFile(null);
             setLocalResumeUrl(null);
             setValue("resumeFileMime", null, { shouldValidate: true });
             setValue("resumePresence", !!resumeKey, { shouldValidate: true });
+            clearErrors("resumeFileMime");
             return;
           }
+
+          if (file.type !== "application/pdf") {
+            setResumeFile(null);
+            setLocalResumeUrl(null);
+            setValue("resumeFileMime", null, { shouldValidate: true });
+            setValue("resumePresence", !!resumeKey, { shouldValidate: true });
+            setFieldError("resumeFileMime", {
+              type: "manual",
+              message: "Please upload a PDF resume.",
+            });
+            e.target.value = "";
+            return;
+          }
+
+          if (file.size > MAX_RESUME_SIZE_BYTES) {
+            setResumeFile(null);
+            setLocalResumeUrl(null);
+            setValue("resumeFileMime", null, { shouldValidate: true });
+            setValue("resumePresence", !!resumeKey, { shouldValidate: true });
+            setFieldError("resumeFileMime", {
+              type: "manual",
+              message: `Resume must be ${MAX_RESUME_SIZE_MB}MB or smaller.`,
+            });
+            e.target.value = "";
+            return;
+          }
+
+          clearErrors("resumeFileMime");
           setResumeFile(file);
           setValue("resumeFileMime", file.type, { shouldValidate: true });
           setValue("resumePresence", true, { shouldValidate: true });
 
-          // local preview URL
           const blobUrl = URL.createObjectURL(file);
           setLocalResumeUrl(blobUrl);
           setResumeUrl(null);
@@ -1106,28 +1231,28 @@ export default function ProfileFormPage() {
         >
           <input
             placeholder="Author Name"
-            value={currentRec.authorName}
+            value={currentRec.authorName ?? ""}
             onChange={(e) =>
               setCurrentRec({ ...currentRec, authorName: e.target.value })
             }
           />
           <input
             placeholder="Author Title (optional)"
-            value={currentRec.authorTitle}
+            value={currentRec.authorTitle ?? ""}
             onChange={(e) =>
               setCurrentRec({ ...currentRec, authorTitle: e.target.value })
             }
           />
           <input
             placeholder="Author Image URL (optional)"
-            value={currentRec.authorImage}
+            value={currentRec.authorImage ?? ""}
             onChange={(e) =>
               setCurrentRec({ ...currentRec, authorImage: e.target.value })
             }
           />
           <textarea
             placeholder="Recommendation text..."
-            value={currentRec.content}
+            value={currentRec.content ?? ""}
             onChange={(e) =>
               setCurrentRec({ ...currentRec, content: e.target.value })
             }

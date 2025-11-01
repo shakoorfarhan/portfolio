@@ -13,7 +13,7 @@ export async function sendEmail(to: string, subject: string, html: string) {
   });
 
   await transporter.sendMail({
-    from: `"JobPilot" <${process.env.SMTP_USER}>`,
+    from: `"JobFlow" <${process.env.SMTP_USER}>`,
     to,
     subject,
     html,

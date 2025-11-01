@@ -21,20 +21,32 @@ import TurnstileWidget from "@/components/TurnstileWidget";
 
 // Validation schema
 const registerSchema = yup.object({
-  name: yup.string().trim().required("Full name is required"),
+  name: yup
+    .string()
+    .trim()
+    .min(2, "Name must be at least 2 characters")
+    .max(60, "Name must be 60 characters or less")
+    .matches(/^[^<>]+$/, "Name cannot contain angle brackets")
+    .required("Full name is required"),
   email: yup
     .string()
+    .trim()
+    .max(254, "Email is too long")
     .email("Invalid email format")
-    .required("Email is required"),
+    .required("Email is required")
+    .transform((value) => (value ? value.trim().toLowerCase() : value)),
   password: yup
     .string()
-    .min(6, "Password must be at least 6 characters")
+    .min(8, "Password must be at least 8 characters")
+    .max(64, "Password must be 64 characters or less")
     .matches(/[A-Z]/, "Password must contain at least one uppercase letter")
     .matches(/[a-z]/, "Password must contain at least one lowercase letter")
     .matches(/\d/, "Password must contain at least one number")
+    .matches(/^[^\s]+$/, "Password cannot contain spaces")
     .required("Password is required"),
   confirmPassword: yup
     .string()
+    .matches(/^[^\s]+$/, "Password cannot contain spaces")
     .oneOf([yup.ref("password")], "Passwords do not match")
     .required("Please confirm your password"),
 });
@@ -61,16 +73,15 @@ export default function RegisterPage() {
   const [captchaError, setCaptchaError] = useState<string | null>(null);
 
   const stats = [
-    { value: "5 min", label: "Average setup time" },
-    { value: "62%", label: "Higher reply rate" },
-    { value: "AI+", label: "Tailored docs ready" },
-    { value: "Unlimited", label: "Applications tracked" },
+    { value: "5 min", label: "Import saved roles & upload your resume" },
+    { value: "AI drafts", label: "Tailored resumes and outreach" },
+    { value: "Beta", label: "Free while we validate workflows" },
   ];
 
   const highlights = [
-    "Onboard with guided steps that sync your experience and goals.",
-    "Generate portfolios, resumes, and cover letters from one profile.",
-    "Get curated job drops and smart nudges to keep momentum high.",
+    "Create a focused workspace that fits the way you apply.",
+    "Spin up tailored resumes, cover letters, and follow-ups from one profile.",
+    "Keep nudges and next steps visible so momentum never fades.",
   ];
 
   const createShowcaseAvatar = (label: string, color: string) => {
@@ -116,15 +127,17 @@ export default function RegisterPage() {
     clearErrors();
 
     try {
+      const payload = {
+        name: form.name.trim().replace(/\s+/g, " "),
+        email: form.email.trim().toLowerCase(),
+        password: form.password,
+        turnstileToken: siteKey ? turnstileToken : undefined,
+      };
+
       const response = await fetch("/api/auth/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: form.name,
-          email: form.email,
-          password: form.password,
-          turnstileToken: siteKey ? turnstileToken : undefined,
-        }),
+        body: JSON.stringify(payload),
       });
 
       const data = await response.json().catch(() => null);
@@ -178,11 +191,10 @@ export default function RegisterPage() {
               Future-proof your hunt
             </span>
             <h2 className={styles.authShowcaseTitle}>
-              Launch a job-search cockpit in minutes
+              Set up a calmer job-search cockpit
             </h2>
             <p className={styles.authShowcaseDescription}>
-              Bring your experience into JobFlow once and let our AI craft every
-              application, reminder, and portfolio touchpoint that follows.
+              Import your experience once, sync the roles you care about, and let JobFlow handle documents, reminders, and follow-ups alongside you.
             </p>
           </div>
 
@@ -218,7 +230,7 @@ export default function RegisterPage() {
               ))}
             </div>
             <p className={styles.authShowcaseCaption}>
-              Builders, founders, and career switchers grow with JobFlow every week.
+              Builders, founders, and career switchers join the JobFlow beta to keep their search organized.
             </p>
           </div>
         </aside>
@@ -231,7 +243,7 @@ export default function RegisterPage() {
             </div>
             <h1 className={styles.authTitle}>Create your account</h1>
             <p className={styles.authSubtitle}>
-              We'll help you connect the dots from profile to offer letter.
+              We’ll help you go from profile to signed offer without the busywork.
             </p>
           </div>
 

@@ -10,8 +10,12 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
+    "prebuild": "npm run build:warm",
+    "build:warm": "tsc --project tsconfig.warm.json",
     "migrate:deploy": "prisma migrate deploy",
-    "prisma:generate": "prisma generate"
+    "prisma:generate": "prisma generate",
+    "warm:jobs": "node dist/scripts/warmJobCache.js",
+    "warm:jobs:dev": "NODE_ENV=development TS_NODE_COMPILER_OPTIONS='{\"module\":\"Node16\",\"moduleResolution\":\"Node16\"}' TS_NODE_TRANSPILE_ONLY=1 node -r ts-node/register/transpile-only scripts/warmJobCache.ts"
   },
   "dependencies": {
     "@atharvh01/linkedin-jobs-api": "^1.0.1",
@@ -21,6 +25,7 @@
     "@hookform/resolvers": "^5.2.2",
     "@prisma/client": "^6.14.0",
     "@react-google-maps/api": "^2.20.7",
+    "@stripe/stripe-js": "^3.5.0",
     "@upstash/redis": "^1.35.3",
     "axios": "^1.12.2",
     "bcryptjs": "^3.0.2",
@@ -38,6 +43,7 @@
     "react-hook-form": "^7.64.0",
     "react-icons": "^5.5.0",
     "react-select": "^5.10.2",
+    "stripe": "^15.12.0",
     "supports-color": "^10.2.2",
     "yup": "^1.7.1"
   },

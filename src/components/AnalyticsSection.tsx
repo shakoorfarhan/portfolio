@@ -23,6 +23,7 @@ type SkillInsight = {
 
 const MAX_SKILLS = 6;
 const MAX_REGIONS = 7;
+const PAGE_SIZE = 4;
 
 const REGION_ALIASES: Record<string, string> = {
   usa: "United States",
@@ -82,6 +83,7 @@ export default function AnalyticsSection({ skills, regions }: Props) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [insights, setInsights] = useState<SkillInsight[]>([]);
+  const [page, setPage] = useState(0);
 
   const normalizedSkills = useMemo(() => {
     const uniqueSkills = Array.from(
@@ -162,6 +164,15 @@ export default function AnalyticsSection({ skills, regions }: Props) {
     };
   }, [normalizedRegions, normalizedSkills]);
 
+  useEffect(() => {
+    setPage(0);
+  }, [normalizedSkills, normalizedRegions]);
+
+  useEffect(() => {
+    const maxPage = Math.max(Math.ceil(insights.length / PAGE_SIZE) - 1, 0);
+    setPage((prev) => Math.min(prev, maxPage));
+  }, [insights]);
+
   if (normalizedSkills.length === 0) {
     return (
       <div className={styles.analyticsEmptyState}>
@@ -179,6 +190,13 @@ export default function AnalyticsSection({ skills, regions }: Props) {
   }
 
   const hasInsights = insights.length > 0;
+  const totalPages = Math.max(Math.ceil(insights.length / PAGE_SIZE), 1);
+  const currentPage = Math.min(page, totalPages - 1);
+  const visibleInsights = insights.slice(
+    currentPage * PAGE_SIZE,
+    currentPage * PAGE_SIZE + PAGE_SIZE,
+  );
+  const showPagination = totalPages > 1;
 
   return (
     <div className={styles.analyticsContainer}>
@@ -195,7 +213,7 @@ export default function AnalyticsSection({ skills, regions }: Props) {
         <div className={styles.analyticsLoading}>Gathering market data…</div>
       ) : (
         <div className={styles.analyticsGrid}>
-          {insights.map(({ skill, regions: regionInsights }) => {
+          {visibleInsights.map(({ skill, regions: regionInsights }) => {
             const sortedRegions = [...regionInsights].sort((a, b) => b.total - a.total);
             const peak = Math.max(...sortedRegions.map((r) => r.total), 1);
             const totals = sortedRegions.map((r) => r.total);
@@ -295,6 +313,28 @@ export default function AnalyticsSection({ skills, regions }: Props) {
               </div>
             );
           })}
+        </div>
+      )}
+
+      {!loading && hasInsights && showPagination && (
+        <div className={styles.analyticsPagination}>
+          <button
+            type="button"
+            onClick={() => setPage((prev) => Math.max(prev - 1, 0))}
+            disabled={currentPage === 0}
+          >
+            Previous
+          </button>
+          <span className={styles.analyticsPaginationStatus}>
+            Page {currentPage + 1} of {totalPages}
+          </span>
+          <button
+            type="button"
+            onClick={() => setPage((prev) => Math.min(prev + 1, totalPages - 1))}
+            disabled={currentPage >= totalPages - 1}
+          >
+            Next
+          </button>
         </div>
       )}
     </div>

@@ -11,6 +11,6 @@ export async function GET() {
     where: { id: sess.userId },
     select: { id: true, email: true, name: true },
   });
-
+  
   return NextResponse.json({ user });
 }
