@@ -1,6 +1,16 @@
 import type { CSSProperties } from "react";
+import { FaRocket } from "react-icons/fa";
 
-export const metadata = { title: 'Career MVP' };
+export const metadata = {
+  title: 'Career MVP — Job Tracker, Resume Assistant & Portfolio',
+  description:
+    "Track your job applications, manage resumes, and showcase your portfolio — all in one place.",
+   icons: {
+    icon: "/rocket-2-svgrepo-com.svg",      
+    shortcut: "/favicon.ico",
+    apple: "/rocket-2-svgrepo-com.svg",     
+  },
+};
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const themeVars = {
