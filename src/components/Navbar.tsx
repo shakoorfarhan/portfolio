@@ -38,7 +38,7 @@ const Navbar = () => {
           style={{ cursor: 'pointer' }}
         >
           <FaRocket className={styles.logoIcon} />
-          JobFlow
+          JobPilot
         </div>
         <div className={styles.navLinks}>
           {anchorLinks.map(({ href, label }) => (

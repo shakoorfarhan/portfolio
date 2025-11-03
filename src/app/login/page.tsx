@@ -144,7 +144,7 @@ export default function LoginPage() {
               Stay on top of every lead
             </h2>
             <p className={styles.authShowcaseDescription}>
-              JobFlow gathers applications, follow-ups, and saved drafts in one calm workspace so every login shows exactly what to do next.
+              JobPilot gathers applications, follow-ups, and saved drafts in one calm workspace so every login shows exactly what to do next.
             </p>
           </div>
 

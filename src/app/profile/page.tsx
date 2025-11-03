@@ -717,19 +717,20 @@ export default function ProfileFormPage() {
   return (
     <div className={styles.authPage}>
       <div className={styles.profileContainer}>
-        <div className={styles.profileOverview}>
-          <div className={styles.profileOverviewMain}>
-            <img
+        {/* <div className={styles.profileOverview}>
+          <div className={styles.profileOverviewMain}> */}
+            
+            {/* <img
               src={form.avatarUrl || "/profile.png"}
               alt="Profile preview"
               className={styles.profileOverviewAvatar}
-            />
-            <div className={styles.profileOverviewInfo}>
+            /> */}
+            {/* <div className={styles.profileOverviewInfo}>
               <span className={styles.profileOverviewEyebrow}>
                 Profile workspace
               </span>
               <h1 className={styles.profileOverviewTitle}>
-                Craft your JobFlow presence
+                Craft your JobPilot presence
               </h1>
               <p className={styles.profileOverviewSubtitle}>
                 {profileSummary}
@@ -744,9 +745,9 @@ export default function ProfileFormPage() {
                   {resumeReady ? "Resume attached" : "Add your resume"}
                 </span>
               </div>
-            </div>
-        </div>
-
+            </div> */}
+        {/* </div>  */}
+{/* 
         <div className={styles.profileOverviewStats}>
           {profileMetrics.map((metric) => (
             <div key={metric.label} className={styles.profileOverviewStat}>
@@ -758,8 +759,8 @@ export default function ProfileFormPage() {
               </span>
             </div>
           ))}
-        </div>
-      </div>
+        </div> */}
+      {/* </div> */}
 
       {/* {profileHighlights.length > 0 && (
         <div className={styles.profileHighlightsRow}>

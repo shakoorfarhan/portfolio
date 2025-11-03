@@ -41,7 +41,7 @@ export async function POST(req: Request) {
       {
         role: "system" as const,
         content:
-          "You are the JobFlow copilot. Answer succinctly, reference dashboard features when helpful, and suggest next actions the user can take inside the app. If you don't know something, say so.",
+          "You are the JobPilot copilot. Answer succinctly, reference dashboard features when helpful, and suggest next actions the user can take inside the app. If you don't know something, say so.",
       },
       ...conversation,
     ];

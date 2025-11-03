@@ -84,7 +84,7 @@ function renderEmailShell(options: EmailShellOptions): string {
           <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width:600px;background-color:#ffffff;border-radius:20px;box-shadow:0 18px 45px rgba(15,23,42,0.12);overflow:hidden;border:1px solid #eef1ff;">
             <tr>
               <td style="padding:40px 32px 16px;text-align:center;background:linear-gradient(135deg,#eef2ff 0%,#f8fffe 100%);">
-                <img src="${JOBFLOW_ICON_DATA_URL}" alt="JobFlow" width="72" height="72" style="display:block;margin:0 auto 20px;border-radius:18px;" />
+                <img src="${JOBFLOW_ICON_DATA_URL}" alt="JobPilot" width="72" height="72" style="display:block;margin:0 auto 20px;border-radius:18px;" />
                 <h1 style="margin:0;font-size:24px;line-height:32px;color:#1f2937;font-weight:700;">${escapeHtml(
                   heading
                 )}</h1>
@@ -99,7 +99,7 @@ function renderEmailShell(options: EmailShellOptions): string {
               <td style="padding:24px 32px 40px;background-color:#f9fafb;text-align:center;">
                 ${
                   footerHtml ||
-                  `<p style="margin:0;font-size:14px;line-height:20px;color:#6b7280;">You’re receiving this email because you’re part of JobFlow. <a href="${safeUrl(
+                  `<p style="margin:0;font-size:14px;line-height:20px;color:#6b7280;">You’re receiving this email because you’re part of JobPilot. <a href="${safeUrl(
                     `${appUrlBase}/settings`
                   )}" style="color:#4f46e5;font-weight:600;text-decoration:none;">Manage notifications</a></p>`
                 }
@@ -122,7 +122,7 @@ export function renderPasswordResetEmail(options: {
   const bodyHtml = `
     <div style="text-align:left;">
       <p style="margin:24px 0 16px;font-size:16px;line-height:26px;color:#1f2937;">Hi ${greetingName},</p>
-      <p style="margin:0 0 20px;font-size:16px;line-height:26px;color:#374151;">We received a request to reset your JobFlow password. Click the button below to choose a new one — this link is valid for the next hour.</p>
+      <p style="margin:0 0 20px;font-size:16px;line-height:26px;color:#374151;">We received a request to reset your JobPilot password. Click the button below to choose a new one — this link is valid for the next hour.</p>
       <table role="presentation" cellpadding="0" cellspacing="0" style="margin:28px 0;">
         <tr>
           <td align="center" bgcolor="#4f46e5" style="border-radius:999px;">
@@ -133,13 +133,13 @@ export function renderPasswordResetEmail(options: {
         </tr>
       </table>
       <p style="margin:0 0 16px;font-size:15px;line-height:24px;color:#4b5563;">If you didn’t ask for this, you can safely ignore this email. Your account stays secure.</p>
-      <p style="margin:24px 0 0;font-size:15px;line-height:24px;color:#4b5563;">– The JobFlow crew</p>
+      <p style="margin:24px 0 0;font-size:15px;line-height:24px;color:#4b5563;">– The JobPilot crew</p>
     </div>
   `;
 
   return renderEmailShell({
-    heading: "Reset your JobFlow password",
-    previewText: "Reset your JobFlow password in just a few clicks.",
+    heading: "Reset your JobPilot password",
+    previewText: "Reset your JobPilot password in just a few clicks.",
     bodyHtml,
   });
 }
@@ -236,7 +236,7 @@ export function renderJobDigestEmail(options: {
   `;
 
   return renderEmailShell({
-    heading: "Fresh JobFlow roles just landed",
+    heading: "Fresh JobPilot roles just landed",
     previewText: `${digestJobs.length} new roles across ${regionSummary}.`,
     bodyHtml,
   });
@@ -250,7 +250,7 @@ export function renderWelcomeEmail(options: { name?: OptionalString; dashboardUr
   const bodyHtml = `
     <div style="text-align:left;">
       <p style="margin:24px 0 16px;font-size:16px;line-height:26px;color:#1f2937;">Hi ${greetingName},</p>
-      <p style="margin:0 0 18px;font-size:16px;line-height:26px;color:#374151;">Welcome to JobFlow! Your workspace is live and ready to track roles, keep documents organized, and surface the next outreach step.</p>
+      <p style="margin:0 0 18px;font-size:16px;line-height:26px;color:#374151;">Welcome to JobPilot! Your workspace is live and ready to track roles, keep documents organized, and surface the next outreach step.</p>
       <table role="presentation" cellpadding="0" cellspacing="0" style="margin:24px 0 28px;width:100%;border-collapse:collapse;">
         <tr>
           <td style="padding:16px 20px;border-radius:18px;background:linear-gradient(135deg,rgba(37,99,235,0.12) 0%,rgba(124,58,237,0.12) 100%);">
@@ -275,8 +275,8 @@ export function renderWelcomeEmail(options: { name?: OptionalString; dashboardUr
   `;
 
   return renderEmailShell({
-    heading: "Welcome to JobFlow",
-    previewText: "Your JobFlow workspace is ready to track roles and outreach.",
+    heading: "Welcome to JobPilot!",
+    previewText: "Your JobPilot workspace is ready to track roles and outreach.",
     bodyHtml,
   });
 }
@@ -289,7 +289,7 @@ export function renderProfileReadyEmail(options: { name?: OptionalString; dashbo
   const bodyHtml = `
     <div style="text-align:left;">
       <p style="margin:24px 0 16px;font-size:16px;line-height:26px;color:#1f2937;">Hi ${greetingName},</p>
-      <p style="margin:0 0 18px;font-size:16px;line-height:26px;color:#374151;">Your JobFlow profile is synced. Resumes, skills, and links now inform every draft and analytics view.</p>
+      <p style="margin:0 0 18px;font-size:16px;line-height:26px;color:#374151;">Your JobPilot profile is synced. Resumes, skills, and links now inform every draft and analytics view.</p>
       <ul style="margin:0 0 20px;padding-left:18px;font-size:15px;line-height:24px;color:#4b5563;">
         <li>Generate a resume or cover letter from the dashboard using your latest information.</li>
         <li>Track a couple of roles and check analytics to see which regions react fastest.</li>
@@ -303,12 +303,12 @@ export function renderProfileReadyEmail(options: { name?: OptionalString; dashbo
         </tr>
       </table>
       <p style="margin:0;font-size:15px;line-height:24px;color:#4b5563;">Thanks for building your workspace—we’ll keep you posted as new automation features roll out.</p>
-      <p style="margin:24px 0 0;font-size:15px;line-height:24px;color:#4b5563;">– The JobFlow crew</p>
+      <p style="margin:24px 0 0;font-size:15px;line-height:24px;color:#4b5563;">– The JobPilot crew</p>
     </div>
   `;
 
   return renderEmailShell({
-    heading: "Your JobFlow profile is ready",
+    heading: "Your JobPilot profile is ready",
     previewText: "Documents and analytics now reflect the profile you just completed.",
     bodyHtml,
   });

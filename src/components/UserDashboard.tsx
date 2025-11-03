@@ -349,7 +349,7 @@ export default function UserDashboard() {
     `Let's keep your applications moving, ${firstName}.`;
   const summary =
     profile?.summary ||
-    "JobFlow tracks every application, automates follow ups, and keeps your AI documents polished so you stay focused on the conversations that matter.";
+    "JobPilot tracks every application, automates follow ups, and keeps your AI documents polished so you stay focused on the conversations that matter.";
   const location = profile?.location;
   const avatar = profile?.avatarUrl || "/profile.png";
   const trackedJobsCount = user.trackedJobs?.length ?? 0;
@@ -511,7 +511,7 @@ export default function UserDashboard() {
           <div className={styles.dashboardHeroContent}>
             <span className={styles.dashboardHeroBadge}>
               <FaRocket />
-              JobFlow Dashboard
+              JobPilot Dashboard
             </span>
             <h1 className={styles.dashboardHeroTitle}>
               Welcome back, {firstName}
@@ -715,9 +715,9 @@ export default function UserDashboard() {
             <div className={styles.apiTokenCard}>
               <div className={styles.apiTokenHeader}>
                 <span className={styles.apiTokenBadge}>Chrome extension</span>
-                <h3>API token for your JobFlow Easy Apply</h3>
+                <h3>API token for your JobPilot Easy Apply</h3>
                 <p>
-                  Authenticate the extension on each browser. Copy the token below, open the JobFlow Easy
+                  Authenticate the extension on each browser. Copy the token below, open the JobPilot Easy
                   Apply Chrome extension, and paste it into the settings so tracking stays synced. Rotate
                   the token whenever you install on a new device or want to invalidate old sessions.
                 </p>

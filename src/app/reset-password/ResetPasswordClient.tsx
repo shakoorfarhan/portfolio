@@ -121,7 +121,7 @@ export default function ResetPasswordClient() {
           <div className={`${styles.authHeader} ${styles.authHeaderLeft}`}>
             <div className={styles.authLogo}>
               <FaRocket className={styles.authLogoIcon} />
-              JobFlow
+              JobPilot
             </div>
             <h1 className={styles.authTitle}>Reset your password</h1>
             <p className={styles.authSubtitle}>

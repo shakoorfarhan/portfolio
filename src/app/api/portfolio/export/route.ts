@@ -105,7 +105,7 @@ function buildHtml(payload: ExportData): string {
           </blockquote>`
         )
         .join("")
-    : `<p class="placeholder">Recommendations saved in JobFlow will appear here automatically.</p>`;
+    : `<p class="placeholder">Recommendations saved in JobPilot will appear here automatically.</p>`;
 
   const blogHtml = blogs.length
     ? blogs
@@ -422,7 +422,7 @@ function buildHtml(payload: ExportData): string {
                 )}" target="_blank" rel="noopener noreferrer">Download resume</a>
               </div>
               <p class="contact">This is the candidate’s current resume, hosted securely for your review.</p>`
-            : `<p class="placeholder">Upload a default resume to JobFlow so it can be shared from this view.</p>`
+            : `<p class="placeholder">Upload a default resume to JobPilot so it can be shared from this view.</p>`
         }
       </section>
 
@@ -461,7 +461,7 @@ function buildHtml(payload: ExportData): string {
       </section>
 
       <footer>
-        Generated from JobFlow portfolio preview.
+        Generated from JobPilot portfolio preview.
       </footer>
     </main>
   </body>
@@ -518,7 +518,7 @@ export async function POST() {
         name: project.title ?? "Untitled project",
         summary:
           project.description ??
-          "Add a description to this project in JobFlow to showcase the impact.",
+          "Add a description to this project in JobPilot to showcase the impact.",
         link: project.link,
       })) ?? [];
     const recommendations =

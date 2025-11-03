@@ -194,7 +194,7 @@ export default function RegisterPage() {
               Set up a calmer job-search cockpit
             </h2>
             <p className={styles.authShowcaseDescription}>
-              Import your experience once, sync the roles you care about, and let JobFlow handle documents, reminders, and follow-ups alongside you.
+              Import your experience once, sync the roles you care about, and let JobPilot handle documents, reminders, and follow-ups alongside you.
             </p>
           </div>
 
@@ -230,7 +230,7 @@ export default function RegisterPage() {
               ))}
             </div>
             <p className={styles.authShowcaseCaption}>
-              Builders, founders, and career switchers join the JobFlow beta to keep their search organized.
+              Builders, founders, and career switchers join the JobPilot beta to keep their search organized.
             </p>
           </div>
         </aside>
@@ -239,7 +239,7 @@ export default function RegisterPage() {
           <div className={`${styles.authHeader} ${styles.authHeaderLeft}`}>
             <div className={styles.authLogo}>
               <FaRocket className={styles.authLogoIcon} />
-              JobFlow
+              JobPilot
             </div>
             <h1 className={styles.authTitle}>Create your account</h1>
             <p className={styles.authSubtitle}>
