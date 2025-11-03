@@ -46,7 +46,7 @@ const PAIN_POINTS = [
 const STEPS = [
   {
     title: "Capture opportunities instantly",
-    description: "Save any role with the Chrome extension or add it manually—JobFlow keeps the source, salary, and timeline visible in one place.",
+    description: "Save any role with the Chrome extension or add it manually-JobPilot keeps the source, salary, and timeline visible in one place.",
     icon: FaCheckCircle,
   },
   {
@@ -70,7 +70,7 @@ const METRICS = [
 const TESTIMONIALS = [
   {
     quote:
-      "I stopped guessing which regions respond—JobFlow surfaces the skills recruiters mention so follow ups stay intentional.",
+      "I stopped guessing which regions respond—JobPilot surfaces the skills recruiters mention so follow ups stay intentional.",
     author: "Priya S.",
     role: "Senior Frontend Engineer",
   },
@@ -83,7 +83,7 @@ const TESTIMONIALS = [
 ];
 
 const navLinks = [
-  { label: "Why JobFlow", href: "#pain" },
+  { label: "Why JobPilot", href: "#pain" },
   { label: "How it works", href: "#steps" },
   { label: "Proof", href: "#proof" },
   { label: "FAQ", href: "#faq" },
@@ -91,12 +91,12 @@ const navLinks = [
 
 const FAQS = [
   {
-    question: "What makes JobFlow different from a traditional tracker?",
+    question: "What makes JobPilot different from a traditional tracker?",
     answer:
-      "JobFlow tracks opportunities, drafts outreach, and measures response trends in one tab. Instead of juggling spreadsheets, you log in and see the next actions that matter.",
+      "JobPilot tracks opportunities, drafts outreach, and measures response trends in one tab. Instead of juggling spreadsheets, you log in and see the next actions that matter.",
   },
   {
-    question: "Will JobFlow stay free?",
+    question: "Will JobPilot stay free?",
     answer:
       "The core workspace is free while we’re in beta. Paid automation and collaboration seats are planned for later this year, and we’ll share pricing before anything changes.",
   },
@@ -106,31 +106,31 @@ const FAQS = [
       "Yes. Upload a CSV, paste from a spreadsheet, or let the Chrome extension capture the role you’re viewing. We map statuses automatically so you can keep momentum.",
   },
   {
-    question: "Does JobFlow send emails on my behalf?",
+    question: "Does JobPilot send emails on my behalf?",
     answer:
-      "No. We generate tailored drafts using your voice and job context, but you decide what gets sent and when. Think of JobFlow as a co-pilot—not an autopilot.",
+      "No. We generate tailored drafts using your voice and job context, but you decide what gets sent and when. Think of JobPilot as a co-pilot—not an autopilot.",
   },
 ];
 
 const COMPARISON = [
   {
     feature: "Live skill & region analytics",
-    jobflow: "Included – driven by your logged activity",
+    jobpilot: "Included – driven by your logged activity",
     traditional: "Manual exports",
   },
   {
     feature: "Tailored resume & outreach drafts",
-    jobflow: "AI-powered, editable",
+    jobpilot: "AI-powered, editable",
     traditional: "Copy/paste templates",
   },
   {
     feature: "Chrome capture + reminders",
-    jobflow: "Automatic",
+    jobpilot: "Automatic",
     traditional: "Browser tabs & sticky notes",
   },
   {
     feature: "Pricing during beta",
-    jobflow: "$0 while we’re in beta",
+    jobpilot: "$0 while we’re in beta",
     traditional: "$19–$49 / month per seat",
   },
 ];
@@ -139,7 +139,7 @@ const HERO_DEMO_ITEMS = [
   {
     eyebrow: "Smart reminder",
     title: "Follow up with Aster Labs",
-    detail: "You approve, JobFlow keeps the nudge on your radar.",
+    detail: "You approve, JobPilot keeps the nudge on your radar.",
     tone: "primary",
   },
   {
@@ -218,7 +218,7 @@ const LandingPage = () => {
         <div className={styles.navContainer}>
           <Link href="/" className={styles.logo} onClick={handleAnchorClick}>
             <FaRocket className={styles.logoIcon} />
-            <span>JobFlow</span>
+            <span>JobPilot</span>
           </Link>
           <div
             className={`${styles.navMenu} ${isMenuOpen ? styles.navMenuOpen : ""}`}
@@ -256,89 +256,70 @@ const LandingPage = () => {
         <section className={styles.hero} id="top">
           <div className={styles.heroContainer}>
             <div className={styles.heroContent}>
-            <span className={styles.heroBadge}>Built for the messy job hunt</span>
-            <h1 className={styles.heroTitle}>
-              Leave {""}
-              <span className={styles.gradientText}>{ROTATING_PHRASES[phraseIndex]}</span>
-              {""} in the past.
-            </h1>
-            <p className={styles.heroDescription}>
-              JobFlow keeps every lead, follow-up, and tailored resume in one calm workspace so you can move
-              faster without feeling like a full-time coordinator.
-            </p>
-            <ul className={styles.heroPainList}>
-              <li>
-                <FaShieldAlt /> Always-on reminders so no recruiter goes cold.
-              </li>
-              <li>
-                <FaPlay /> AI-crafted resumes and outreach in minutes, not hours.
-              </li>
-              <li>
-                <FaClock /> Live analytics to show which skills and regions respond.
-              </li>
-            </ul>
-            <div className={styles.stripeBadge}>
-              <FaCcStripe />
-              <span>Stripe-secured checkout ready for Pro launch</span>
-            </div>
-            <div className={styles.heroButtons}>
-              <Link href="/register" className={styles.primaryBtn}>
-                Start for free <FaArrowRight />
-              </Link>
-              <button
-                className={styles.secondaryBtn}
-                onClick={handleStartCheckout}
-                disabled={checkoutLoading}
-              >
-                {checkoutLoading ? "Preparing Stripe…" : "Reserve Pro plan"}
-              </button>
-            </div>
-            <p className={styles.checkoutNote}>
-              Beta is free today. Stripe checkout simply holds your spot for upcoming Pro workflows.
-            </p>
-            {checkoutError && <p className={styles.checkoutError}>{checkoutError}</p>}
-            <div className={styles.heroStats}>
-              {METRICS.map((metric) => (
-                <div key={metric.label} className={styles.stat}>
-                  <span className={styles.statNumber}>{metric.value}</span>
-                  <span className={styles.statLabel}>{metric.label}</span>
-                </div>
-              ))}
-            </div>
+              <span className={styles.heroBadge}>Built for the messy job hunt</span>
+              <h1 className={styles.heroTitle}>
+                Leave {""}
+                <span className={styles.gradientText}>{ROTATING_PHRASES[phraseIndex]}</span>
+                {""} in the past.
+              </h1>
+              <p className={styles.heroDescription}>
+                JobPilot keeps every lead, follow-up, and tailored resume in one calm workspace so you can move
+                faster without feeling like a full-time coordinator.
+              </p>
+              <ul className={styles.heroPainList}>
+                <li>
+                  <FaShieldAlt /> Always-on reminders so no recruiter goes cold.
+                </li>
+                <li>
+                  <FaPlay /> AI-crafted resumes and outreach in minutes, not hours.
+                </li>
+                <li>
+                  <FaClock /> Live analytics to show which skills and regions respond.
+                </li>
+              </ul>
+              <div className={styles.stripeBadge}>
+                <FaCcStripe />
+                <span>Stripe-secured checkout ready for Pro launch</span>
+              </div>
+              <div className={styles.heroButtons}>
+                <Link href="/register" className={styles.primaryBtn}>
+                  Start for free <FaArrowRight />
+                </Link>
+                <button
+                  className={styles.secondaryBtn}
+                  onClick={handleStartCheckout}
+                  disabled={checkoutLoading}
+                >
+                  {checkoutLoading ? "Preparing Stripe…" : "Reserve Pro plan"}
+                </button>
+              </div>
+              <p className={styles.checkoutNote}>
+                Beta is free today. Stripe checkout simply holds your spot for upcoming Pro workflows.
+              </p>
+              {checkoutError && <p className={styles.checkoutError}>{checkoutError}</p>}
+              <div className={styles.heroStats}>
+                {METRICS.map((metric) => (
+                  <div key={metric.label} className={styles.stat}>
+                    <span className={styles.statNumber}>{metric.value}</span>
+                    <span className={styles.statLabel}>{metric.label}</span>
+                  </div>
+                ))}
+              </div>
             </div>
             <div className={styles.heroVisual}>
               <div className={styles.heroMediaFrame}>
-                <Image
-                  src="https://images.unsplash.com/photo-1521737604893-d14cc237f11d?auto=format&fit=crop&w=1200&q=80"
-                  alt="Candidate collaborating with JobFlow workspace"
-                  fill
-                  priority
-                  className={styles.heroMediaImage}
-                  sizes="(max-width: 768px) 90vw, 420px"
+                <iframe
+                  src="/JobPilot_ Job Search Simplified.mp4" // replace with your HeyGen or YouTube embed URL
+                  title="Career MVP demo video"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                  style={{
+                    width: "100%",
+                    height: "100%",
+                    borderRadius: "20px",
+                    border: "none",
+                  }}
                 />
-                <div className={styles.heroMediaGradient} />
-                <span className={styles.heroMediaBadge}>
-                  <FaPlay />
-                  Live workspace preview
-                </span>
-                <div className={styles.heroDemoStack}>
-                  <div className={styles.heroDemoGlow} />
-                {HERO_DEMO_ITEMS.map((item, index) => (
-                  <div
-                    key={item.title}
-                    className={`${styles.heroDemoCard} ${styles[`heroDemoCard${item.tone}`]}`}
-                    style={{ "--card-index": index } as CSSProperties}
-                  >
-                    <span className={styles.heroDemoEyebrow}>{item.eyebrow}</span>
-                    <strong>{item.title}</strong>
-                    <p>{item.detail}</p>
-                  </div>
-                ))}
-                <div className={styles.heroDemoFooter}>
-                  <FaCompass />
-                  Pipeline snapshot refreshed a moment ago
-                </div>
-                </div>
               </div>
             </div>
           </div>
@@ -348,7 +329,7 @@ const LandingPage = () => {
           <header className={styles.sectionHeader}>
             <h2>Job searching shouldn’t feel like a second job</h2>
             <p>
-              JobFlow replaces scattered docs and guesswork with a focused system that shows you exactly what
+              JobPilot replaces scattered docs and guesswork with a focused system that shows you exactly what
               to do next.
             </p>
           </header>
@@ -365,7 +346,7 @@ const LandingPage = () => {
         <section className={styles.section} id="steps">
           <header className={styles.sectionHeader}>
             <h2>Three steps to calmer applications</h2>
-            <p>Collect opportunities, tailor outreach, and let JobFlow handle the follow-through.</p>
+            <p>Collect opportunities, tailor outreach, and let JobPilot handle the follow-through.</p>
           </header>
           <div className={styles.stepGrid}>
             {STEPS.map(({ title, description, icon: Icon }, index) => (
@@ -383,7 +364,7 @@ const LandingPage = () => {
           <header className={styles.sectionHeader}>
             <h2>Signals that keep you moving</h2>
             <p>
-              JobFlow collects the data you need—no spreadsheets required—and turns it into a daily plan of
+              JobPilot collects the data you need—no spreadsheets required—and turns it into a daily plan of
               action.
             </p>
           </header>
@@ -425,13 +406,13 @@ const LandingPage = () => {
 
         <section className={styles.section} id="comparison">
           <header className={styles.sectionHeader}>
-            <h2>How JobFlow stacks up</h2>
+            <h2>How JobPilot stacks up</h2>
             <p>A quick look at why candidates leave spreadsheets and generic trackers behind.</p>
           </header>
           <div className={styles.comparisonTable}>
             <div className={styles.comparisonHeader}>
               <span className={styles.comparisonFeature}>What you get</span>
-              <span className={styles.comparisonUs}>JobFlow</span>
+              <span className={styles.comparisonUs}>JobPilot</span>
               <span className={styles.comparisonOthers}>Traditional tools</span>
             </div>
             {COMPARISON.map((row) => (
@@ -439,7 +420,7 @@ const LandingPage = () => {
                 <span className={styles.comparisonFeature}>{row.feature}</span>
                 <span className={styles.comparisonUs}>
                   <FaCheckCircle className={styles.checkIcon} />
-                  {row.jobflow}
+                  {row.jobpilot}
                 </span>
                 <span className={styles.comparisonOthers}>{row.traditional}</span>
               </div>
@@ -476,7 +457,7 @@ const LandingPage = () => {
             <div>
               <h2>Give your applications a command centre</h2>
               <p>
-                Join beta candidates who traded spreadsheets for a focused workspace. JobFlow stays
+                Join beta candidates who traded spreadsheets for a focused workspace. JobPilot stays
                 free in beta—Pro features roll out soon.
               </p>
             </div>
@@ -501,7 +482,7 @@ const LandingPage = () => {
           <div className={styles.footerBrand}>
             <div className={styles.footerLogo}>
               <FaRocket />
-              <span>JobFlow</span>
+              <span>JobPilot</span>
             </div>
             <p>
               A calmer way to run your job search. Track opportunities, tailor outreach, and stay proactive.
@@ -537,13 +518,13 @@ const LandingPage = () => {
             </div>
             <div>
               <h4>Resources</h4>
-              <a href="mailto:hello@jobflow.com">Contact support</a>
+              <a href="mailto:hello@jobpilot.com">Contact support</a>
               <a href="#top">Back to top</a>
             </div>
           </div>
         </div>
         <div className={styles.footerBottom}>
-          <span>© {new Date().getFullYear()} JobFlow. All rights reserved.</span>
+          <span>© {new Date().getFullYear()} JobPilot. All rights reserved.</span>
           <div className={styles.footerLegal}>
             <a href="#">Privacy</a>
             <a href="#">Terms</a>

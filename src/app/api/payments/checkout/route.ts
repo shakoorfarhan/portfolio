@@ -5,7 +5,7 @@ export async function POST(req: Request) {
   try {
     if (!stripe || !process.env.STRIPE_PRICE_ID) {
       return NextResponse.json(
-        { error: "Stripe checkout is not enabled yet, but JobFlow remains free during beta." },
+        { error: "Stripe checkout is not enabled yet, but JobPilot remains free during beta." },
         { status: 503 }
       );
     }

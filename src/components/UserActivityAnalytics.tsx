@@ -167,7 +167,7 @@ export default function UserActivityAnalytics() {
             <strong className={`${styles.userAnalyticsMetricValue} ${styles.metricEasy}`}>
               {numberFormatter.format(data?.summary.easy ?? 0)}
             </strong>
-            <span className={styles.userAnalyticsMetricHint}>Applications powered by JobFlow</span>
+            <span className={styles.userAnalyticsMetricHint}>Applications powered by JobPilot</span>
           </div>
           <div className={styles.userAnalyticsMetric}>
             <span className={styles.userAnalyticsMetricLabel}>External clicks</span>

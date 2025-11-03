@@ -289,7 +289,7 @@ export async function POST(req: Request) {
       try {
         await sendEmail(
           updatedUser.email,
-          "Your JobFlow profile is ready",
+          "Your JobPilot profile is ready",
           renderProfileReadyEmail({
             name: updatedUser.name,
             dashboardUrl: appUrlBase ? `${appUrlBase}/dashboard` : undefined,
