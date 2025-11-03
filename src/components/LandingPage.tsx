@@ -257,14 +257,13 @@ const LandingPage = () => {
           <div className={styles.heroContainer}>
             <div className={styles.heroContent}>
               <span className={styles.heroBadge}>Built for the messy job hunt</span>
-              <h1 className={styles.heroTitle}>
-                Leave {""}
-                <span className={styles.gradientText}>{ROTATING_PHRASES[phraseIndex]}</span>
-                {""} in the past.
+              <h1>
+                Leave <span className={styles.gradientText}>{ROTATING_PHRASES[phraseIndex]} </span>
+                in the past.
               </h1>
-              <p className={styles.heroDescription}>
-                JobPilot keeps every lead, follow-up, and tailored resume in one calm workspace so you can move
-                faster without feeling like a full-time coordinator.
+              <p>
+                JobPilot is an AI job tracker and resume generator that helps job seekers track
+                applications, manage follow-ups, and generate tailored resumes in one smart workspace.
               </p>
               <ul className={styles.heroPainList}>
                 <li>
@@ -327,7 +326,7 @@ const LandingPage = () => {
 
         <section className={styles.section} id="pain">
           <header className={styles.sectionHeader}>
-            <h2>Job searching shouldn’t feel like a second job</h2>
+            <h2>Job searching shouldn’t feel like a second job — let AI help you stay organized</h2>
             <p>
               JobPilot replaces scattered docs and guesswork with a focused system that shows you exactly what
               to do next.
@@ -342,7 +341,17 @@ const LandingPage = () => {
             ))}
           </div>
         </section>
-
+        <section className={styles.section} id="why-jobpilot">
+          <header className={styles.sectionHeader}>
+            <h2>Why Job Seekers Choose JobPilot</h2>
+            <p>
+              JobPilot helps job seekers simplify their job hunt with an AI-powered dashboard.
+              Track job applications from LinkedIn, Indeed, or company sites; generate
+              tailored resumes and cover letters; and monitor which skills and regions
+              attract the most responses. It’s everything your job search needs in one place.
+            </p>
+          </header>
+        </section>
         <section className={styles.section} id="steps">
           <header className={styles.sectionHeader}>
             <h2>Three steps to calmer applications</h2>
@@ -451,7 +460,15 @@ const LandingPage = () => {
             })}
           </div>
         </section>
-
+        <section className={styles.section} id="blog">
+          <header className={styles.sectionHeader}>
+            <h2>Learn Smarter Job Search Strategies</h2>
+            <p>
+              Explore guides on AI job tracking, resume optimization, and remote job applications.
+              New articles every month to help job seekers stay ahead.
+            </p>
+          </header>
+        </section>
         <section className={styles.ctaSection}>
           <div className={styles.ctaCard}>
             <div>
