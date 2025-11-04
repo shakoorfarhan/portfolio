@@ -5,6 +5,8 @@ import { FaChrome, FaRocket } from "react-icons/fa";
 import { useEffect, useState } from "react";
 import CookieConsentBanner from "./CookieConsentBanner";
 import styles from "@/styles/Landing.module.css";
+import { trackPageView } from "@/lib/analytics-client";
+
 
 export default function LandingAiNavbar() {
     const [hasScrolled, setHasScrolled] = useState(false);
@@ -15,6 +17,12 @@ export default function LandingAiNavbar() {
         return () => window.removeEventListener("scroll", onScroll);
     }, []);
 
+    useEffect(() => {
+        trackPageView(window.location.pathname || "/ai", {
+            pageType: "ai-landing",
+        });
+    }, []);
+    
     return (
         // <div className={styles.landingPage}>
         <nav className={`${styles.navbar} ${hasScrolled ? styles.navbarScrolled : ""}`}>
