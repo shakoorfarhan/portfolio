@@ -22,12 +22,6 @@ export default function LandingAiNavbar() {
         return () => window.removeEventListener("scroll", onScroll);
     }, []);
 
-    useEffect(() => {
-        trackPageView(window.location.pathname || "/ai", {
-            pageType: "ai-landing",
-        });
-    }, []);
-
     return (
         // <div className={styles.landingPage}>
         <nav className={`${styles.navbar} ${hasScrolled ? styles.navbarScrolled : ""}`}>
