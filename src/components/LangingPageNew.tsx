@@ -82,7 +82,6 @@ export default function ChromeExtensionLanding() {
 
             <section className={styles.section}>
                 <header className={styles.sectionHeader}>
-                    <link rel="canonical" href="https://jobpilot.services/ai" />
                     <h2>Privacy. Transparency. Control.</h2>
                     <p>
                         Unlike traditional automation tools, JobPilot AI never sends requests on your behalf or
@@ -179,8 +178,19 @@ export default function ChromeExtensionLanding() {
             </section>
             <footer style={{ textAlign: "center", marginTop: "2rem", opacity: 0.7 }}>
                 <p>
-                    Learn more about the <Link href="/">JobPilot Web App</Link> or explore our{" "}
-                    <Link href="/ai">AI Chrome Extension</Link>.
+                    Learn more about the {" "}
+                    <Link href="/register" onClick={handleTryWebAppClick}>
+                        JobPilot Web App
+                    </Link>{" "}
+                    or explore our{" "}
+                    <Link
+                        href="https://chrome.google.com/webstore/detail/jobpilot/YOUR_EXTENSION_ID"
+                        target="_blank"
+
+                        onClick={handleAddToChromeClick}
+                    >
+                        AI Chrome Extension
+                    </Link>.
                 </p>
             </footer>
         </main>
