@@ -7,7 +7,7 @@ import {
   FaArrowRight,
   FaCheckCircle,
   FaClock,
-  FaCompass,
+  FaChrome,
   FaPlay,
   FaRocket,
   FaShieldAlt,
@@ -488,6 +488,21 @@ const LandingPage = () => {
                 disabled={checkoutLoading}
               >
                 Join Pro waitlist
+              </button>
+              <button
+                className={styles.secondaryBtn}
+                style={{ display: "flex", alignItems: "center", gap: "0.4rem" }}
+                onClick={() =>
+                  window.open(
+                    "https://chrome.google.com/webstore/detail/jobpilot/YOUR_EXTENSION_ID",
+                    "_blank",
+                    "noopener,noreferrer"
+                  )
+                }
+                type="button"
+              >
+                <FaChrome />
+                Add Chrome Extension
               </button>
             </div>
           </div>
