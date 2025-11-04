@@ -10,7 +10,12 @@ import { trackPageView } from "@/lib/analytics-client";
 
 export default function LandingAiNavbar() {
     const [hasScrolled, setHasScrolled] = useState(false);
-
+    const handleAddToChromeClick = () => {
+        trackPageView("/ai", { pageType: "add_to_chrome_click" });
+    };
+    const handleTryWebAppClick = () => {
+        trackPageView("/ai", { pageType: "try_web_app_click" });
+    };
     useEffect(() => {
         const onScroll = () => setHasScrolled(window.scrollY > 20);
         window.addEventListener("scroll", onScroll);
@@ -22,7 +27,7 @@ export default function LandingAiNavbar() {
             pageType: "ai-landing",
         });
     }, []);
-    
+
     return (
         // <div className={styles.landingPage}>
         <nav className={`${styles.navbar} ${hasScrolled ? styles.navbarScrolled : ""}`}>
@@ -38,11 +43,12 @@ export default function LandingAiNavbar() {
                         target="_blank"
                         rel="noopener noreferrer"
                         className={styles.signupBtn}
+                        onClick={handleAddToChromeClick}
                     >
                         <FaChrome style={{ marginRight: "0.4rem" }} />
                         Add to Chrome
                     </a>
-                    <Link href="/register" className={styles.loginBtn}>
+                    <Link href="/register" className={styles.loginBtn} onClick={handleTryWebAppClick}>
                         Try Web App
                     </Link>
                 </div>
