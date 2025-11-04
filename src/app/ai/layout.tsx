@@ -29,6 +29,7 @@ export const metadata = {
         locale: "en_US",
         type: "website",
     },
+    alternates: { canonical: "https://jobpilot.services/ai" },
     twitter: {
         card: "summary_large_image",
         title: "JobPilot AI Chrome Extension — Privacy-First Job Tracker",
