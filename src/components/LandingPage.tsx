@@ -163,7 +163,17 @@ const LandingPage = () => {
   const [checkoutLoading, setCheckoutLoading] = useState(false);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
   const [activeFaq, setActiveFaq] = useState<number | null>(0);
+  const handleAddToChromeFromMain = () => {
+    // 1. Track the click with context
+    trackPageView("add_to_chrome_click", { pageType: "ml-add_to_chrome_click" });
 
+    // 2. Then open the Chrome Web Store page
+    window.open(
+      "https://chrome.google.com/webstore/detail/jobpilot/YOUR_EXTENSION_ID",
+      "_blank",
+      "noopener,noreferrer"
+    );
+  };
   useEffect(() => {
     const handleScroll = () => setHasScrolled(window.scrollY > 24);
     handleScroll();
@@ -491,13 +501,13 @@ const LandingPage = () => {
               </button>
               <button
                 className={styles.secondaryBtn}
-                style={{ display: "flex", alignItems: "center", gap: "0.4rem" }}
-                onClick={() =>
-                  window.open(
-                    "https://chrome.google.com/webstore/detail/jobpilot/YOUR_EXTENSION_ID",
-                    "_blank",
-                    "noopener,noreferrer"
-                  )
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "0.4rem",
+                  cursor: "pointer",
+                }}
+                onClick={handleAddToChromeFromMain
                 }
                 type="button"
               >
