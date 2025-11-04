@@ -125,7 +125,52 @@ export default function ChromeExtensionLanding() {
                     </div>
                 </div>
             </section>
+            <section className={styles.section} id="comparison">
+                <header className={styles.sectionHeader}>
+                    <h2>How JobPilot AI Stands Apart</h2>
+                    <p>
+                        Other extensions track what you click — we help you understand what matters.
+                        Here’s how we compare:
+                    </p>
+                </header>
+                <div className={styles.comparisonTable}>
+                    <div className={styles.comparisonHeader}>
+                        <span className={styles.comparisonFeature}>Feature</span>
+                        <span className={styles.comparisonUs}>JobPilot AI Tracker</span>
+                        <span className={styles.comparisonOthers}>Traditional Trackers</span>
+                    </div>
 
+                    <div className={styles.comparisonRow}>
+                        <span className={styles.comparisonFeature}>Tracking Method</span>
+                        <span className={styles.comparisonUs}>Client-side (100% local)</span>
+                        <span className={styles.comparisonOthers}>Cloud logging / scraping</span>
+                    </div>
+
+                    <div className={styles.comparisonRow}>
+                        <span className={styles.comparisonFeature}>Data Privacy</span>
+                        <span className={styles.comparisonUs}>No data leaves your browser</span>
+                        <span className={styles.comparisonOthers}>Sends data to remote servers</span>
+                    </div>
+
+                    <div className={styles.comparisonRow}>
+                        <span className={styles.comparisonFeature}>AI Assistance</span>
+                        <span className={styles.comparisonUs}>Smart job categorization & follow-up reminders</span>
+                        <span className={styles.comparisonOthers}>None — manual only</span>
+                    </div>
+
+                    <div className={styles.comparisonRow}>
+                        <span className={styles.comparisonFeature}>Setup</span>
+                        <span className={styles.comparisonUs}>1-click Chrome add-on</span>
+                        <span className={styles.comparisonOthers}>Multiple integrations</span>
+                    </div>
+
+                    <div className={styles.comparisonRow}>
+                        <span className={styles.comparisonFeature}>Cost</span>
+                        <span className={styles.comparisonUs}>Free during Beta</span>
+                        <span className={styles.comparisonOthers}>$9–$29 / month</span>
+                    </div>
+                </div>
+            </section>
             <section className={styles.ctaSection}>
                 <div className={styles.ctaCard}>
                     <div>
