@@ -153,13 +153,20 @@ const UnifiedApplicationTracker = ({
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ key: resumeKey }),
         });
-        const data = await res.json();
-        if (!cancelled && data.text) {
-          setResumeTextValue(data.text);
+        if (!res.ok) {
+          console.warn("RESUME_TEXT_FETCH_NON_200", res.status);
+          if (!cancelled) setResumeTextValue(null);
+          return;
+        }
+        const data = await res.json().catch(() => null);
+        const text = typeof data?.text === "string" ? data.text : null;
+        if (!cancelled && text) {
+          setResumeTextValue(text);
         }
       } catch (err) {
         if (!cancelled) {
           console.error("Failed to extract resume text:", err);
+          setResumeTextValue(null);
         }
       }
     };

@@ -10,6 +10,7 @@ import RecommendationsSection from "./RecommendationsSection";
 import BlogSection from "./BlogSection";
 import ContactSection from "./ContactSection";
 import ConnectLinksFooter from "./ConnectLinksFooter";
+import PortfolioPreviewNavbar from "./PortfolioPreviewNavbar";
 
 interface Project {
   id: string;
@@ -170,6 +171,7 @@ export default function PortfolioPreview() {
   if (loading) {
     return (
       <main className={styles.previewPage}>
+        <PortfolioPreviewNavbar />
         <div className={styles.previewHero}>
           <div className={styles.previewSkeletonAvatar}></div>
           <div className={styles.previewSkeletonLine}></div>
@@ -182,6 +184,7 @@ export default function PortfolioPreview() {
   if (error || !data?.user) {
     return (
       <main className={styles.previewPage}>
+        <PortfolioPreviewNavbar />
         <div className={styles.previewHero}>
           <p className={styles.previewError}>
             {error ?? "Portfolio data is not available yet."}
@@ -199,6 +202,7 @@ export default function PortfolioPreview() {
 
   return (
     <main className={styles.previewPage}>
+      <PortfolioPreviewNavbar />
       <div className={styles.previewNav}>
         <Link href="/dashboard" className={styles.previewBackButton}>
           ← Back to dashboard

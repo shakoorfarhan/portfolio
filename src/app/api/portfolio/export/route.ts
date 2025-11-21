@@ -372,6 +372,37 @@ function buildHtml(payload: ExportData): string {
         color: #94a3b8;
         font-size: 0.9rem;
       }
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        background: #ffffff;
+        border-bottom: 1px solid #e2e8f0;
+        box-shadow: 0 6px 14px rgba(15, 23, 42, 0.04);
+      }
+      .topbar__inner {
+        max-width: 920px;
+        margin: 0 auto;
+        padding: 12px 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+      }
+      .topbar__brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 700;
+        color: #0f172a;
+      }
+      .topbar__logo {
+        font-size: 20px;
+      }
+      .topbar__meta {
+        font-size: 13px;
+        color: #475569;
+      }
       @media (max-width: 640px) {
         .page {
           padding: 40px 16px 64px;
@@ -386,6 +417,15 @@ function buildHtml(payload: ExportData): string {
     </style>
   </head>
   <body>
+    <header class="topbar">
+      <div class="topbar__inner">
+        <div class="topbar__brand">
+          <span class="topbar__logo">🚀</span>
+          <span>JobPilot Portfolio</span>
+        </div>
+        <div class="topbar__meta">Generated preview</div>
+      </div>
+    </header>
     <main class="page">
       <header class="hero">
         ${avatar}

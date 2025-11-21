@@ -80,15 +80,34 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           }}
         />
       </head>
-      <body
-        style={{
-          fontFamily: "system-ui, -apple-system, Segoe UI, Roboto, sans-serif",
-          background: "linear-gradient(180deg, #f8fafc 0%, #eef2ff 45%, #fdf2ff 100%)",
-          color: "var(--brand-slate)",
-          ...themeVars,
-        }}
-      >
-        <div style={{ maxWidth: "900px", margin: "2rem auto" }}>{children}</div>
+      <body style={{ fontFamily: "system-ui, -apple-system, Segoe UI, Roboto, sans-serif", ...themeVars }}>
+        <style
+          dangerouslySetInnerHTML={{
+            __html: `
+            :root {
+              --color-primary: #2563eb;
+              --color-primary-strong: #1d4ed8;
+              --color-accent: #0ea5e9;
+              --color-surface: #ffffff;
+              --color-surface-alt: #f7f9fb;
+              --color-border: #e2e8f0;
+              --color-border-strong: #cbd5e1;
+              --color-text: #0f172a;
+              --color-text-muted: #475569;
+              --radius-sm: 10px;
+              --radius-md: 12px;
+              --radius-lg: 16px;
+              --shadow-sm: 0 6px 14px rgba(15, 23, 42, 0.04);
+              --shadow-md: 0 12px 26px rgba(15, 23, 42, 0.06);
+              --shadow-lg: 0 16px 34px rgba(15, 23, 42, 0.08);
+            }
+            body { background: var(--color-surface-alt); color: var(--color-text); }
+          `,
+          }}
+        />
+        <div style={{ maxWidth: "900px", margin: "0 auto", padding: "1.5rem 1.25rem" }}>
+          {children}
+        </div>
       </body>
     </html>
   );

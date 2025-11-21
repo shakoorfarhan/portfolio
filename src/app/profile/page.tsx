@@ -1,7 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import AsyncCreatableSelect from "react-select/async-creatable";
 import styles from "../../styles/Auth.module.css";
 import Modal from "./Modal";
@@ -11,7 +10,7 @@ import * as yup from "yup";
 import Skeleton from "@/components/Skeleton";
 import FormErrorSummary from "@/components/FormErrorSummary";
 import LocationAutocomplete from "@/components/LocationAutoComplete";
-import { FaMapMarkerAlt, FaCheckCircle, FaArrowRight } from "react-icons/fa";
+import { FaMapMarkerAlt } from "react-icons/fa";
 import { trackPageView } from "@/lib/analytics-client";
 // import PDFViewer from "@/components/PDFViewer";
 
@@ -691,101 +690,38 @@ export default function ProfileFormPage() {
     "Share a concise overview of your craft, wins, and the kind of opportunities you want next.";
   const profileMetrics = [
     { label: "Skills added", value: skillsList.length },
-   { label: "Projects saved", value: projects.length },
-   { label: "Recommendations", value: recommendations.length },
+    { label: "Projects saved", value: projects.length },
+    { label: "Recommendations", value: recommendations.length },
   ];
   const resumeReady = Boolean(resumeKey || resumeFile);
-
-  const profileHighlights = [
-    resumeReady
-      ? "Resume ready for quick apply workflows"
-      : "Upload a resume to unlock quick apply and AI tailoring",
-    skillsList.length >= 4
-      ? `${skillsList.length} core skill${skillsList.length === 1 ? "" : "s"} spotlighted`
-      : "Add at least 4 skills to power demand analytics",
-    projects.length > 0
-      ? `${projects.length} project${projects.length === 1 ? "" : "s"} showcased on your profile`
-      : "Share a project to highlight recent wins",
-    recommendations.length > 0
-      ? `${recommendations.length} recommendation${recommendations.length === 1 ? "" : "s"} building credibility`
-      : "Collect recommendations to build trust with hiring teams",
-  ]
-    .filter(Boolean)
-    .filter((entry, index, array) => array.indexOf(entry) === index)
-    .slice(0, 3);
+  const headerTitle = form.headline || "Your name";
 
   return (
     <div className={styles.authPage}>
       <div className={styles.profileContainer}>
-        {/* <div className={styles.profileOverview}>
-          <div className={styles.profileOverviewMain}> */}
-            
-            {/* <img
-              src={form.avatarUrl || "/profile.png"}
-              alt="Profile preview"
-              className={styles.profileOverviewAvatar}
-            /> */}
-            {/* <div className={styles.profileOverviewInfo}>
-              <span className={styles.profileOverviewEyebrow}>
-                Profile workspace
+        <header className={styles.profileHeader}>
+          <div className={styles.profileHeaderText}>
+            <p className={styles.profileHeaderEyebrow}>Profile</p>
+            <h1 className={styles.profileHeaderTitle}>{headerTitle}</h1>
+            <div className={styles.profileHeaderChips}>
+              <span className={styles.profileHeaderChip}>
+                <FaMapMarkerAlt />
+                {form.location || "Add your location"}
               </span>
-              <h1 className={styles.profileOverviewTitle}>
-                Craft your JobPilot presence
-              </h1>
-              <p className={styles.profileOverviewSubtitle}>
-                {profileSummary}
-              </p>
-              <div className={styles.profileOverviewMeta}>
-                {form.location && (
-                  <span className={styles.profileOverviewLocation}>
-                    <FaMapMarkerAlt /> {form.location}
-                  </span>
-                )}
-                <span className={styles.profileOverviewBadge}>
-                  {resumeReady ? "Resume attached" : "Add your resume"}
-                </span>
-              </div>
-            </div> */}
-        {/* </div>  */}
-{/* 
-        <div className={styles.profileOverviewStats}>
-          {profileMetrics.map((metric) => (
-            <div key={metric.label} className={styles.profileOverviewStat}>
-              <span className={styles.profileOverviewStatValue}>
-                {metric.value}
-              </span>
-              <span className={styles.profileOverviewStatLabel}>
-                {metric.label}
+              <span className={styles.profileHeaderChip}>
+                {resumeReady ? "Resume attached" : "Add a PDF resume"}
               </span>
             </div>
-          ))}
-        </div> */}
-      {/* </div> */}
-
-      {/* {profileHighlights.length > 0 && (
-        <div className={styles.profileHighlightsRow}>
-          <div className={`${styles.dashboardHighlightCard} ${styles.profileHighlightCard}`}>
-            <div className={styles.dashboardHighlightHeader}>
-              <span className={styles.dashboardHighlightBadge}>Profile momentum</span>
-              <h2>Keep your story interview-ready</h2>
-            </div>
-            <ul className={styles.dashboardHighlightList}>
-              {profileHighlights.map((entry, index) => (
-                <li key={`profile-highlight-${index}`}>
-                  <span className={styles.dashboardHighlightIcon}>
-                    <FaCheckCircle />
-                  </span>
-                  <span>{entry}</span>
-                </li>
-              ))}
-            </ul>
-            <Link href="/dashboard" className={styles.dashboardHighlightLink}>
-              View dashboard insights
-              <FaArrowRight />
-            </Link>
           </div>
-        </div>
-      )} */}
+          <div className={styles.profileHeaderStats}>
+            {profileMetrics.map((metric) => (
+              <div key={metric.label} className={styles.profileHeaderStat}>
+                <span className={styles.profileHeaderStatValue}>{metric.value}</span>
+                <span className={styles.profileHeaderStatLabel}>{metric.label}</span>
+              </div>
+            ))}
+          </div>
+        </header>
 
       <form onSubmit={handleSubmit} className={styles.profileForm}>
           <FormErrorSummary
