@@ -231,7 +231,7 @@ export function renderJobDigestEmail(options: {
         formattedTimestamp
       )}</p>
       <p style="margin:24px 0 0;font-size:15px;line-height:24px;color:#4b5563;">Keep an eye out — we’ll ping you whenever we spot more roles that fit.</p>
-      <p style="margin:16px 0 0;font-size:15px;line-height:24px;color:#4b5563;">– The JobFlow crew</p>
+      <p style="margin:16px 0 0;font-size:15px;line-height:24px;color:#4b5563;">– The JobPilot crew</p>
     </div>
   `;
 
@@ -270,7 +270,7 @@ export function renderWelcomeEmail(options: { name?: OptionalString; dashboardUr
         </tr>
       </table>
       <p style="margin:0 0 12px;font-size:15px;line-height:24px;color:#4b5563;">Keep your profile, resumes, and notes updated—the AI drafts and reminders build from there.</p>
-      <p style="margin:24px 0 0;font-size:15px;line-height:24px;color:#4b5563;">We’re excited to build with you,<br />– The JobFlow crew</p>
+      <p style="margin:24px 0 0;font-size:15px;line-height:24px;color:#4b5563;">We’re excited to build with you,<br />– The JobPilot crew</p>
     </div>
   `;
 
@@ -298,7 +298,7 @@ export function renderProfileReadyEmail(options: { name?: OptionalString; dashbo
       <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 24px;">
         <tr>
           <td align="center" bgcolor="#4f46e5" style="border-radius:999px;">
-            <a href="${link}" style="display:inline-block;padding:14px 32px;font-size:16px;font-weight:600;color:#ffffff;text-decoration:none;">Jump back into JobFlow</a>
+            <a href="${link}" style="display:inline-block;padding:14px 32px;font-size:16px;font-weight:600;color:#ffffff;text-decoration:none;">Jump back into JobPilot</a>
           </td>
         </tr>
       </table>

@@ -93,11 +93,11 @@ export default function ForgotPasswordPage() {
           <div className={`${styles.authHeader} ${styles.authHeaderLeft}`}>
             <div className={styles.authLogo}>
               <FaRocket className={styles.authLogoIcon} />
-              JobFlow
+              JobPilot
             </div>
             <h1 className={styles.authTitle}>Forgot your password?</h1>
             <p className={styles.authSubtitle}>
-              Enter the email you use with JobFlow and we&apos;ll send a secure reset link.
+              Enter the email you use with JobPilot and we&apos;ll send a secure reset link.
             </p>
           </div>
 

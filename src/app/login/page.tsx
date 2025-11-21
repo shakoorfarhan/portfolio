@@ -180,7 +180,7 @@ export default function LoginPage() {
               ))}
             </div>
             <p className={styles.authShowcaseCaption}>
-              Beta candidates use JobFlow to sign in, see what’s next, and move their search forward without chaos.
+              Beta candidates use JobPilot to sign in, see what’s next, and move their search forward without chaos.
             </p>
           </div>
         </aside>
@@ -189,7 +189,7 @@ export default function LoginPage() {
           <div className={`${styles.authHeader} ${styles.authHeaderLeft}`}>
             <div className={styles.authLogo}>
               <FaRocket className={styles.authLogoIcon} />
-              JobFlow
+              JobPilot
             </div>
             <h1 className={styles.authTitle}>Welcome back</h1>
             <p className={styles.authSubtitle}>
