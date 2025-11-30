@@ -1253,9 +1253,9 @@
   top: 0;
   z-index: 10;
   background: linear-gradient(180deg, #f8fafc 0%, rgba(248, 250, 252, 0.86) 100%);
-  padding: 0.75rem 0;
-  margin: 0 0 1rem;
-  border-bottom: 1px solid rgba(226, 232, 240, 0.8);
+  padding: 0.6rem 0;
+  margin: 0 0 0.75rem;
+  border-bottom: 1px solid rgba(226, 232, 240, 0.9);
 }
 
 .previewNavInner {
@@ -1265,16 +1265,18 @@
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 0.5rem 0.75rem;
+  padding: 0.4rem 0.75rem;
 }
 
 .previewNavBrand {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.4rem;
   color: #2563eb;
   font-weight: 700;
   text-decoration: none;
+  font-size: 1rem;
+  line-height: 1;
 }
 
 .previewNavActions {
@@ -1302,6 +1304,24 @@
   border-color: #cbd5e1;
   transform: translateY(-1px);
   box-shadow: 0 10px 18px rgba(15, 23, 42, 0.06);
+}
+
+.previewNavBrand svg {
+  font-size: 1.15rem;
+}
+
+@media (max-width: 840px) {
+  .previewNavInner {
+    padding: 0.35rem 0.5rem;
+  }
+
+  .previewNavActions {
+    gap: 0.5rem;
+  }
+
+  .previewNavLink {
+    padding: 0.5rem 0.75rem;
+  }
 }
 
 .previewNav {

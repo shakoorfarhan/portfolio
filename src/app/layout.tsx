@@ -105,7 +105,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           `,
           }}
         />
-        <div style={{ maxWidth: "900px", margin: "0 auto", padding: "1.5rem 1.25rem" }}>
+        <div
+          style={{
+            maxWidth: "900px",
+            width: "100%",
+            margin: "0 auto",
+            padding: "1.5rem 1.25rem",
+            boxSizing: "border-box",
+          }}
+        >
           {children}
         </div>
       </body>
