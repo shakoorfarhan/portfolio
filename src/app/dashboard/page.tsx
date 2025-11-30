@@ -2,7 +2,7 @@
 import { redirect } from "next/navigation";
 import { deleteSession } from "@/lib/session";
 import { fetchSessionUser } from "@/lib/authz";
-import UserDashboard from "@/components/UserDashboard";
+import ModernDashboard from "@/components/ModernDashboard";
 
 export default async function DashboardPage() {
   const snapshot = await fetchSessionUser();
@@ -11,5 +11,5 @@ export default async function DashboardPage() {
     await deleteSession();
     redirect("/login?status=inactive");
   }
-  return <UserDashboard />;
+  return <ModernDashboard />;
 }

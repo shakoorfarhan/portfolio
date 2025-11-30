@@ -1,0 +1,559 @@
+/* Modern Dashboard Design System - LinkedIn/ClickUp Style */
+
+/* CSS Variables are defined in src/app/layout.tsx :root */
+
+/* Sidebar Styles */
+.sidebar {
+  position: fixed;
+  left: 0;
+  top: 0;
+  height: 100vh;
+  width: var(--sidebar-width);
+  background: var(--dashboard-surface);
+  border-right: 1px solid var(--dashboard-border);
+  display: flex;
+  flex-direction: column;
+  z-index: 1000;
+  transition: transform 0.3s ease;
+  box-shadow: var(--dashboard-shadow);
+}
+
+.sidebarHeader {
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--dashboard-border);
+  min-height: var(--header-height);
+  display: flex;
+  align-items: center;
+}
+
+.sidebarLogo {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 1.25rem;
+  color: var(--dashboard-primary);
+}
+
+.logoIcon {
+  font-size: 1.5rem;
+}
+
+.logoText {
+  font-weight: 700;
+}
+
+.sidebarNav {
+  flex: 1;
+  padding: 0.5rem;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.navItem {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  margin-bottom: 0.25rem;
+  border: none;
+  background: transparent;
+  color: var(--dashboard-text-secondary);
+  font-size: 0.95rem;
+  font-weight: 500;
+  cursor: pointer;
+  border-radius: 8px;
+  transition: all 0.2s ease;
+  text-align: left;
+  position: relative;
+}
+
+.navItem:hover {
+  background: rgba(0, 0, 0, 0.04);
+  color: var(--dashboard-text);
+}
+
+.navItemActive {
+  background: rgba(10, 102, 194, 0.1);
+  color: var(--dashboard-primary);
+  font-weight: 600;
+}
+
+.navItemActive::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 60%;
+  background: var(--dashboard-primary);
+  border-radius: 0 2px 2px 0;
+}
+
+.navIcon {
+  font-size: 1.25rem;
+  flex-shrink: 0;
+}
+
+.navLabel {
+  flex: 1;
+}
+
+.navBadge {
+  background: var(--dashboard-primary);
+  color: white;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.125rem 0.5rem;
+  border-radius: 12px;
+  min-width: 20px;
+  text-align: center;
+}
+
+.sidebarFooter {
+  padding: 0.5rem;
+  border-top: 1px solid var(--dashboard-border);
+}
+
+/* Mobile Styles */
+.mobileMenuToggle {
+  display: none;
+  position: fixed;
+  top: 1rem;
+  left: 1rem;
+  z-index: 1001;
+  background: var(--dashboard-surface);
+  border: 1px solid var(--dashboard-border);
+  border-radius: 8px;
+  padding: 0.75rem;
+  cursor: pointer;
+  box-shadow: var(--dashboard-shadow);
+  color: var(--dashboard-text);
+}
+
+.sidebarOverlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 999;
+}
+
+@media (max-width: 768px) {
+  .sidebar {
+    transform: translateX(-100%);
+  }
+
+  .sidebarOpen {
+    transform: translateX(0);
+  }
+
+  .mobileMenuToggle {
+    display: block;
+  }
+
+  .sidebarOverlay {
+    display: block;
+  }
+
+  .sidebar {
+    width: 280px;
+  }
+}
+
+/* Main Content Area */
+.dashboardLayout {
+  display: flex;
+  min-height: 100vh;
+  background: var(--dashboard-bg);
+}
+
+.dashboardMain {
+  flex: 1;
+  margin-left: var(--sidebar-width);
+  min-height: 100vh;
+}
+
+.dashboardContent {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+}
+
+/* Header */
+.dashboardHeader {
+  background: var(--dashboard-surface);
+  border-bottom: 1px solid var(--dashboard-border);
+  padding: 1rem 2rem;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.headerContent {
+  max-width: 1128px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.headerTitle {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--dashboard-text);
+  margin: 0;
+}
+
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+/* Cards */
+.card {
+  background: var(--dashboard-surface);
+  border: 1px solid var(--dashboard-border);
+  border-radius: 12px;
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+  box-shadow: var(--dashboard-shadow);
+  transition: box-shadow 0.2s ease;
+}
+
+.card:hover {
+  box-shadow: var(--dashboard-shadow-hover);
+}
+
+.cardHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--dashboard-border);
+}
+
+.cardTitle {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--dashboard-text);
+  margin: 0;
+}
+
+.cardSubtitle {
+  font-size: 0.875rem;
+  color: var(--dashboard-text-secondary);
+  margin: 0.25rem 0 0 0;
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.625rem 1.25rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  border: none;
+  border-radius: 24px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-decoration: none;
+}
+
+.btnPrimary {
+  background: var(--dashboard-primary);
+  color: white;
+}
+
+.btnPrimary:hover {
+  background: var(--dashboard-primary-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(10, 102, 194, 0.3);
+}
+
+.btnSecondary {
+  background: transparent;
+  color: var(--dashboard-primary);
+  border: 1px solid var(--dashboard-primary);
+}
+
+.btnSecondary:hover {
+  background: rgba(10, 102, 194, 0.05);
+}
+
+.btnIcon {
+  padding: 0.5rem;
+  background: transparent;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  color: var(--dashboard-text-secondary);
+  transition: all 0.2s ease;
+}
+
+.btnIcon:hover {
+  background: rgba(0, 0, 0, 0.05);
+  color: var(--dashboard-text);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .dashboardMain {
+    margin-left: 0;
+  }
+
+  .dashboardContent {
+    padding: 1rem;
+  }
+
+  .headerContent {
+    padding: 0 1rem;
+  }
+
+  .card {
+    padding: 1rem;
+  }
+
+  .cardHeader {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .dashboardContent {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .dashboardContent {
+    padding: 0.75rem;
+  }
+
+  .card {
+    padding: 0.75rem;
+    margin-bottom: 1rem;
+  }
+
+  .cardTitle {
+    font-size: 1.1rem;
+  }
+
+  .cardHeader {
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+}
+
+/* Override old profile styles when in dashboard layout */
+.dashboardLayout .profileContainer {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+  overflow-x: hidden !important;
+}
+
+.dashboardLayout .profileHeader {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+.dashboardLayout .formSection {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+.dashboardLayout input,
+.dashboardLayout textarea {
+  background: var(--dashboard-surface) !important;
+  border: 1px solid var(--dashboard-border) !important;
+  color: var(--dashboard-text) !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+.dashboardLayout input:focus,
+.dashboardLayout textarea:focus {
+  border-color: var(--dashboard-primary) !important;
+  box-shadow: 0 0 0 3px rgba(10, 102, 194, 0.1) !important;
+}
+
+/* Prevent any container overflow */
+.dashboardLayout .card,
+.dashboardLayout .card > *,
+.dashboardLayout form,
+.dashboardLayout form > *,
+.dashboardLayout input,
+.dashboardLayout textarea,
+.dashboardLayout select {
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+  overflow-x: hidden !important;
+}
+
+/* Ensure grid containers don't overflow */
+.dashboardLayout [style*="grid"] {
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+  overflow-x: hidden !important;
+}
+
+/* React Select container */
+.dashboardLayout [class*="react-select"] {
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+.dashboardLayout [class*="react-select"] > div {
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+/* Form Inputs */
+.formInput {
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid var(--dashboard-border);
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-family: inherit;
+  background: var(--dashboard-surface);
+  color: var(--dashboard-text);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  box-sizing: border-box;
+}
+
+.formInput:focus {
+  outline: none;
+  border-color: var(--dashboard-primary);
+  box-shadow: 0 0 0 3px rgba(10, 102, 194, 0.1);
+}
+
+.formInput::placeholder {
+  color: var(--dashboard-text-muted);
+}
+
+textarea.formInput {
+  resize: vertical;
+  min-height: 100px;
+}
+
+/* Override old form styles in dashboard */
+.dashboardLayout input,
+.dashboardLayout textarea,
+.dashboardLayout .formInput,
+.dashboardLayout .formTextarea {
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+  padding: 0.75rem !important;
+  border: 1px solid var(--dashboard-border) !important;
+  border-radius: 8px !important;
+  font-size: 0.95rem !important;
+  font-family: inherit !important;
+  background: var(--dashboard-surface) !important;
+  color: var(--dashboard-text) !important;
+}
+
+.dashboardLayout input:focus,
+.dashboardLayout textarea:focus,
+.dashboardLayout .formInput:focus,
+.dashboardLayout .formTextarea:focus {
+  outline: none !important;
+  border-color: var(--dashboard-primary) !important;
+  box-shadow: 0 0 0 3px rgba(10, 102, 194, 0.1) !important;
+}
+
+.dashboardLayout .formGrid {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)) !important;
+  gap: 1rem !important;
+  width: 100% !important;
+}
+
+.dashboardLayout .formSection > div {
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+/* Ensure all form containers don't overflow */
+.dashboardLayout form {
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+  overflow-x: hidden !important;
+}
+
+.dashboardLayout .card > div {
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+/* React Select styling in dashboard */
+.dashboardLayout [class*="react-select"] {
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+/* Utility Classes */
+.textPrimary {
+  color: var(--dashboard-primary);
+}
+
+.textSecondary {
+  color: var(--dashboard-text-secondary);
+}
+
+.textMuted {
+  color: var(--dashboard-text-muted);
+}
+
+.mt1 { margin-top: 0.5rem; }
+.mt2 { margin-top: 1rem; }
+.mt3 { margin-top: 1.5rem; }
+.mb1 { margin-bottom: 0.5rem; }
+.mb2 { margin-bottom: 1rem; }
+.mb3 { margin-bottom: 1.5rem; }
+
+.flex {
+  display: flex;
+}
+
+.flexBetween {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.gap1 { gap: 0.5rem; }
+.gap2 { gap: 1rem; }
+.gap3 { gap: 1.5rem; }
+

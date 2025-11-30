@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import styles from "../styles/Portfolio.module.css";
+import dashboardStyles from "../styles/Dashboard.module.css";
 import SkillsSection from "./SkillsSection";
 import ResumeSection from "./ResumeSection";
 import ProjectsSection from "./ProjectsSection";
@@ -10,7 +11,7 @@ import RecommendationsSection from "./RecommendationsSection";
 import BlogSection from "./BlogSection";
 import ContactSection from "./ContactSection";
 import ConnectLinksFooter from "./ConnectLinksFooter";
-import PortfolioPreviewNavbar from "./PortfolioPreviewNavbar";
+import Sidebar from "./Sidebar";
 
 interface Project {
   id: string;
@@ -170,27 +171,37 @@ export default function PortfolioPreview() {
 
   if (loading) {
     return (
-      <main className={styles.previewPage}>
-        <PortfolioPreviewNavbar />
-        <div className={styles.previewHero}>
-          <div className={styles.previewSkeletonAvatar}></div>
-          <div className={styles.previewSkeletonLine}></div>
-          <div className={styles.previewSkeletonLine}></div>
-        </div>
-      </main>
+      <div className={dashboardStyles.dashboardLayout}>
+        <Sidebar />
+        <main className={dashboardStyles.dashboardMain}>
+          <div className={dashboardStyles.dashboardContent}>
+            <div className={dashboardStyles.card}>
+              <div style={{ textAlign: "center", padding: "3rem" }}>
+                <div style={{ fontSize: "1.5rem", marginBottom: "1rem" }}>Loading portfolio...</div>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
     );
   }
 
   if (error || !data?.user) {
     return (
-      <main className={styles.previewPage}>
-        <PortfolioPreviewNavbar />
-        <div className={styles.previewHero}>
-          <p className={styles.previewError}>
-            {error ?? "Portfolio data is not available yet."}
-          </p>
-        </div>
-      </main>
+      <div className={dashboardStyles.dashboardLayout}>
+        <Sidebar />
+        <main className={dashboardStyles.dashboardMain}>
+          <div className={dashboardStyles.dashboardContent}>
+            <div className={dashboardStyles.card}>
+              <div style={{ textAlign: "center", padding: "3rem" }}>
+                <p className={styles.previewError}>
+                  {error ?? "Portfolio data is not available yet."}
+                </p>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
     );
   }
 
@@ -201,14 +212,19 @@ export default function PortfolioPreview() {
     (data.user.resumes.length > 0 ? data.user.resumes[0].s3Key : null);
 
   return (
-    <main className={styles.previewPage}>
-      <PortfolioPreviewNavbar />
-      <div className={styles.previewNav}>
-        <Link href="/dashboard" className={styles.previewBackButton}>
-          ← Back to dashboard
-        </Link>
-      </div>
-      <header className={styles.previewHero}>
+    <div className={dashboardStyles.dashboardLayout}>
+      <Sidebar />
+      <main className={dashboardStyles.dashboardMain}>
+        <div className={dashboardStyles.dashboardContent}>
+          <div className={dashboardStyles.card} style={{ marginBottom: "2rem" }}>
+            <div className={dashboardStyles.cardHeader}>
+              <div>
+                <h1 className={dashboardStyles.cardTitle}>Portfolio Preview</h1>
+                <p className={dashboardStyles.cardSubtitle}>Your professional portfolio</p>
+              </div>
+            </div>
+          </div>
+          <header className={styles.previewHero} style={{ background: "transparent", padding: "2rem 0" }}>
         <img
           src={profile?.avatarUrl || "/profile.png"}
           alt={`${fullName} avatar`}
@@ -226,115 +242,125 @@ export default function PortfolioPreview() {
         </div>
       </header>
 
-      <div className={styles.previewSectionsWrapper}>
-        <div className={`${styles.previewSectionBlock} ${styles.section}`}>
-          <SkillsSection userSkills={profile?.skills || []} />
-        </div>
+          <div className={styles.previewSectionsWrapper}>
+            <div className={dashboardStyles.card} style={{ marginBottom: "1.5rem" }}>
+              <SkillsSection userSkills={profile?.skills || []} />
+            </div>
 
-        <div className={`${styles.previewSectionBlock} ${styles.section}`}>
-          <ResumeSection resumeKey={resumeKey} />
-        </div>
+            <div className={dashboardStyles.card} style={{ marginBottom: "1.5rem" }}>
+              <ResumeSection resumeKey={resumeKey} />
+            </div>
 
-        <div className={`${styles.previewSectionBlock} ${styles.section}`}>
-          <ProjectsSection userProjects={profile?.projects || []} />
-        </div>
+            <div className={dashboardStyles.card} style={{ marginBottom: "1.5rem" }}>
+              <ProjectsSection userProjects={profile?.projects || []} />
+            </div>
 
-        <div className={`${styles.previewSectionBlock} ${styles.section}`}>
-          <RecommendationsSection
-            userRecommendations={profile?.recommendations || []}
-          />
-        </div>
+            <div className={dashboardStyles.card} style={{ marginBottom: "1.5rem" }}>
+              <RecommendationsSection
+                userRecommendations={profile?.recommendations || []}
+              />
+            </div>
 
-        <div className={`${styles.previewSectionBlock} ${styles.section}`}>
-          <BlogSection userBlogs={profile?.blogs || []} />
-        </div>
+            <div className={dashboardStyles.card} style={{ marginBottom: "1.5rem" }}>
+              <BlogSection userBlogs={profile?.blogs || []} />
+            </div>
 
-        <div className={`${styles.previewSectionBlock} ${styles.section}`}>
-          <ContactSection userProfile={profile} userEmail={data.user.email} />
-        </div>
+            <div className={dashboardStyles.card} style={{ marginBottom: "1.5rem" }}>
+              <ContactSection userProfile={profile} userEmail={data.user.email} />
+            </div>
 
-        <div className={`${styles.previewSectionBlock} ${styles.section}`}>
-          <ConnectLinksFooter
-            linkedinUrl={profile?.linkedinUrl}
-            githubUrl={profile?.githubUrl}
-            portfolioUrl={profile?.portfolioUrl ?? `mailto:${data.user.email}`}
-          />
-        </div>
-      </div>
-
-      <div className={styles.previewExportBar}>
-        <h2>Share your current snapshot</h2>
-        <p>
-          Generate a standalone HTML portfolio that mirrors this view and store
-          it on S3 for easy sharing with employers.
-        </p>
-        <button
-          type="button"
-          onClick={handleExport}
-          disabled={exporting}
-          className={styles.previewExportButton}
-        >
-          {exporting ? "Exporting…" : "Export to shareable HTML"}
-        </button>
-
-        {exportSuccess && (
-          <div className={styles.previewExportMessage}>
-            {(exportSuccess.shareUrl || exportSuccess.sharePath) && (
-              <div className={styles.previewShareRow}>
-                <a
-                  href={
-                    exportSuccess.shareUrl || exportSuccess.sharePath || "#"
-                  }
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Open share link
-                </a>
-                <button
-                  type="button"
-                  onClick={() =>
-                    handleCopyShareLink(
-                      exportSuccess.shareUrl ||
-                        new URL(
-                          exportSuccess.sharePath!,
-                          window.location.origin
-                        ).toString()
-                    )
-                  }
-                  className={styles.previewCopyButton}
-                >
-                  Copy link
-                </button>
-              </div>
-            )}
-            {!exportSuccess.shareUrl &&
-              !exportSuccess.sharePath &&
-              (exportSuccess.signedUrl || exportSuccess.publicUrl) && (
-                <a
-                  href={exportSuccess.signedUrl || exportSuccess.publicUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Open share link
-                </a>
-              )}
-            {exportSuccess.expiresInHours && (
-              <small>
-                Share links remain active for approximately{" "}
-                {exportSuccess.expiresInHours} hours.
-              </small>
-            )}
+            <div className={dashboardStyles.card} style={{ marginBottom: "1.5rem" }}>
+              <ConnectLinksFooter
+                linkedinUrl={profile?.linkedinUrl}
+                githubUrl={profile?.githubUrl}
+                portfolioUrl={profile?.portfolioUrl ?? `mailto:${data.user.email}`}
+              />
+            </div>
           </div>
-        )}
 
-        {exportError && (
-          <p className={styles.previewExportError}>{exportError}</p>
-        )}
+          <div className={dashboardStyles.card}>
+            <div className={dashboardStyles.cardHeader}>
+              <div>
+                <h2 className={dashboardStyles.cardTitle}>Share your portfolio</h2>
+                <p className={dashboardStyles.cardSubtitle}>
+                  Generate a standalone HTML portfolio that mirrors this view and store
+                  it on S3 for easy sharing with employers.
+                </p>
+              </div>
+            </div>
+            <div style={{ padding: "1rem 0" }}>
+              <button
+                type="button"
+                onClick={handleExport}
+                disabled={exporting}
+                className={dashboardStyles.btn + " " + dashboardStyles.btnPrimary}
+              >
+                {exporting ? "Exporting…" : "Export to shareable HTML"}
+              </button>
 
-        {copyMessage && (
-          <p className={styles.previewCopyMessage}>{copyMessage}</p>
-        )}
-      </div>
-    </main>
+              {exportSuccess && (
+                <div style={{ marginTop: "1.5rem", padding: "1rem", background: "#f3f2ef", borderRadius: "8px" }}>
+                  {(exportSuccess.shareUrl || exportSuccess.sharePath) && (
+                    <div style={{ display: "flex", gap: "1rem", alignItems: "center", marginBottom: "1rem" }}>
+                      <a
+                        href={
+                          exportSuccess.shareUrl || exportSuccess.sharePath || "#"
+                        }
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={dashboardStyles.btn + " " + dashboardStyles.btnSecondary}
+                      >
+                        Open share link
+                      </a>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          handleCopyShareLink(
+                            exportSuccess.shareUrl ||
+                              new URL(
+                                exportSuccess.sharePath!,
+                                window.location.origin
+                              ).toString()
+                          )
+                        }
+                        className={dashboardStyles.btn + " " + dashboardStyles.btnSecondary}
+                      >
+                        Copy link
+                      </button>
+                    </div>
+                  )}
+                  {!exportSuccess.shareUrl &&
+                    !exportSuccess.sharePath &&
+                    (exportSuccess.signedUrl || exportSuccess.publicUrl) && (
+                      <a
+                        href={exportSuccess.signedUrl || exportSuccess.publicUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={dashboardStyles.btn + " " + dashboardStyles.btnSecondary}
+                      >
+                        Open share link
+                      </a>
+                    )}
+                  {exportSuccess.expiresInHours && (
+                    <small style={{ display: "block", marginTop: "0.5rem", color: "var(--dashboard-text-muted)" }}>
+                      Share links remain active for approximately{" "}
+                      {exportSuccess.expiresInHours} hours.
+                    </small>
+                  )}
+                </div>
+              )}
+
+              {exportError && (
+                <p style={{ marginTop: "1rem", color: "var(--dashboard-error)" }}>{exportError}</p>
+              )}
+
+              {copyMessage && (
+                <p style={{ marginTop: "1rem", color: "var(--dashboard-accent)" }}>{copyMessage}</p>
+              )}
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
   );
 }

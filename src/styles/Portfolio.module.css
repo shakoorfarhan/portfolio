@@ -70,6 +70,22 @@
   color: #2563eb;
 }
 
+.navLinkActive {
+  color: #2563eb;
+  position: relative;
+}
+
+.navLinkActive::after {
+  content: '';
+  position: absolute;
+  bottom: -0.5rem;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: #2563eb;
+  border-radius: 2px;
+}
+
 /* === Modal Styles === */
 .modalContent h3 {
   margin: 0 0 0.5rem;

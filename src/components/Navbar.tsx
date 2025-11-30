@@ -19,6 +19,7 @@ const Navbar = () => {
   };
 
   const anchorLinks = [
+    { label: "Newsfeed", href: "#newsfeed", isDefault: true },
     { label: "Skills", href: "#skills" },
     { label: "Projects", href: "#projects" },
     { label: "Jobs", href: "#application-tracker" },
@@ -41,8 +42,21 @@ const Navbar = () => {
           JobPilot
         </div>
         <div className={styles.navLinks}>
-          {anchorLinks.map(({ href, label }) => (
-            <a key={href} href={href} className={styles.navLink}>
+          {anchorLinks.map(({ href, label, isDefault }) => (
+            <a 
+              key={href} 
+              href={href} 
+              className={`${styles.navLink} ${isDefault ? styles.navLinkActive : ''}`}
+              onClick={(e) => {
+                if (href === "#newsfeed") {
+                  e.preventDefault();
+                  const element = document.getElementById("newsfeed");
+                  if (element) {
+                    element.scrollIntoView({ behavior: "smooth" });
+                  }
+                }
+              }}
+            >
               {label}
             </a>
           ))}
@@ -85,12 +99,21 @@ const Navbar = () => {
           >
             Preview Portfolio
           </a>
-          {anchorLinks.map(({ href, label }) => (
+          {anchorLinks.map(({ href, label, isDefault }) => (
             <a
               key={href}
               href={href}
-              className={styles.navLink}
-              onClick={() => setIsMenuOpen(false)}
+              className={`${styles.navLink} ${isDefault ? styles.navLinkActive : ''}`}
+              onClick={(e) => {
+                if (href === "#newsfeed") {
+                  e.preventDefault();
+                  const element = document.getElementById("newsfeed");
+                  if (element) {
+                    element.scrollIntoView({ behavior: "smooth" });
+                  }
+                }
+                setIsMenuOpen(false);
+              }}
             >
               {label}
             </a>

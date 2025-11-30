@@ -3,7 +3,9 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import AsyncCreatableSelect from "react-select/async-creatable";
 import styles from "../../styles/Auth.module.css";
+import dashboardStyles from "../../styles/Dashboard.module.css";
 import Modal from "./Modal";
+import Sidebar from "@/components/Sidebar";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
@@ -697,51 +699,109 @@ export default function ProfileFormPage() {
   const headerTitle = form.headline || "Your name";
 
   return (
-    <div className={styles.authPage}>
-      <div className={styles.profileContainer}>
-        <header className={styles.profileHeader}>
-          <div className={styles.profileHeaderText}>
-            <p className={styles.profileHeaderEyebrow}>Profile</p>
-            <h1 className={styles.profileHeaderTitle}>{headerTitle}</h1>
-            <div className={styles.profileHeaderChips}>
-              <span className={styles.profileHeaderChip}>
-                <FaMapMarkerAlt />
-                {form.location || "Add your location"}
-              </span>
-              <span className={styles.profileHeaderChip}>
-                {resumeReady ? "Resume attached" : "Add a PDF resume"}
-              </span>
+    <div className={dashboardStyles.dashboardLayout}>
+      <Sidebar />
+      <main className={dashboardStyles.dashboardMain}>
+        <div className={dashboardStyles.dashboardContent}>
+          <div className={dashboardStyles.card} style={{ marginBottom: "2rem" }}>
+            <div className={dashboardStyles.cardHeader}>
+              <div>
+                <h1 className={dashboardStyles.cardTitle}>Edit Profile</h1>
+                <p className={dashboardStyles.cardSubtitle}>Update your professional information</p>
+              </div>
             </div>
           </div>
-          <div className={styles.profileHeaderStats}>
-            {profileMetrics.map((metric) => (
-              <div key={metric.label} className={styles.profileHeaderStat}>
-                <span className={styles.profileHeaderStatValue}>{metric.value}</span>
-                <span className={styles.profileHeaderStatLabel}>{metric.label}</span>
+
+          {/* Profile Header Card */}
+          <div className={dashboardStyles.card} style={{ marginBottom: "2rem" }}>
+            <div className={dashboardStyles.cardHeader}>
+              <div style={{ flex: 1 }}>
+                <h1 className={dashboardStyles.cardTitle}>{headerTitle}</h1>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem", marginTop: "0.75rem" }}>
+                  <span style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "0.4rem",
+                    padding: "0.45rem 0.75rem",
+                    borderRadius: "16px",
+                    border: "1px solid var(--dashboard-border)",
+                    background: "var(--dashboard-bg)",
+                    color: "var(--dashboard-text-secondary)",
+                    fontSize: "0.85rem",
+                  }}>
+                    <FaMapMarkerAlt />
+                    {form.location || "Add your location"}
+                  </span>
+                  <span style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "0.4rem",
+                    padding: "0.45rem 0.75rem",
+                    borderRadius: "16px",
+                    border: "1px solid var(--dashboard-border)",
+                    background: resumeReady ? "rgba(5, 118, 66, 0.1)" : "var(--dashboard-bg)",
+                    color: resumeReady ? "var(--dashboard-accent)" : "var(--dashboard-text-secondary)",
+                    fontSize: "0.85rem",
+                  }}>
+                    {resumeReady ? "✓ Resume attached" : "Add a PDF resume"}
+                  </span>
+                </div>
               </div>
-            ))}
+              <div style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fit, minmax(100px, 1fr))",
+                gap: "0.75rem",
+                minWidth: "200px",
+              }}>
+                {profileMetrics.map((metric) => (
+                  <div key={metric.label} style={{
+                    textAlign: "center",
+                    padding: "0.75rem",
+                    border: "1px solid var(--dashboard-border)",
+                    borderRadius: "8px",
+                    background: "var(--dashboard-bg)",
+                  }}>
+                    <div style={{
+                      fontWeight: "700",
+                      fontSize: "1.2rem",
+                      color: "var(--dashboard-text)",
+                      marginBottom: "0.25rem",
+                    }}>{metric.value}</div>
+                    <div style={{
+                      fontSize: "0.75rem",
+                      color: "var(--dashboard-text-secondary)",
+                    }}>{metric.label}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
-        </header>
 
-      <form onSubmit={handleSubmit} className={styles.profileForm}>
-          <FormErrorSummary
-            message={submitErrorMessage}
-            errors={submitErrorItems}
-          />
+          <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}>
+            <FormErrorSummary
+              message={submitErrorMessage}
+              errors={submitErrorItems}
+            />
           {/* Basic Info */}
-          <div className={styles.formSection}>
-            <h3>Basic Information</h3>
-            <div className={styles.formGrid}>
-              <input
-                {...register("avatarUrl")}
-                name="avatarUrl"
-                placeholder="Profile Photo URL"
-                value={form.avatarUrl}
-                onChange={handleChange}
-                className={styles.formInput}
-              />
+          <div className={dashboardStyles.card}>
+            <div className={dashboardStyles.cardHeader}>
+              <h3 className={dashboardStyles.cardTitle}>Basic Information</h3>
+            </div>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(250px, 1fr))", gap: "1rem", width: "100%", boxSizing: "border-box" }}>
+              <div style={{ width: "100%", boxSizing: "border-box" }}>
+                <input
+                  {...register("avatarUrl")}
+                  name="avatarUrl"
+                  placeholder="Profile Photo URL"
+                  value={form.avatarUrl}
+                  onChange={handleChange}
+                  className={styles.formInput}
+                  style={{ width: "100%", boxSizing: "border-box" }}
+                />
+                {fieldError("avatarUrl")}
+              </div>
 
-              <div>
+              <div style={{ width: "100%", boxSizing: "border-box" }}>
                 <input
                   {...register("headline")}
                   name="headline"
@@ -749,19 +809,25 @@ export default function ProfileFormPage() {
                   value={form.headline}
                   onChange={handleChange}
                   className={styles.formInput}
+                  required
+                  style={{ width: "100%", boxSizing: "border-box" }}
                 />
                 {fieldError("headline")}
               </div>
 
-              <textarea
-                {...register("summary")}
-                name="summary"
-                placeholder="Professional Summary"
-                value={form.summary}
-                onChange={handleChange}
-                className={styles.formTextarea}
-                rows={4}
-              />
+              <div style={{ width: "100%", boxSizing: "border-box", gridColumn: "1 / -1" }}>
+                <textarea
+                  {...register("summary")}
+                  name="summary"
+                  placeholder="Professional Summary"
+                  value={form.summary}
+                  onChange={handleChange}
+                  className={styles.formTextarea}
+                  rows={4}
+                  style={{ width: "100%", boxSizing: "border-box" }}
+                />
+                {fieldError("summary")}
+              </div>
 
               {/* <input
                 {...register("location")}
@@ -771,37 +837,46 @@ export default function ProfileFormPage() {
                 onChange={handleChange}
                 className={styles.formInput}
               /> */}
-              <LocationAutocomplete
-                value={form.location}
-                onChange={(v) => {
-                  setForm((prev) => ({ ...prev, location: v }));
-                  setValue("location", v, { shouldValidate: true });
-                }}
-                className={styles.formInput}
-                placeholder="Location"
-              />
+              <div style={{ width: "100%", boxSizing: "border-box" }}>
+                <LocationAutocomplete
+                  value={form.location}
+                  onChange={(v) => {
+                    setForm((prev) => ({ ...prev, location: v }));
+                    setValue("location", v, { shouldValidate: true });
+                  }}
+                  className={styles.formInput}
+                  placeholder="Location"
+                />
+                {fieldError("location")}
+              </div>
             </div>
           </div>
 
           {/* Skills */}
-          <div className={styles.formSection}>
-            <h3>Skills</h3>
-            <SkillsInput
-              value={form.skills.split(",").map((s) => s.trim()).filter(Boolean)}
-              onChange={(newSkills) => {
-                const csv = newSkills.join(", ");
-                setForm((prev) => ({ ...prev, skills: csv }));
-                setValue("skills", csv, { shouldValidate: true });
-              }}
-            />
-            {fieldError("skills")}
+          <div className={dashboardStyles.card}>
+            <div className={dashboardStyles.cardHeader}>
+              <h3 className={dashboardStyles.cardTitle}>Skills</h3>
+            </div>
+            <div style={{ width: "100%", boxSizing: "border-box" }}>
+              <SkillsInput
+                value={form.skills.split(",").map((s) => s.trim()).filter(Boolean)}
+                onChange={(newSkills) => {
+                  const csv = newSkills.join(", ");
+                  setForm((prev) => ({ ...prev, skills: csv }));
+                  setValue("skills", csv, { shouldValidate: true });
+                }}
+              />
+              {fieldError("skills")}
+            </div>
           </div>
 
           {/* Contact Info */}
-          <div className={styles.formSection}>
-            <h3>Contact Information</h3>
-            <div className={styles.formGrid}>
-              <div>
+          <div className={dashboardStyles.card}>
+            <div className={dashboardStyles.cardHeader}>
+              <h3 className={dashboardStyles.cardTitle}>Contact Information</h3>
+            </div>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(250px, 1fr))", gap: "1rem", width: "100%", boxSizing: "border-box" }}>
+              <div style={{ width: "100%", boxSizing: "border-box" }}>
                 <input
                   {...register("email")}
                   name="email"
@@ -810,12 +885,13 @@ export default function ProfileFormPage() {
                   onChange={handleChange}
                   className={styles.formInput}
                   type="email"
+                  style={{ width: "100%", boxSizing: "border-box" }}
                 />
                 {fieldError("email")}
               </div>
 
               {/* Frontend-only phone field */}
-              <div>
+              <div style={{ width: "100%", boxSizing: "border-box" }}>
                 <input
                   {...register("phone")}
                   name="phone"
@@ -824,11 +900,12 @@ export default function ProfileFormPage() {
                   onChange={handleChange}
                   className={styles.formInput}
                   type="tel"
+                  style={{ width: "100%", boxSizing: "border-box" }}
                 />
                 {fieldError("phone")}
               </div>
 
-              <div>
+              <div style={{ width: "100%", boxSizing: "border-box" }}>
                 <input
                   {...register("linkedinUrl")}
                   name="linkedinUrl"
@@ -836,11 +913,12 @@ export default function ProfileFormPage() {
                   value={form.linkedinUrl}
                   onChange={handleChange}
                   className={styles.formInput}
+                  style={{ width: "100%", boxSizing: "border-box" }}
                 />
                 {fieldError("linkedinUrl")}
               </div>
 
-              <div>
+              <div style={{ width: "100%", boxSizing: "border-box" }}>
                 <input
                   {...register("githubUrl")}
                   name="githubUrl"
@@ -848,11 +926,12 @@ export default function ProfileFormPage() {
                   value={form.githubUrl}
                   onChange={handleChange}
                   className={styles.formInput}
+                  style={{ width: "100%", boxSizing: "border-box" }}
                 />
                 {fieldError("githubUrl")}
               </div>
 
-              <div>
+              <div style={{ width: "100%", boxSizing: "border-box" }}>
                 <input
                   {...register("portfolioUrl")}
                   name="portfolioUrl"
@@ -860,6 +939,7 @@ export default function ProfileFormPage() {
                   value={form.portfolioUrl}
                   onChange={handleChange}
                   className={styles.formInput}
+                  style={{ width: "100%", boxSizing: "border-box" }}
                 />
                 {fieldError("portfolioUrl")}
               </div>
@@ -867,15 +947,16 @@ export default function ProfileFormPage() {
           </div>
 
           {/* Resume */}
-          {/* Resume */}
-<div className={styles.formSection}>
-  <h3>Resume</h3>
+          <div className={dashboardStyles.card}>
+            <div className={dashboardStyles.cardHeader}>
+              <h3 className={dashboardStyles.cardTitle}>Resume</h3>
+            </div>
+            <div style={{ width: "100%", boxSizing: "border-box" }}>
+              {/* Hidden controlled fields for RHF resume validation */}
+              <input type="hidden" {...register("resumeFileMime")} />
+              <input type="hidden" {...register("resumePresence")} />
 
-  {/* Hidden controlled fields for RHF resume validation */}
-  <input type="hidden" {...register("resumeFileMime")} />
-  <input type="hidden" {...register("resumePresence")} />
-
-  <div className={styles.resumeActions}>
+              <div className={styles.resumeActions} style={{ width: "100%", boxSizing: "border-box" }}>
     {/* Upload button */}
     <label className={styles.fileLabel}>
       <input
@@ -960,18 +1041,22 @@ export default function ProfileFormPage() {
         👁 Preview Resume
       </button>
     )}
-  </div>
+              </div>
 
-  {/* Inline errors for resume */}
-  {fieldError("resumeFileMime")}
-  {fieldError("resumePresence")}
-</div>
+              {/* Inline errors for resume */}
+              {fieldError("resumeFileMime")}
+              {fieldError("resumePresence")}
+            </div>
+          </div>
 
           {/* Projects */}
-          <div className={styles.formSection}>
-            <h3>Projects (max 5)</h3>
-            <div className={styles.cardList}>
-              {projects.map((proj, idx) => (
+          <div className={dashboardStyles.card}>
+            <div className={dashboardStyles.cardHeader}>
+              <h3 className={dashboardStyles.cardTitle}>Projects (max 5)</h3>
+            </div>
+            <div style={{ width: "100%", boxSizing: "border-box" }}>
+              <div className={styles.cardList} style={{ width: "100%", boxSizing: "border-box" }}>
+                {projects.map((proj, idx) => (
                 <div
                   key={idx}
                   className={styles.indicatorItem}
@@ -1003,14 +1088,18 @@ export default function ProfileFormPage() {
                   + Add Project
                 </button>
               )}
+              </div>
             </div>
           </div>
 
           {/* Blogs */}
-          <div className={styles.formSection}>
-            <h3>Blog Posts (max 5)</h3>
-            <div className={styles.cardList}>
-              {blogs.map((blog, idx) => (
+          <div className={dashboardStyles.card}>
+            <div className={dashboardStyles.cardHeader}>
+              <h3 className={dashboardStyles.cardTitle}>Blog Posts (max 5)</h3>
+            </div>
+            <div style={{ width: "100%", boxSizing: "border-box" }}>
+              <div className={styles.cardList} style={{ width: "100%", boxSizing: "border-box" }}>
+                {blogs.map((blog, idx) => (
                 <div key={idx} className={styles.blogCard}>
                   <span
                     onClick={() => {
@@ -1039,14 +1128,18 @@ export default function ProfileFormPage() {
                   + Add Blog
                 </button>
               )}
+              </div>
             </div>
           </div>
 
           {/* Recommendations */}
-          <div className={styles.formSection}>
-            <h3>Recommendations (max 5)</h3>
-            <div className={styles.cardList}>
-              {recommendations.map((rec, idx) => (
+          <div className={dashboardStyles.card}>
+            <div className={dashboardStyles.cardHeader}>
+              <h3 className={dashboardStyles.cardTitle}>Recommendations (max 5)</h3>
+            </div>
+            <div style={{ width: "100%", boxSizing: "border-box" }}>
+              <div className={styles.cardList} style={{ width: "100%", boxSizing: "border-box" }}>
+                {recommendations.map((rec, idx) => (
                 <div
                   key={idx}
                   className={styles.projectCard}
@@ -1078,30 +1171,32 @@ export default function ProfileFormPage() {
                   + Add Recommendation
                 </button>
               )}
+              </div>
             </div>
           </div>
 
-          <div className={styles.formActions}>
-            <button
-              type="button"
-              onClick={handleCancel}
-              className={styles.secondaryButton}
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              className={styles.primaryButton}
-              disabled={loading}
-            >
-              {loading ? "Saving..." : "Save Profile"}
-            </button>
+          <div className={dashboardStyles.card}>
+            <div style={{ display: "flex", gap: "1rem", justifyContent: "flex-end" }}>
+              <button
+                type="button"
+                onClick={handleCancel}
+                className={dashboardStyles.btn + " " + dashboardStyles.btnSecondary}
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className={dashboardStyles.btn + " " + dashboardStyles.btnPrimary}
+                disabled={loading}
+              >
+                {loading ? "Saving..." : "Save Profile"}
+              </button>
+            </div>
           </div>
-        </form>
-      </div>
+          </form>
 
-      {/* Project Modal */}
-      {showProjectModal && (
+          {/* Project Modal */}
+          {showProjectModal && (
         <Modal
           title={editingProjectIndex !== null ? "Edit Project" : "Add Project"}
           onClose={() => setShowProjectModal(false)}
@@ -1220,8 +1315,10 @@ export default function ProfileFormPage() {
             loading="lazy"
           />
           {/* <PDFViewer fileUrl={localResumeUrl ?? resumeUrl ?? ""} /> */}
-        </Modal>
-      )}
+          </Modal>
+          )}
+        </div>
+      </main>
     </div>
   );
 }

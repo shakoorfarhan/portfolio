@@ -100,6 +100,21 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               --shadow-sm: 0 6px 14px rgba(15, 23, 42, 0.04);
               --shadow-md: 0 12px 26px rgba(15, 23, 42, 0.06);
               --shadow-lg: 0 16px 34px rgba(15, 23, 42, 0.08);
+              --dashboard-bg: #f3f2ef;
+              --dashboard-surface: #ffffff;
+              --dashboard-border: #e0e0e0;
+              --dashboard-text: #000000;
+              --dashboard-text-secondary: #666666;
+              --dashboard-text-muted: #999999;
+              --dashboard-primary: #0a66c2;
+              --dashboard-primary-hover: #004182;
+              --dashboard-accent: #057642;
+              --dashboard-error: #d93025;
+              --dashboard-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 2px 4px rgba(0, 0, 0, 0.08);
+              --dashboard-shadow-hover: 0 0 0 1px rgba(0, 0, 0, 0.12), 0 4px 12px rgba(0, 0, 0, 0.15);
+              --sidebar-width: 240px;
+              --sidebar-width-collapsed: 60px;
+              --header-height: 64px;
             }
             body { background: var(--color-surface-alt); color: var(--color-text); }
           `,

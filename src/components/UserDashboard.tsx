@@ -19,6 +19,7 @@ import { trackPageView } from "@/lib/analytics-client";
 
 // Import all the original portfolio sections
 import Navbar from "@/components/Navbar";
+import Newsfeed from "@/components/Newsfeed";
 import AnalyticsSection from "./AnalyticsSection";
 import SkillsSection from "./SkillsSection";
 import ResumeSection from "./ResumeSection";
@@ -163,6 +164,13 @@ export default function UserDashboard() {
 
   useEffect(() => {
     trackPageView(window.location.pathname || "/dashboard", { pageType: "dashboard" });
+    // Scroll to newsfeed on load
+    setTimeout(() => {
+      const newsfeedElement = document.getElementById("newsfeed");
+      if (newsfeedElement) {
+        newsfeedElement.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }, 100);
   }, []);
 
   useEffect(() => {
@@ -653,6 +661,10 @@ export default function UserDashboard() {
         </section> */}
 
         <div className={styles.dashboardSectionsStack}>
+          <section id="newsfeed" className={styles.dashboardSection}>
+            <Newsfeed />
+          </section>
+
           <section id="activity" className={styles.dashboardSection}>
             <UserActivityAnalytics />
           </section>

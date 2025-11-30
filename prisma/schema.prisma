@@ -35,6 +35,11 @@ model User {
   documents             DocumentAsset[]
   passwordResetTokens   PasswordResetToken[]
   analyticsEvents       AnalyticsEvent[]
+  posts                 Post[]
+  sentConnections       Connection[]           @relation("ConnectionRequester")
+  receivedConnections   Connection[]           @relation("ConnectionReceiver")
+  postLikes             PostLike[]
+  postComments          PostComment[]
 }
 
 model PasswordResetToken {
@@ -318,4 +323,87 @@ model CachedJobContext {
   @@index([skillKey])
   @@index([regionKey])
   @@index([fetchedAt])
+}
+
+enum PostType {
+  job_trend
+  salary_trend
+  market_trend
+  general
+}
+
+enum ConnectionStatus {
+  pending
+  accepted
+  rejected
+}
+
+model Post {
+  id          String       @id @default(cuid())
+  authorId    String
+  author      User         @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  content     String
+  type        PostType     @default(general)
+  imageUrl    String?
+  linkUrl     String?
+  linkTitle   String?
+  linkDescription String?
+  linkImage   String?
+  likesCount  Int          @default(0)
+  commentsCount Int        @default(0)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  
+  likes       PostLike[]
+  comments    PostComment[]
+
+  @@index([authorId, createdAt])
+  @@index([type, createdAt])
+  @@index([createdAt])
+}
+
+model Connection {
+  id          String            @id @default(cuid())
+  requesterId String
+  receiverId  String
+  status      ConnectionStatus  @default(pending)
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+  
+  requester   User              @relation("ConnectionRequester", fields: [requesterId], references: [id], onDelete: Cascade)
+  receiver    User              @relation("ConnectionReceiver", fields: [receiverId], references: [id], onDelete: Cascade)
+
+  @@unique([requesterId, receiverId])
+  @@index([requesterId, status])
+  @@index([receiverId, status])
+  @@index([status])
+}
+
+model PostLike {
+  id        String   @id @default(cuid())
+  postId    String
+  userId    String
+  createdAt DateTime @default(now())
+  
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([postId, userId])
+  @@index([postId])
+  @@index([userId])
+}
+
+model PostComment {
+  id        String   @id @default(cuid())
+  postId    String
+  userId    String
+  content   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([postId, createdAt])
+  @@index([userId])
 }
