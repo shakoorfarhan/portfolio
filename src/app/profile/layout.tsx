@@ -19,5 +19,17 @@ export default async function ProfileLayout({ children }: { children: ReactNode 
     redirect("/login?status=inactive");
   }
 
-  return children;
+  return (
+    <div
+      style={{
+        maxWidth: "900px",
+        width: "100%",
+        margin: "0",
+        padding: "1.5rem 1.25rem",
+        boxSizing: "border-box",
+      }}
+    >
+      {children}
+    </div>
+  );
 }

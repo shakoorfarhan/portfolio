@@ -212,11 +212,6 @@ export default function ModernDashboard() {
       <Sidebar />
       <main className={styles.dashboardMain}>
         <div className={`${styles.dashboardContent} ${styles.dashboardContentWithNewsfeed}`}>
-          {/* Newsfeed Section */}
-          <section id="newsfeed" className={styles.newsfeedSection}>
-            <LinkedInNewsfeed />
-          </section>
-
           {/* Main Content Area */}
           <div className={styles.mainContentArea}>
             {/* Activity Section */}
@@ -347,10 +342,14 @@ export default function ModernDashboard() {
             />
           </section>
           </div>
+
+          {/* Newsfeed Section */}
+          <section id="newsfeed" className={styles.newsfeedSection}>
+            <LinkedInNewsfeed />
+          </section>
         </div>
       </main>
       <GroqChatWidget />
     </div>
   );
 }
-

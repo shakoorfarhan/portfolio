@@ -197,13 +197,13 @@
 
 .dashboardContent {
   max-width: 1400px;
-  margin: 0 auto;
-  padding: 2rem 1.5rem;
+  margin: 0;
+  padding: 2rem 1.25rem 2rem 0.75rem;
 }
 
 .dashboardContentWithNewsfeed {
   margin: 0;
-  padding: 2rem 1rem 2rem 0.5rem;
+  padding: 2rem 1rem 2rem 0;
   display: flex;
   gap: 2rem;
   align-items: flex-start;
@@ -600,4 +600,3 @@ textarea.formInput {
 .gap1 { gap: 0.5rem; }
 .gap2 { gap: 1rem; }
 .gap3 { gap: 1.5rem; }
-
