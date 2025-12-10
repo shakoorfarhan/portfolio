@@ -16,6 +16,9 @@ import {
   FaThumbsUp,
   FaImage,
   FaLink,
+  FaCopy,
+  FaUsers,
+  FaUserCheck,
 } from "react-icons/fa";
 import styles from "../styles/Newsfeed.module.css";
 
@@ -65,6 +68,21 @@ interface User {
   connectionStatus: "pending" | "accepted" | "rejected" | null;
 }
 
+interface Connection {
+  id: string;
+  status: "pending" | "accepted" | "rejected";
+  user: {
+    id: string;
+    name: string;
+    email: string;
+    avatarUrl: string;
+    headline: string | null;
+    location: string | null;
+  };
+  isRequester: boolean;
+  createdAt: string;
+}
+
 export default function LinkedInNewsfeed() {
   const [posts, setPosts] = useState<Post[]>([]);
   const [loading, setLoading] = useState(true);
@@ -82,11 +100,17 @@ export default function LinkedInNewsfeed() {
   const [searching, setSearching] = useState(false);
   const [connections, setConnections] = useState<User[]>([]);
   const [loadingConnections, setLoadingConnections] = useState(false);
+  const [pendingConnections, setPendingConnections] = useState<Connection[]>([]);
+  const [showShareModal, setShowShareModal] = useState(false);
+  const [sharePostId, setSharePostId] = useState<string | null>(null);
+  const [shareUrl, setShareUrl] = useState("");
+  const [sharing, setSharing] = useState(false);
   const commentInputRefs = useRef<Record<string, HTMLTextAreaElement | null>>({});
 
   useEffect(() => {
     fetchNewsfeed();
     fetchConnections();
+    fetchPendingConnections();
   }, []);
 
   const fetchNewsfeed = async () => {
@@ -114,9 +138,17 @@ export default function LinkedInNewsfeed() {
       const res = await fetch("/api/connections?status=accepted");
       if (res.ok) {
         const data = await res.json();
-        setConnections(data.connections || []);
+        const formattedConnections = (data.connections || []).map((conn: Connection) => ({
+          id: conn.user.id,
+          name: conn.user.name,
+          email: conn.user.email,
+          avatarUrl: conn.user.avatarUrl,
+          headline: conn.user.headline,
+          location: conn.user.location,
+          connectionStatus: "accepted" as const,
+        }));
+        setConnections(formattedConnections);
       } else {
-        // If tables don't exist, just show empty connections
         console.warn("Connections not available - tables may not be set up");
         setConnections([]);
       }
@@ -125,6 +157,22 @@ export default function LinkedInNewsfeed() {
       setConnections([]);
     } finally {
       setLoadingConnections(false);
+    }
+  };
+
+  const fetchPendingConnections = async () => {
+    try {
+      const res = await fetch("/api/connections?status=pending");
+      if (res.ok) {
+        const data = await res.json();
+        // Only show connections where current user is the receiver
+        const pending = (data.connections || []).filter(
+          (conn: Connection) => !conn.isRequester
+        );
+        setPendingConnections(pending);
+      }
+    } catch (error) {
+      console.error("Failed to fetch pending connections:", error);
     }
   };
 
@@ -312,9 +360,95 @@ export default function LinkedInNewsfeed() {
           )
         );
         fetchConnections();
+        fetchPendingConnections();
       }
     } catch (error) {
       console.error("Failed to connect:", error);
+    }
+  };
+
+  const handleAcceptConnection = async (connectionId: string) => {
+    try {
+      const res = await fetch(`/api/connections/${connectionId}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: "accepted" }),
+      });
+
+      if (res.ok) {
+        fetchConnections();
+        fetchPendingConnections();
+        fetchNewsfeed();
+      }
+    } catch (error) {
+      console.error("Failed to accept connection:", error);
+    }
+  };
+
+  const handleRejectConnection = async (connectionId: string) => {
+    try {
+      const res = await fetch(`/api/connections/${connectionId}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: "rejected" }),
+      });
+
+      if (res.ok) {
+        fetchPendingConnections();
+      }
+    } catch (error) {
+      console.error("Failed to reject connection:", error);
+    }
+  };
+
+  const handleShare = async (postId: string) => {
+    setSharePostId(postId);
+    setShowShareModal(true);
+    
+    try {
+      const res = await fetch(`/api/posts/${postId}/share`);
+      if (res.ok) {
+        const data = await res.json();
+        setShareUrl(data.shareUrl || "");
+      }
+    } catch (error) {
+      console.error("Failed to get share URL:", error);
+    }
+  };
+
+  const copyShareUrl = async () => {
+    if (shareUrl) {
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        alert("Link copied to clipboard!");
+      } catch (error) {
+        console.error("Failed to copy:", error);
+      }
+    }
+  };
+
+  const sharePost = async () => {
+    if (!sharePostId) return;
+    
+    setSharing(true);
+    try {
+      const res = await fetch(`/api/posts/${sharePostId}/share`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({}),
+      });
+
+      if (res.ok) {
+        const data = await res.json();
+        setPosts((prev) => [data.post, ...prev]);
+        setShowShareModal(false);
+        setSharePostId(null);
+        setShareUrl("");
+      }
+    } catch (error) {
+      console.error("Failed to share post:", error);
+    } finally {
+      setSharing(false);
     }
   };
 
@@ -356,44 +490,56 @@ export default function LinkedInNewsfeed() {
 
   return (
     <div className={styles.newsfeedContainer}>
-      {/* Create Post Card - LinkedIn Style */}
-      <div className={styles.createPostCard}>
-        <div className={styles.createPostHeader}>
-          <div className={styles.createPostInput}>
-            <textarea
-              value={newPostContent}
-              onChange={(e) => setNewPostContent(e.target.value)}
-              placeholder="Share job trends, salary insights, or market updates..."
-              className={styles.postTextarea}
-              rows={3}
-            />
-          </div>
-        </div>
-        <div className={styles.createPostActions}>
-          <div className={styles.postTypeSelector}>
-            <select
-              value={newPostType}
-              onChange={(e) => setNewPostType(e.target.value as Post["type"])}
-              className={styles.typeSelect}
-            >
-              <option value="general">General</option>
-              <option value="job_trend">Job Trend</option>
-              <option value="salary_trend">Salary Trend</option>
-              <option value="market_trend">Market Trend</option>
-            </select>
-          </div>
+      {/* Newsfeed */}
+      <div className={styles.newsfeedContent}>
+        <div className={styles.newsfeedHeader}>
+          <h2 className={styles.newsfeedTitle}>Newsfeed</h2>
           <button
-            onClick={handleCreatePost}
-            disabled={posting || !newPostContent.trim()}
-            className={`${styles.postButton} ${posting || !newPostContent.trim() ? styles.postButtonDisabled : ""}`}
+            onClick={() => setShowConnectModal(true)}
+            className={styles.connectHeaderButton}
           >
-            {posting ? "Posting..." : "Post"}
+            <FaUserPlus /> Connect
           </button>
         </div>
-      </div>
 
-      {/* Posts Feed */}
-      <div className={styles.postsFeed}>
+        {/* Create Post Card */}
+        <div className={styles.createPostCard}>
+            <div className={styles.createPostHeader}>
+              <div className={styles.createPostInput}>
+                <textarea
+                  value={newPostContent}
+                  onChange={(e) => setNewPostContent(e.target.value)}
+                  placeholder="Share job trends, salary insights, or market updates..."
+                  className={styles.postTextarea}
+                  rows={3}
+                />
+              </div>
+            </div>
+            <div className={styles.createPostActions}>
+              <div className={styles.postTypeSelector}>
+                <select
+                  value={newPostType}
+                  onChange={(e) => setNewPostType(e.target.value as Post["type"])}
+                  className={styles.typeSelect}
+                >
+                  <option value="general">General</option>
+                  <option value="job_trend">Job Trend</option>
+                  <option value="salary_trend">Salary Trend</option>
+                  <option value="market_trend">Market Trend</option>
+                </select>
+              </div>
+              <button
+                onClick={handleCreatePost}
+                disabled={posting || !newPostContent.trim()}
+                className={`${styles.postButton} ${posting || !newPostContent.trim() ? styles.postButtonDisabled : ""}`}
+              >
+                {posting ? "Posting..." : "Post"}
+              </button>
+            </div>
+          </div>
+
+        {/* Posts Feed - Scrollable */}
+        <div className={styles.postsFeed}>
         {posts.length === 0 ? (
           <div className={styles.emptyState}>
             <p>No posts yet. Be the first to share!</p>
@@ -501,7 +647,10 @@ export default function LinkedInNewsfeed() {
                   <FaComment />
                   <span>Comment</span>
                 </button>
-                <button className={styles.actionButton}>
+                <button
+                  onClick={() => handleShare(post.id)}
+                  className={styles.actionButton}
+                >
                   <FaShare />
                   <span>Share</span>
                 </button>
@@ -588,6 +737,7 @@ export default function LinkedInNewsfeed() {
             </div>
           ))
         )}
+        </div>
       </div>
 
       {/* Connect Modal - LinkedIn Style */}
@@ -675,6 +825,53 @@ export default function LinkedInNewsfeed() {
                 <p>No users found</p>
               </div>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* Share Modal */}
+      {showShareModal && (
+        <div className={styles.modalOverlay} onClick={() => setShowShareModal(false)}>
+          <div className={styles.modalContent} onClick={(e) => e.stopPropagation()}>
+            <div className={styles.modalHeader}>
+              <h3>Share Post</h3>
+              <button
+                onClick={() => setShowShareModal(false)}
+                className={styles.modalClose}
+              >
+                <FaTimes />
+              </button>
+            </div>
+            <div className={styles.shareModalBody}>
+              <div className={styles.shareOptions}>
+                <button
+                  onClick={sharePost}
+                  disabled={sharing}
+                  className={styles.shareOptionButton}
+                >
+                  <FaShare />
+                  <span>{sharing ? "Sharing..." : "Share to your feed"}</span>
+                </button>
+                <div className={styles.shareUrlSection}>
+                  <label>Or copy link:</label>
+                  <div className={styles.shareUrlInput}>
+                    <input
+                      type="text"
+                      value={shareUrl}
+                      readOnly
+                      className={styles.shareUrlText}
+                    />
+                    <button
+                      onClick={copyShareUrl}
+                      className={styles.copyButton}
+                      title="Copy link"
+                    >
+                      <FaCopy />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       )}

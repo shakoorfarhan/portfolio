@@ -211,14 +211,16 @@ export default function ModernDashboard() {
     <div className={styles.dashboardLayout}>
       <Sidebar />
       <main className={styles.dashboardMain}>
-        <div className={styles.dashboardContent}>
+        <div className={`${styles.dashboardContent} ${styles.dashboardContentWithNewsfeed}`}>
           {/* Newsfeed Section */}
-          <section id="newsfeed" style={{ marginBottom: "2rem" }}>
+          <section id="newsfeed" className={styles.newsfeedSection}>
             <LinkedInNewsfeed />
           </section>
 
-          {/* Activity Section */}
-          <section id="activity" className={styles.card} style={{ marginBottom: "2rem" }}>
+          {/* Main Content Area */}
+          <div className={styles.mainContentArea}>
+            {/* Activity Section */}
+            <section id="activity" className={styles.card} style={{ marginBottom: "2rem" }}>
             <div className={styles.cardHeader}>
               <div>
                 <h2 className={styles.cardTitle}>Activity Analytics</h2>
@@ -344,6 +346,7 @@ export default function ModernDashboard() {
               portfolioUrl={profile?.portfolioUrl}
             />
           </section>
+          </div>
         </div>
       </main>
       <GroqChatWidget />

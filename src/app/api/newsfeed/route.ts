@@ -49,15 +49,12 @@ export async function GET(req: Request) {
 
     const userSkills = profile?.skills || [];
 
-    // Fetch posts from connections and system posts (trends)
+    // Fetch posts from connections only (no system trend posts)
     let posts: any[] = [];
     try {
       posts = await db.post.findMany({
       where: {
-        OR: [
-          { authorId: { in: Array.from(connectedUserIds) } },
-          { type: { in: ["job_trend", "salary_trend", "market_trend"] } },
-        ],
+        authorId: { in: Array.from(connectedUserIds) },
       },
       include: {
         author: {
