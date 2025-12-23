@@ -10,34 +10,51 @@ import Modal from "./Modal";
 const ResumeSection = ({ resumeKey }: { resumeKey: string | null }) => {
   const [showModal, setShowModal] = useState(false);
   const [resumeUrl, setResumeUrl] = useState<string | null>(null);
+  const [loadingUrl, setLoadingUrl] = useState(false);
+  const [urlError, setUrlError] = useState<string | null>(null);
 
   // Fetch signed URL whenever resumeKey changes
   useEffect(() => {
-    async function fetchUrl() {
+    const fetchUrl = async () => {
       if (!resumeKey) return;
+      await loadResumeUrl();
+    };
+    fetchUrl();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [resumeKey]);
+
+  const loadResumeUrl = async () => {
+    if (!resumeKey) return null;
+    setLoadingUrl(true);
+    setUrlError(null);
+    try {
       const res = await fetch("/api/resume/view", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ key: resumeKey }),
       });
+      if (!res.ok) {
+        const payload = await res.json().catch(() => ({}));
+        throw new Error(payload?.error || "Unable to fetch resume link");
+      }
       const data = await res.json();
-      if (data.url) setResumeUrl(data.url);
+      if (data.url) {
+        setResumeUrl(data.url);
+        return data.url as string;
+      }
+      throw new Error("No preview URL returned");
+    } catch (err) {
+      setUrlError(err instanceof Error ? err.message : "Failed to load resume link");
+      return null;
+    } finally {
+      setLoadingUrl(false);
     }
-    fetchUrl();
-  }, [resumeKey]);
+  };
 
   const handlePreview = async () => {
     if (!resumeKey) return;
-    const res = await fetch("/api/resume/view", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ key: resumeKey }),
-    });
-    const data = await res.json();
-    if (data.url) {
-      setResumeUrl(data.url); // fresh URL each time
-      setShowModal(true);
-    }
+    const url = await loadResumeUrl();
+    if (url) setShowModal(true);
   };
 
   return (
@@ -61,24 +78,28 @@ const ResumeSection = ({ resumeKey }: { resumeKey: string | null }) => {
             {!resumeUrl && (
               <span className={styles.resumeBadgeMuted}>Preparing secure link…</span>
             )}
+            {urlError && <span className={styles.resumeBadgeMuted}>{urlError}</span>}
           </div>
 
           <div className={styles.resumeActions}>
             <button
-              onClick={() => resumeUrl && window.open(resumeUrl, "_blank")}
+              onClick={async () => {
+                const url = resumeUrl || (await loadResumeUrl());
+                if (url) window.open(url, "_blank");
+              }}
               className={styles.resumePrimaryButton}
               type="button"
-              disabled={!resumeUrl}
+              disabled={!resumeKey || loadingUrl}
             >
-              <FaDownload /> Download PDF
+              <FaDownload /> {loadingUrl ? "Fetching..." : "Download PDF"}
             </button>
             <button
               onClick={handlePreview}
               className={styles.resumeSecondaryButton}
               type="button"
-              disabled={!resumeUrl}
+              disabled={!resumeKey || loadingUrl}
             >
-              <FaEye /> Preview inline
+              <FaEye /> {loadingUrl ? "Loading…" : "Preview inline"}
             </button>
           </div>
         </>

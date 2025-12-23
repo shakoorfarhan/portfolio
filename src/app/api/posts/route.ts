@@ -1,7 +1,21 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { requireActiveUser } from "@/lib/authz";
+import {
+  dbNotReadyResponse,
+  ensureModelReady,
+  isDbNotReadyError,
+  modelNotReadyResponse,
+} from "@/lib/dbNotReady";
 import { z } from "zod";
+
+export const dynamic = "force-dynamic";
+export const runtime = "nodejs";
+export const revalidate = 0;
+
+export async function OPTIONS() {
+  return NextResponse.json({ ok: true });
+}
 
 const createPostSchema = z.object({
   content: z.string().min(1).max(5000),
@@ -13,11 +27,14 @@ const createPostSchema = z.object({
   linkImage: z.string().url().optional(),
 });
 
-export async function GET(req: Request) {
+export async function GET(req: NextRequest) {
   try {
     const snapshot = await requireActiveUser();
     if (!snapshot) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+    if (!ensureModelReady((db as any).post)) {
+      return modelNotReadyResponse();
     }
     const { user } = snapshot;
     const { searchParams } = new URL(req.url);
@@ -91,6 +108,9 @@ export async function GET(req: Request) {
 
     return NextResponse.json({ posts: formattedPosts });
   } catch (error) {
+    if (isDbNotReadyError(error)) {
+      return dbNotReadyResponse();
+    }
     console.error("Get posts error:", error);
     return NextResponse.json(
       { error: "Failed to fetch posts" },
@@ -99,7 +119,7 @@ export async function GET(req: Request) {
   }
 }
 
-export async function POST(req: Request) {
+export async function POST(req: NextRequest) {
   try {
     const snapshot = await requireActiveUser();
     if (!snapshot) {
@@ -108,6 +128,10 @@ export async function POST(req: Request) {
     const { user } = snapshot;
     const body = await req.json();
     const data = createPostSchema.parse(body);
+
+    if (!ensureModelReady((db as any).post)) {
+      return modelNotReadyResponse();
+    }
 
     let post: any;
     try {
@@ -145,11 +169,8 @@ export async function POST(req: Request) {
       },
       });
     } catch (err: any) {
-      if (err.message?.includes("does not exist") || err.message?.includes("relation")) {
-        return NextResponse.json(
-          { error: "Database tables not set up. Please run migrations." },
-          { status: 503 }
-        );
+      if (isDbNotReadyError(err)) {
+        return dbNotReadyResponse();
       }
       throw err;
     }
@@ -185,6 +206,9 @@ export async function POST(req: Request) {
         { status: 400 }
       );
     }
+    if (isDbNotReadyError(error)) {
+      return dbNotReadyResponse();
+    }
     console.error("Create post error:", error);
     return NextResponse.json(
       { error: "Failed to create post" },
@@ -192,4 +216,3 @@ export async function POST(req: Request) {
     );
   }
 }
-

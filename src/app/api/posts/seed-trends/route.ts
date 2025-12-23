@@ -1,12 +1,21 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { requireActiveUser } from "@/lib/authz";
+import {
+  dbNotReadyResponse,
+  ensureModelReady,
+  isDbNotReadyError,
+  modelNotReadyResponse,
+} from "@/lib/dbNotReady";
 
 // This endpoint seeds initial trend posts for demonstration
 // Only accessible by admin users
 export async function POST() {
   try {
     const { user } = await requireActiveUser();
+    if (!ensureModelReady((db as any).post)) {
+      return modelNotReadyResponse();
+    }
     
     // Check if user is admin (you can adjust this logic)
     if (user.role !== "admin") {
@@ -44,15 +53,26 @@ export async function POST() {
       },
     ];
 
-    const created = await db.post.createMany({
-      data: trendPosts,
-    });
+    let created;
+    try {
+      created = await db.post.createMany({
+        data: trendPosts,
+      });
+    } catch (err: any) {
+      if (isDbNotReadyError(err)) {
+        return dbNotReadyResponse();
+      }
+      throw err;
+    }
 
     return NextResponse.json({
       message: `Created ${created.count} trend posts`,
       count: created.count,
     });
   } catch (error) {
+    if (isDbNotReadyError(error)) {
+      return dbNotReadyResponse();
+    }
     console.error("Seed trends error:", error);
     return NextResponse.json(
       { error: "Failed to seed trend posts" },
@@ -60,4 +80,3 @@ export async function POST() {
     );
   }
 }
-

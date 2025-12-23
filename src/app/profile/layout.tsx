@@ -24,7 +24,7 @@ export default async function ProfileLayout({ children }: { children: ReactNode 
       style={{
         maxWidth: "900px",
         width: "100%",
-        margin: "0",
+        margin: "0 auto",
         padding: "1.5rem 1.25rem",
         boxSizing: "border-box",
       }}

@@ -40,38 +40,47 @@ export async function createSessionValue(userId: string) {
 }
 
 export async function getSession() {
-  const redis = await getRedis();
-  const store = await cookies();
-  const cookieVal = store.get(COOKIE)?.value;
-  if (!cookieVal) return null;
+  try {
+    const redis = await getRedis();
+    const store = await cookies();
+    const cookieVal = store.get(COOKIE)?.value;
+    if (!cookieVal) return null;
 
-  const id = unseal(cookieVal);
-  if (!id) return null;
+    const id = unseal(cookieVal);
+    if (!id) return null;
 
-  const key = `sess:${id}`;
-  const data = await redis.hgetall(key);
-  if (!data || !data.userId) return null;
+    const key = `sess:${id}`;
+    const data = await redis.hgetall(key);
+    if (!data || !data.userId) return null;
 
-  await redis.expire(key, TTL);
-  return { id, userId: data.userId };
+    await redis.expire(key, TTL);
+    return { id, userId: data.userId };
+  } catch (err: any) {
+    // Gracefully degrade if Redis is unavailable so API routes don't 500
+    console.warn("Session fetch failed; treating as logged out:", err?.message || err);
+    return null;
+  }
 }
 
 export async function deleteSession() {
-  const redis = await getRedis();
-  const store = await cookies();
-  const cookieVal = store.get(COOKIE)?.value;
-  if (!cookieVal) return;
+  try {
+    const redis = await getRedis();
+    const store = await cookies();
+    const cookieVal = store.get(COOKIE)?.value;
+    if (!cookieVal) return;
 
-  const id = unseal(cookieVal);
-  if (!id) return;
+    const id = unseal(cookieVal);
+    if (!id) return;
 
-  await redis.del(`sess:${id}`);
+    await redis.del(`sess:${id}`);
 
-  store.set({
-    name: COOKIE,
-    value: "",
-    path: "/",
-    maxAge: 0,
-  });
+    store.set({
+      name: COOKIE,
+      value: "",
+      path: "/",
+      maxAge: 0,
+    });
+  } catch (err: any) {
+    console.warn("Session delete failed:", err?.message || err);
+  }
 }
-

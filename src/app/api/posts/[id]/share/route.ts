@@ -1,15 +1,29 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { requireActiveUser } from "@/lib/authz";
+import {
+  dbNotReadyResponse,
+  ensureModelReady,
+  isDbNotReadyError,
+  modelNotReadyResponse,
+} from "@/lib/dbNotReady";
 import { z } from "zod";
+
+export const dynamic = "force-dynamic";
+export const runtime = "nodejs";
+export const revalidate = 0;
 
 const sharePostSchema = z.object({
   content: z.string().optional(),
   shareToConnections: z.boolean().optional(),
 });
 
+export async function OPTIONS() {
+  return NextResponse.json({ ok: true });
+}
+
 export async function POST(
-  req: Request,
+  req: NextRequest,
   { params }: { params: { id: string } }
 ) {
   try {
@@ -25,6 +39,9 @@ export async function POST(
     // Get the original post
     let originalPost: any;
     try {
+      if (!ensureModelReady((db as any).post)) {
+        return modelNotReadyResponse();
+      }
       originalPost = await db.post.findUnique({
         where: { id: postId },
         include: {
@@ -44,6 +61,9 @@ export async function POST(
         },
       });
     } catch (err: any) {
+      if (isDbNotReadyError(err)) {
+        return dbNotReadyResponse();
+      }
       return NextResponse.json(
         { error: "Post not found" },
         { status: 404 }
@@ -95,11 +115,8 @@ export async function POST(
         },
       });
     } catch (err: any) {
-      if (err.message?.includes("does not exist") || err.message?.includes("relation")) {
-        return NextResponse.json(
-          { error: "Database tables not set up. Please run migrations." },
-          { status: 503 }
-        );
+      if (isDbNotReadyError(err)) {
+        return dbNotReadyResponse();
       }
       throw err;
     }
@@ -135,6 +152,9 @@ export async function POST(
         { status: 400 }
       );
     }
+    if (isDbNotReadyError(error)) {
+      return dbNotReadyResponse();
+    }
     console.error("Share post error:", error);
     return NextResponse.json(
       { error: "Failed to share post" },
@@ -169,4 +189,3 @@ export async function GET(
     );
   }
 }
-

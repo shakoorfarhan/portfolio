@@ -216,6 +216,7 @@ export default function PortfolioPreview() {
       <Sidebar />
       <main className={dashboardStyles.dashboardMain}>
         <div className={dashboardStyles.dashboardContent}>
+          <div style={{ maxWidth: "1100px", margin: "0 auto", padding: "0 1rem" }}>
           <div className={dashboardStyles.card} style={{ marginBottom: "2rem" }}>
             <div className={dashboardStyles.cardHeader}>
               <div>
@@ -358,6 +359,7 @@ export default function PortfolioPreview() {
                 <p style={{ marginTop: "1rem", color: "var(--dashboard-accent)" }}>{copyMessage}</p>
               )}
             </div>
+          </div>
           </div>
         </div>
       </main>

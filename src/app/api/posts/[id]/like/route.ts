@@ -1,15 +1,35 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { requireActiveUser } from "@/lib/authz";
+import {
+  dbNotReadyResponse,
+  ensureModelReady,
+  isDbNotReadyError,
+  modelNotReadyResponse,
+} from "@/lib/dbNotReady";
+
+export const dynamic = "force-dynamic";
+export const runtime = "nodejs";
+export const revalidate = 0;
+
+export async function OPTIONS() {
+  return NextResponse.json({ ok: true });
+}
 
 export async function POST(
-  req: Request,
+  req: NextRequest,
   { params }: { params: { id: string } }
 ) {
   try {
     const snapshot = await requireActiveUser();
     if (!snapshot) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+    if (
+      !ensureModelReady((db as any).post) ||
+      !ensureModelReady((db as any).postLike)
+    ) {
+      return modelNotReadyResponse();
     }
     const { user } = snapshot;
     const postId = params.id;
@@ -26,11 +46,8 @@ export async function POST(
       },
       });
     } catch (err: any) {
-      if (err.message?.includes("does not exist") || err.message?.includes("relation")) {
-        return NextResponse.json(
-          { error: "Database tables not set up. Please run migrations." },
-          { status: 503 }
-        );
+      if (isDbNotReadyError(err)) {
+        return dbNotReadyResponse();
       }
       throw err;
     }
@@ -47,11 +64,8 @@ export async function POST(
         });
         return NextResponse.json({ liked: false });
       } catch (err: any) {
-        if (err.message?.includes("does not exist") || err.message?.includes("relation")) {
-          return NextResponse.json(
-            { error: "Database tables not set up. Please run migrations." },
-            { status: 503 }
-          );
+        if (isDbNotReadyError(err)) {
+          return dbNotReadyResponse();
         }
         throw err;
       }
@@ -70,16 +84,16 @@ export async function POST(
         });
         return NextResponse.json({ liked: true });
       } catch (err: any) {
-        if (err.message?.includes("does not exist") || err.message?.includes("relation")) {
-          return NextResponse.json(
-            { error: "Database tables not set up. Please run migrations." },
-            { status: 503 }
-          );
+        if (isDbNotReadyError(err)) {
+          return dbNotReadyResponse();
         }
         throw err;
       }
     }
   } catch (error) {
+    if (isDbNotReadyError(error)) {
+      return dbNotReadyResponse();
+    }
     console.error("Like post error:", error);
     return NextResponse.json(
       { error: "Failed to like/unlike post" },
@@ -87,4 +101,3 @@ export async function POST(
     );
   }
 }
-

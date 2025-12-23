@@ -329,6 +329,7 @@ export default function ProfileFormPage() {
   const [resumeUrl, setResumeUrl] = useState<string | null>(null);
   const [showResumeModal, setShowResumeModal] = useState(false);
   const [localResumeUrl, setLocalResumeUrl] = useState<string | null>(null);
+  const [resumeLinkError, setResumeLinkError] = useState<string | null>(null);
 
   const knownServerFields = new Set<keyof ProfileFormValues>([
     "avatarUrl",
@@ -354,6 +355,37 @@ export default function ProfileFormPage() {
   useEffect(() => {
     fetchProfileData();
   }, []);
+
+  useEffect(() => {
+    if (!resumeKey || resumeFile) return; // skip while a new file is being prepared
+    fetchResumeUrl();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [resumeKey]);
+
+  const fetchResumeUrl = async () => {
+    if (!resumeKey) return null;
+    try {
+      setResumeLinkError(null);
+      const res = await fetch("/api/resume/view", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ key: resumeKey }),
+      });
+      if (!res.ok) {
+        const payload = await res.json().catch(() => ({}));
+        throw new Error(payload?.error || "Unable to fetch resume link");
+      }
+      const data = await res.json();
+      if (data.url) {
+        setResumeUrl(data.url);
+        return data.url as string;
+      }
+      throw new Error("No resume URL returned");
+    } catch (err) {
+      setResumeLinkError(err instanceof Error ? err.message : "Failed to load resume link");
+      return null;
+    }
+  };
 
   const fetchProfileData = async () => {
     try {
@@ -516,18 +548,52 @@ export default function ProfileFormPage() {
         }
 
         const { uploadUrl, key } = await presignRes.json();
-        await fetch(uploadUrl, { method: "PUT", body: resumeFile });
-        uploadedResumeKey = key;
-        setResumeKey(key);
+        try {
+          const uploadRes = await fetch(uploadUrl, {
+            method: "PUT",
+            headers: { "Content-Type": resumeFile.type },
+            body: resumeFile,
+          });
+          if (!uploadRes.ok) {
+            throw new Error(`Upload failed (${uploadRes.status})`);
+          }
+          uploadedResumeKey = key;
+          setResumeKey(key);
+        } catch (uploadErr) {
+          console.error("RESUME_UPLOAD_ERROR", uploadErr);
+          // Fallback: upload via server to bypass CORS/network blocks
+          const formData = new FormData();
+          formData.append("file", resumeFile);
+          const fallback = await fetch("/api/upload/resume/direct", {
+            method: "POST",
+            body: formData,
+          });
+          if (!fallback.ok) {
+            const payload = await fallback.json().catch(() => ({}));
+            setSubmitErrorItems([]);
+            setSubmitErrorMessage(
+              payload?.error ||
+                (uploadErr instanceof Error
+                  ? uploadErr.message
+                  : "Resume upload failed. Please try again.")
+            );
+            return;
+          }
+          const { key: fallbackKey } = await fallback.json();
+          uploadedResumeKey = fallbackKey;
+          setResumeKey(fallbackKey);
+        }
 
-        const viewRes = await fetch("/api/resume/view", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ key }),
-        });
-        if (viewRes.ok) {
-          const { url } = await viewRes.json();
-          setResumeUrl(url);
+        if (uploadedResumeKey) {
+          const viewRes = await fetch("/api/resume/view", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ key: uploadedResumeKey }),
+          });
+          if (viewRes.ok) {
+            const { url } = await viewRes.json();
+            setResumeUrl(url);
+          }
         }
       }
 
@@ -712,65 +778,33 @@ export default function ProfileFormPage() {
             </div>
           </div>
 
-          {/* Profile Header Card */}
-          <div className={dashboardStyles.card} style={{ marginBottom: "2rem" }}>
-            <div className={dashboardStyles.cardHeader}>
-              <div style={{ flex: 1 }}>
-                <h1 className={dashboardStyles.cardTitle}>{headerTitle}</h1>
-                <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem", marginTop: "0.75rem" }}>
-                  <span style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: "0.4rem",
-                    padding: "0.45rem 0.75rem",
-                    borderRadius: "16px",
-                    border: "1px solid var(--dashboard-border)",
-                    background: "var(--dashboard-bg)",
-                    color: "var(--dashboard-text-secondary)",
-                    fontSize: "0.85rem",
-                  }}>
+          {/* Profile Hero */}
+          <div className={`${dashboardStyles.card} ${dashboardStyles.profileHeroCard}`}>
+            <div className={dashboardStyles.profileHero}>
+              <div className={dashboardStyles.profileHeroMain}>
+                <p className={dashboardStyles.profileHeroEyebrow}>Profile</p>
+                <h1 className={dashboardStyles.profileHeroTitle}>
+                  {headerTitle ? `${headerTitle}'s profile` : "Your profile"}
+                </h1>
+                <div className={dashboardStyles.profileHeroMeta}>
+                  <span className={dashboardStyles.profileHeroBadge}>
                     <FaMapMarkerAlt />
-                    {form.location || "Add your location"}
+                    {form.location || "Remote · Global"}
                   </span>
-                  <span style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: "0.4rem",
-                    padding: "0.45rem 0.75rem",
-                    borderRadius: "16px",
-                    border: "1px solid var(--dashboard-border)",
-                    background: resumeReady ? "rgba(5, 118, 66, 0.1)" : "var(--dashboard-bg)",
-                    color: resumeReady ? "var(--dashboard-accent)" : "var(--dashboard-text-secondary)",
-                    fontSize: "0.85rem",
-                  }}>
+                  <span
+                    className={`${dashboardStyles.profileHeroBadge} ${
+                      resumeReady ? dashboardStyles.profileHeroBadgeSuccess : ""
+                    }`}
+                  >
                     {resumeReady ? "✓ Resume attached" : "Add a PDF resume"}
                   </span>
                 </div>
               </div>
-              <div style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(auto-fit, minmax(100px, 1fr))",
-                gap: "0.75rem",
-                minWidth: "200px",
-              }}>
+              <div className={dashboardStyles.profileHeroStats}>
                 {profileMetrics.map((metric) => (
-                  <div key={metric.label} style={{
-                    textAlign: "center",
-                    padding: "0.75rem",
-                    border: "1px solid var(--dashboard-border)",
-                    borderRadius: "8px",
-                    background: "var(--dashboard-bg)",
-                  }}>
-                    <div style={{
-                      fontWeight: "700",
-                      fontSize: "1.2rem",
-                      color: "var(--dashboard-text)",
-                      marginBottom: "0.25rem",
-                    }}>{metric.value}</div>
-                    <div style={{
-                      fontSize: "0.75rem",
-                      color: "var(--dashboard-text-secondary)",
-                    }}>{metric.label}</div>
+                  <div key={metric.label} className={dashboardStyles.profileHeroStat}>
+                    <div className={dashboardStyles.profileHeroStatValue}>{metric.value}</div>
+                    <div className={dashboardStyles.profileHeroStatLabel}>{metric.label}</div>
                   </div>
                 ))}
               </div>
@@ -1026,20 +1060,17 @@ export default function ProfileFormPage() {
         type="button"
         className={styles.previewButton}
         onClick={async () => {
-          const res = await fetch("/api/resume/view", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ key: resumeKey }),
-          });
-          const data = await res.json();
-          if (data.url) {
-            setResumeUrl(data.url);
-            setShowResumeModal(true);
-          }
+          const url = await fetchResumeUrl();
+          if (url) setShowResumeModal(true);
         }}
       >
         👁 Preview Resume
       </button>
+    )}
+    {resumeLinkError && (
+      <span className={styles.fieldError} style={{ display: "block", marginTop: "0.5rem" }}>
+        {resumeLinkError}
+      </span>
     )}
               </div>
 

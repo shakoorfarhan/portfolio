@@ -1,6 +1,12 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { requireActiveUser } from "@/lib/authz";
+import {
+  dbNotReadyResponse,
+  ensureModelReady,
+  isDbNotReadyError,
+  modelNotReadyResponse,
+} from "@/lib/dbNotReady";
 
 export async function GET(req: Request) {
   try {
@@ -9,6 +15,15 @@ export async function GET(req: Request) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
     const { user } = snapshot;
+
+    // Ensure client has generated delegates for all models we touch
+    if (
+      !ensureModelReady((db as any).post) ||
+      !ensureModelReady((db as any).connection) ||
+      !ensureModelReady((db as any).userProfile)
+    ) {
+      return modelNotReadyResponse();
+    }
     
     // Get user's connections (accepted) - handle case where table doesn't exist yet
     let connections: any[] = [];
@@ -26,6 +41,9 @@ export async function GET(req: Request) {
       },
       });
     } catch (err: any) {
+      if (isDbNotReadyError(err)) {
+        return dbNotReadyResponse();
+      }
       // Table might not exist yet - that's okay, just use empty connections
       console.warn("Connections table not available:", err.message);
       connections = [];
@@ -42,10 +60,18 @@ export async function GET(req: Request) {
     connectedUserIds.add(user.id); // Include own posts
 
     // Get user's skills for personalization
-    const profile = await db.userProfile.findUnique({
-      where: { userId: user.id },
-      select: { skills: true },
-    });
+    let profile: any = null;
+    try {
+      profile = await db.userProfile.findUnique({
+        where: { userId: user.id },
+        select: { skills: true },
+      });
+    } catch (err: any) {
+      if (isDbNotReadyError(err)) {
+        return dbNotReadyResponse();
+      }
+      console.warn("UserProfile table not available:", err.message);
+    }
 
     const userSkills = profile?.skills || [];
 
@@ -85,6 +111,9 @@ export async function GET(req: Request) {
       take: 50,
       });
     } catch (err: any) {
+      if (isDbNotReadyError(err)) {
+        return dbNotReadyResponse();
+      }
       // Table might not exist yet
       console.warn("Posts table not available:", err.message);
       posts = [];
@@ -123,4 +152,3 @@ export async function GET(req: Request) {
     );
   }
 }
-
