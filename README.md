@@ -1,56 +1,93 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# JobPilot Portfolio
+
+Production portfolio and job-search workspace built with Next.js. The app combines a personal portfolio, AI-assisted resume and cover-letter tooling, job discovery, application tracking, document storage, analytics, and an experimental browser extension.
+
+## What It Does
+
+- Presents a developer portfolio with projects, skills, resume, blog, and contact sections.
+- Provides authenticated user flows for registration, login, profiles, and dashboards.
+- Tracks job applications, statuses, documents, and user activity.
+- Generates tailored resumes and cover letters with LLM providers.
+- Integrates job search, cached job warming, Stripe checkout, file storage, and email flows.
+- Ships Docker and EC2 deployment configuration for self-hosting.
+
+## Tech Stack
+
+- Next.js 15, React 19, TypeScript
+- Prisma with SQL migrations
+- OpenAI and Groq SDKs for AI assistance
+- AWS S3-compatible storage for resume/document assets
+- Stripe, EmailJS, Nodemailer, Upstash Redis, ioredis
+- Docker, Docker Compose, GitHub Actions, EC2 deployment
+
+## Repository Structure
+
+```text
+src/app/                 Next.js app routes and API endpoints
+src/components/          Portfolio, dashboard, tracker, and shared UI
+src/lib/                 Auth, storage, AI, analytics, cache, validation, DB helpers
+src/config/              External job and EmailJS configuration
+prisma/                  Schema, seed script, and database migrations
+scripts/                 Operational scripts such as job-cache warming
+docker/                  Entrypoint and cron assets for container deployment
+jobpilot-extension/      Browser extension prototype
+public/                  Static assets, media, resume files, and verification files
+```
 
 ## Getting Started
 
-First, run the development server:
-
 ```bash
+npm install
+cp env.example .env.local
+npm run prisma:generate
+npm run migrate:deploy
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open `http://localhost:3000`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Environment
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Start from `env.example`. Important groups:
 
-## EmailJS Configuration
+- `DATABASE_URL` for Prisma.
+- `OPENAI_API_KEY` and/or Groq configuration for AI routes.
+- `AWS_*` values for document/resume storage.
+- `NEXT_PUBLIC_EMAILJS_*` values for client-side confirmation email support.
+- `TURNSTILE_*` values for human verification.
+- `STRIPE_*` values for checkout flows.
 
-This portfolio includes a job application system that can send confirmation emails using EmailJS. To enable this feature:
+Do not commit real secrets. Keep local values in `.env.local` or deployment secrets.
 
-1. **Sign up for EmailJS**: Go to [https://www.emailjs.com/](https://www.emailjs.com/) and create a free account
-2. **Create an Email Service**: In your EmailJS dashboard, create a new email service (Gmail, Outlook, etc.)
-3. **Create an Email Template**: Create a template for job application confirmations
-4. **Get Your Credentials**: Note down your Service ID, Template ID, and Public Key
-5. **Configure Environment Variables**: Create a `.env.local` file in your project root with:
+## Useful Commands
 
 ```bash
-NEXT_PUBLIC_EMAILJS_SERVICE_ID=your_service_id_here
-NEXT_PUBLIC_EMAILJS_TEMPLATE_ID=your_template_id_here
-NEXT_PUBLIC_EMAILJS_PUBLIC_KEY=your_public_key_here
+npm run dev              # start local development
+npm run build            # typecheck warm scripts and build Next.js
+npm run start            # run the production server
+npm run migrate:deploy   # apply Prisma migrations
+npm run prisma:generate  # generate Prisma client
+npm run warm:jobs        # warm cached job data after build
 ```
 
-6. **Restart your development server** after adding the environment variables
+## Deployment
 
-**Note**: The application will still work without EmailJS configuration - it will just skip sending confirmation emails.
+The repository includes:
 
-## Learn More
+- `Dockerfile` and `docker-compose.prod.yml` for containerized production.
+- `.github/workflows/deploy.yml` for building and pushing a Docker image, then deploying to EC2.
+- `docker/cron/warm-jobs.cron` for periodic job-cache warming.
 
-To learn more about Next.js, take a look at the following resources:
+Required GitHub Actions secrets:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- `DOCKERHUB_USER`
+- `DOCKERHUB_TOKEN`
+- `EC2_HOST`
+- `EC2_SSH_KEY`
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Maintenance Notes
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Keep `env.example` aligned whenever environment variables change.
+- Run `npm run build` before deployment changes.
+- Prefer small PRs with explicit titles and descriptions.
+- Add tests around shared `src/lib/*` behavior before expanding AI, auth, payments, or storage flows.
