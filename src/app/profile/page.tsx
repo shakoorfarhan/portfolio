@@ -6,6 +6,7 @@ import AsyncCreatableSelect from "react-select/async-creatable";
 import styles from "../../styles/Auth.module.css";
 import Modal from "./Modal";
 import { useForm } from "react-hook-form";
+import type { Resolver } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
 import Skeleton from "@/components/Skeleton";
@@ -18,7 +19,7 @@ import { trackPageView } from "@/lib/analytics-client";
 /** -----------------------------------
  * Skills Input (unchanged UI/behavior)
  * ----------------------------------- */
-export function SkillsInput({
+function SkillsInput({
   value,
   onChange,
 }: {
@@ -224,7 +225,7 @@ export default function ProfileFormPage() {
     formState: { errors },
     reset,
   } = useForm<ProfileFormValues>({
-    resolver: yupResolver(profileSchema),
+    resolver: yupResolver(profileSchema) as unknown as Resolver<ProfileFormValues>,
     mode: "onChange",
     reValidateMode: "onChange",
     defaultValues: {

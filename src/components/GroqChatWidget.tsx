@@ -78,7 +78,7 @@ export default function GroqChatWidget() {
     if (loading) return;
     const trimmed = prompt.trim();
     if (!trimmed) return;
-    const payload = [...messages, { role: "user", content: trimmed }];
+    const payload: ChatMessage[] = [...messages, { role: "user", content: trimmed }];
     setInput("");
     setMessages(payload);
     submitPrompt(payload);
@@ -89,7 +89,7 @@ export default function GroqChatWidget() {
     const trimmed = input.trim();
     if (!trimmed || loading) return;
 
-    const payload = [...messages, { role: "user", content: trimmed }];
+    const payload: ChatMessage[] = [...messages, { role: "user", content: trimmed }];
     setMessages(payload);
     setInput("");
     submitPrompt(payload);

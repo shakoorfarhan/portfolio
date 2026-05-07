@@ -14,6 +14,8 @@ interface JobPosting {
   description: string;
   requirements: string[];
   createdAt: string;
+  source?: string | null;
+  salary?: string | null;
   employer?: {
     name: string;
     website?: string;

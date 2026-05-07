@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { Prisma } from "@prisma/client";
 import { getSession } from "@/lib/session";
 import { db } from "@/lib/db";
 import { uploadStringToS3, getSignedObjectUrl } from "@/lib/storage";
@@ -85,7 +86,7 @@ export async function POST(req: Request) {
 
     let storageMethod: "s3" | "inline" = "inline";
     let storedKey = inlineKey;
-    const metadata: Record<string, unknown> = { format, storage: "inline" };
+    const metadata: Record<string, string> = { format, storage: "inline" };
     let downloadUrl: string | null = null;
 
     try {
@@ -117,7 +118,7 @@ export async function POST(req: Request) {
         contentType,
         contentLength: Buffer.byteLength(content, "utf-8"),
         source: source || "ai",
-        metadata,
+        metadata: metadata as Prisma.InputJsonObject,
       },
     });
 
