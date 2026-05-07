@@ -1,4 +1,5 @@
-import { NextResponse, headers } from "next/server";
+import { headers } from "next/headers";
+import { NextResponse } from "next/server";
 import { getSession } from "@/lib/session";
 import { db } from "@/lib/db";
 import {
@@ -590,7 +591,7 @@ export async function POST() {
       sharePath = `/share/${shareId}`;
       await redis.setex(`${SHARE_PREFIX}:${shareId}`, DAY_IN_SECONDS, exportKey);
 
-      const headerList = headers();
+      const headerList = await headers();
       const origin =
         process.env.NEXT_PUBLIC_APP_URL ||
         process.env.APP_URL ||

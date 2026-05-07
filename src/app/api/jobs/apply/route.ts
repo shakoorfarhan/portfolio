@@ -75,7 +75,7 @@ export async function POST(request: Request) {
         status: ApplicationStatus.applied,
         appliedDate: new Date(),
         notes: notes || null,
-        customCoverLetterKey: coverLetter || null,
+        coverLetterKey: coverLetter || null,
         jobPosting: {
           id: jobPostingId,
           title: jobPosting.title,
@@ -94,7 +94,7 @@ export async function POST(request: Request) {
           status: ApplicationStatus.applied,
           appliedDate: new Date(),
           notes: notes || null,
-          customCoverLetterKey: coverLetter || null
+          coverLetterKey: coverLetter || null
         },
         include: {
           jobPosting: {

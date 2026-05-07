@@ -63,12 +63,17 @@ Do not commit real secrets. Keep local values in `.env.local` or deployment secr
 
 ```bash
 npm run dev              # start local development
+npm run typecheck        # run full application TypeScript validation
 npm run build            # typecheck warm scripts and build Next.js
 npm run start            # run the production server
 npm run migrate:deploy   # apply Prisma migrations
 npm run prisma:generate  # generate Prisma client
 npm run warm:jobs        # warm cached job data after build
 ```
+
+## Production Readiness
+
+See [Production Readiness](docs/production-readiness.md) for the current build gates, fixed baseline, known lint debt, and next hardening pass.
 
 ## Deployment
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactElement } from "react";
 import {
   FaFileAlt,
   FaFileSignature,
@@ -34,7 +34,7 @@ type DocumentResponse = {
   totalPages: number;
 };
 
-const ICONS: Record<DocumentType, JSX.Element> = {
+const ICONS: Record<DocumentType, ReactElement> = {
   resume: <FaFileAlt />,
   cover_letter: <FaFileSignature />,
   upload: <FaFileUpload />,

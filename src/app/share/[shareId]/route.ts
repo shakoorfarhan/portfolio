@@ -6,13 +6,13 @@ const SHARE_PREFIX = "portfolio-share";
 const SHARE_REDIRECT_TTL_SECONDS = 60 * 60; // 1 hour signed URL
 
 type RouteContext = {
-  params: {
+  params: Promise<{
     shareId: string;
-  };
+  }>;
 };
 
 export async function GET(_: Request, { params }: RouteContext) {
-  const shareId = params.shareId;
+  const { shareId } = await params;
 
   if (!shareId) {
     return NextResponse.json({ error: "Missing share id." }, { status: 400 });
